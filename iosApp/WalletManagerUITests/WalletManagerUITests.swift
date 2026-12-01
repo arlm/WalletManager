@@ -88,4 +88,47 @@ final class WalletManagerUITests: XCTestCase {
         app.buttons["Enter Mnemonic"].tap()
         XCTAssertTrue(app.buttons["importMnemonic"].waitForExistence(timeout: 5))
     }
+    func testAllDerivationToolsWithPublicMnemonic() {
+        let app = startApp()
+        app.buttons["Enter Mnemonic"].firstMatch.tap()
+        enterWords(Array(repeating: "abandon", count: 11).joined(separator: " ") + " about", app: app)
+        app.buttons["importMnemonic"].tap()
+        func open(_ name: String) {
+            if !app.buttons[name].firstMatch.isHittable {
+                let sidebar = app.buttons["Show Sidebar"]
+                if sidebar.exists { sidebar.tap() }
+                else { app.navigationBars.buttons.element(boundBy: 0).tap() }
+            }
+            let item = app.buttons[name].firstMatch
+            for _ in 0..<6 { if item.isHittable { break }; app.swipeUp() }
+            item.tap()
+        }
+        for (route,address) in [
+            ("Accounts (BIP44)","1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA"),
+            ("P2WPKH Accounts (BIP84)","bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu"),
+            ("Nested SegWit (BIP49)","37VucYSaXLCAsxYyAPfbSi9eh4iEcbShgf"),
+            ("SegWit Keys (BIP141)","bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu")
+        ] {
+            open(route)
+            let seedSwitch = app.switches["Standard BIP39 seed"]
+            seedSwitch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            XCTAssertEqual(seedSwitch.value as? String, "1")
+            let derive = app.buttons["Derive"]
+            for _ in 0..<5 { if derive.isHittable { break }; app.swipeUp() }
+            derive.tap()
+            let output = app.staticTexts.containing(NSPredicate(format: "label == %@",address)).firstMatch
+            for _ in 0..<8 { if output.exists { break }; app.swipeUp() }
+            XCTAssertTrue(output.waitForExistence(timeout: 5))
+            capture(app,name:route)
+        }
+        open("Child Key (BIP85)")
+        let seedSwitch = app.switches["Standard BIP39 seed"]
+        seedSwitch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertEqual(seedSwitch.value as? String, "1")
+        app.buttons["Generate child mnemonic"].tap()
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["Child mnemonic"].waitForExistence(timeout:5))
+        capture(app,name:"bip85-child")
+    }
+
 }
