@@ -119,6 +119,15 @@ final class WalletManagerUITests: XCTestCase {
             let output = app.staticTexts.containing(NSPredicate(format: "label == %@",address)).firstMatch
             for _ in 0..<8 { if output.exists { break }; app.swipeUp() }
             XCTAssertTrue(output.waitForExistence(timeout: 5))
+            let qrButton = app.buttons["Show Account path QR"].firstMatch
+            let scriptQR = app.buttons["Show Path QR"].firstMatch
+            let button = route.contains("BIP141") ? scriptQR : qrButton
+            for _ in 0..<12 { if button.isHittable { break }; app.swipeDown() }
+            XCTAssertTrue(button.isHittable)
+            button.tap()
+            XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+            capture(app,name:route + "-qr")
+            app.buttons["Done"].tap()
             capture(app,name:route)
         }
         open("Child Key (BIP85)")
@@ -128,6 +137,12 @@ final class WalletManagerUITests: XCTestCase {
         app.buttons["Generate child mnemonic"].tap()
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["Child mnemonic"].waitForExistence(timeout:5))
+        let childQR = app.buttons["Show Child mnemonic QR"]
+        for _ in 0..<8 { if childQR.isHittable { break }; app.swipeUp() }
+        childQR.tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        capture(app,name:"bip85-child-qr")
+        app.buttons["Done"].tap()
         capture(app,name:"bip85-child")
     }
 

@@ -54,3 +54,13 @@ References: [BIP44](https://bips.dev/44/), [BIP49](https://bips.dev/49/), [BIP84
 | Web | 14 unit tests, production build and 14 desktop/mobile Chrome flows passed; four focused screenshot flows also passed |
 
 Public-vector web captures are in `webApp/screenshots/{desktop,mobile}-bip{85,141}.png`. The native UI flow captures public-vector screenshots in its Xcode result bundle. Existing QR/photo tests were outside this targeted native UI run.
+
+## QR output parity
+
+Every result in the five tools has a labeled Show QR action on Android, iOS and web: child mnemonics, account extended keys, addresses, compressed public keys, optional private WIFs, derivation paths, and all three SegWit scripts. QR payloads contain the exact displayed text (scripts and public keys use hexadecimal text). They do not encode seed mode, passphrase or network metadata. Private key QR actions follow the existing private-key reveal control; child mnemonics remain secret recovery material.
+
+Changing derivation settings clears previous results and dismisses the result QR. Native apps use their existing Compose dialog and SwiftUI sheet; web renders integer-scaled QR modules with a four-module quiet zone. Browser regressions decode every displayed result QR and compare it with the original output at desktop and mobile widths.
+
+QR update verification: Android debug build, lint and JVM tests passed; all five derivation instrumentation tests passed on the physical Galaxy S22 (Android 16), including child mnemonic/path and account/address QR open/dismiss checks. The 15 Swift core tests and 14 web unit tests passed. The production web build and all 16 desktop/mobile Chrome tests passed, including decoding every QR result.
+
+The iOS app built and the complete five-tool UI flow passed on iPhone 18 Pro Simulator, including opening/dismissing account, SegWit path and child mnemonic QR sheets. No physical iPhone test was run for this QR update.

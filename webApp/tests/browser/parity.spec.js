@@ -69,7 +69,7 @@ test('standard BIP44/BIP49/BIP84 accounts, change, batches and BIP141', async ({
     await navigate(page, route);
     await page.getByLabel('Address count', {exact:true}).fill('2');
     await page.getByRole('button', {name:'Generate addresses'}).click();
-    await expect(page.locator('#results code').first()).toContainText(prefix);
+    await expect(page.locator('#results > .key').filter({has: page.getByRole('heading', {name:'Account public key', exact:true})}).locator('code')).toContainText(prefix);
     await expect(page.getByText(address, {exact:true})).toBeVisible();
     await expect(page.locator('#results > .derived-card')).toHaveCount(2);
   }
@@ -173,4 +173,34 @@ test('camera QR decoding stops its stream after success and navigation', async (
   await navigate(page, 'Enter Mnemonic');
   await page.evaluate(() => window.completeCamera());
   await expect.poll(() => page.evaluate(() => window.cameraTracks.every(track => track.readyState === 'ended'))).toBe(true);
+});
+
+test('every derivation output offers an exact-value QR', async ({page}) => {
+  test.setTimeout(120000);
+  await importWallet(page, true);
+  for (const [route, action] of [
+    ['Accounts', 'Generate addresses'], ['P2WPKH Accounts', 'Generate addresses'],
+    ['P2WPKH-nested-in-P2SH Accounts', 'Generate addresses'],
+    ['SegWit Keys', 'Derive SegWit key'], ['Child Key', 'Generate child mnemonic']
+  ]) {
+    await navigate(page, route);
+    if (await page.getByLabel('Address count', {exact:true}).count()) await page.getByLabel('Address count', {exact:true}).fill('1');
+    await page.getByRole('button', {name:action, exact:true}).click();
+    const results = page.locator('#results');
+    for (const details of await results.locator('details').all()) await details.evaluate(node => node.open = true);
+    const rows = results.locator('.key');
+    for (const row of await rows.all()) {
+      await expect(row.getByRole('button')).toHaveCount(1);
+      await row.getByRole('button').click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await expect(page.locator('dialog canvas')).toBeVisible();
+      const decoded = await page.evaluate(async () => {
+        const { scanImage } = await import('/src/scanner.js');
+        const blob = await new Promise(resolve => document.querySelector('dialog canvas').toBlob(resolve));
+        return scanImage(new File([blob], 'qr.png', {type:'image/png'}));
+      });
+      expect(decoded).toBe(await row.locator('code').textContent());
+      await page.getByRole('button', {name:'Close', exact:true}).click();
+    }
+  }
 });

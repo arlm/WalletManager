@@ -33,6 +33,7 @@ fun QrCodeDialog(
     dotShape: DotShape = DotShape.Circle,
     background: Color = Color.White,
     foreground: Color = Color.Black,
+    title: String = "Wallet QR code",
     onDismiss: () -> Unit,
 ) {
     if (visible) {
@@ -50,6 +51,7 @@ fun QrCodeDialog(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
                     QrCodeView(
                         data,
                         modifier = Modifier.widthIn(max = qrCodeSize).fillMaxWidth().aspectRatio(1f),

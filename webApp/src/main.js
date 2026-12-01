@@ -77,6 +77,13 @@ matchMedia('(min-width: 1000px)').addEventListener('change', closeDrawer);
 const main = document.querySelector('#main');
 document.querySelector('.skip-link').onclick = event => { event.preventDefault(); main.focus(); };
 const dialog = document.querySelector('dialog');
+main.addEventListener('input', clearDerivationResults);
+main.addEventListener('change', clearDerivationResults);
+function clearDerivationResults(event) {
+  if (!event.target.closest('#derive-form, #child-form')) return;
+  closeQR();
+  document.querySelector('#results')?.replaceChildren();
+}
 const closeQR = () => { dialog.close(); const canvas = dialog.querySelector('canvas'); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); };
 document.querySelector('#close-qr').onclick = closeQR;
 dialog.addEventListener('cancel', closeQR);
@@ -186,7 +193,7 @@ function outputValue(container, label, value, { qr = true } = {}) {
 async function showQR(value, title = 'Key QR-Code') {
   const version = renderVersion;
   try {
-    await QRCode.toCanvas(dialog.querySelector('canvas'), value instanceof Uint8Array ? [{ data: value, mode: 'byte' }] : value, { width: 300, margin: 4, errorCorrectionLevel: 'M' });
+    await QRCode.toCanvas(dialog.querySelector('canvas'), value instanceof Uint8Array ? [{ data: value, mode: 'byte' }] : value, { scale: 8, margin: 4, errorCorrectionLevel: 'M' });
     if (version !== renderVersion) { closeQR(); return; }
     document.querySelector('#qr-title').textContent = title;
     dialog.showModal();
@@ -197,6 +204,7 @@ function renderDerived(container, derived, { expanded = false } = {}) {
   const card = document.createElement('details'); card.className = 'derived-card'; card.open = expanded;
   const summary = document.createElement('summary'); summary.textContent = derived.path;
   card.append(summary); container.append(card);
+  outputValue(card, 'Derivation path', derived.path);
   if (derived.address) outputValue(card, 'Address', derived.address);
   if (derived.legacy) outputValue(card, 'Legacy address', derived.legacy);
   if (derived.native) outputValue(card, 'Native SegWit address', derived.native);
@@ -239,6 +247,7 @@ function accountsScreen(route) {
     try {
       const batch = accountBatch(wallet, { purpose, testnet, account: document.querySelector('#account').value, start: document.querySelector('#start').value, change: document.querySelector('#change').value, count: document.querySelector('#count-input').value });
       const title = document.createElement('h2'); title.textContent = `Account ${batch.accountPath}`; results.append(title);
+      outputValue(results, 'Account path', batch.accountPath);
       outputValue(results, 'Account public key', batch.publicKey);
       const secret = document.createElement('details'); secret.innerHTML = '<summary>Reveal account private key</summary>'; results.append(secret);
       outputValue(secret, 'Account private key', batch.privateKey);
@@ -257,9 +266,9 @@ function segwitScreen() {
     try {
       const derived = deriveKey(wallet, document.querySelector('#custom-path').value.trim(), testnet);
       renderDerived(results, derived, { expanded: true });
-      outputValue(results, 'Witness output script / redeemScript', derived.script, { qr: false });
-      outputValue(results, 'Nested scriptPubKey', derived.nestedScript, { qr: false });
-      outputValue(results, 'Nested scriptSig', derived.scriptSig, { qr: false });
+      outputValue(results, 'Witness output script / redeemScript', derived.script);
+      outputValue(results, 'Nested scriptPubKey', derived.nestedScript);
+      outputValue(results, 'Nested scriptSig', derived.scriptSig);
     } catch (error) { reportError(error); }
   };
 }
@@ -281,7 +290,7 @@ function childScreen() {
     event.preventDefault(); const results = document.querySelector('#results'); results.replaceChildren(); reportError('');
     try {
       const child = childMnemonic(wallet, { language: document.querySelector('#child-language').value, count: Number(document.querySelector('#child-length').value), index: document.querySelector('#child-index').value });
-      outputValue(results, 'Child derivation path', child.path, { qr: false });
+      outputValue(results, 'Child derivation path', child.path);
       outputValue(results, 'Child mnemonic', child.mnemonic);
     } catch (error) { reportError(error); }
   };

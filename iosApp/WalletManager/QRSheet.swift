@@ -15,14 +15,14 @@ struct QRSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Label(payload.privateKey ? "Private Key — Keep Private" : "Public Extended Key", systemImage: payload.privateKey ? "lock.shield" : "key")
+                    Label(payload.privateKey ? "Secret — Keep Private" : payload.title, systemImage: payload.privateKey ? "lock.shield" : "key")
                         .font(.headline)
-                    Text(payload.privateKey ? "Anyone with this key can control the wallet. Only scan it with a device you trust." : "This key can reveal wallet activity. Share it only with people or devices you trust.")
+                    Text(payload.privateKey ? "Anyone with this secret can control the corresponding wallet. Only scan it with a device you trust." : "Scan this code to transfer the displayed value. Public keys and addresses can reveal wallet activity.")
                         .foregroundStyle(.secondary)
                     if let image = qrImage {
                         Image(uiImage: image).interpolation(.none).resizable().scaledToFit()
                             .padding(24).background(.white, in: RoundedRectangle(cornerRadius: 16))
-                            .accessibilityLabel("Wallet key QR code")
+                            .accessibilityLabel("\(payload.title) QR code")
                     } else {
                         Label("Unable to generate QR code.", systemImage: "exclamationmark.triangle")
                     }

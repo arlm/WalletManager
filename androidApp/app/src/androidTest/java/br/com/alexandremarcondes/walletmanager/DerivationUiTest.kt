@@ -20,6 +20,12 @@ class DerivationUiTest {
         compose.setContent { ApplicationTheme { DerivationScreen(rememberDrawerState(DrawerValue.Closed),purpose) } }
         compose.onNodeWithContentDescription("Standard BIP39 seed").performClick()
     }
+    private fun checkQR(label: String) {
+        compose.onNodeWithText("Show $label QR").performScrollTo().performClick()
+        compose.onNodeWithText("$label QR").assertIsDisplayed()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText("$label QR").assertDoesNotExist()
+    }
     private fun derive() {
         compose.onNodeWithText("Derive", substring = false).performScrollTo().performClick()
     }
@@ -27,6 +33,8 @@ class DerivationUiTest {
         screen(84); derive()
         compose.waitUntil(10000) { compose.onAllNodesWithText("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu").performScrollTo().assertIsDisplayed()
+        checkQR("Account public key")
+        checkQR("m/84'/0'/0'/0/0")
         compose.onNodeWithText("Address count (1–100)").performScrollTo().performTextReplacement("0")
         derive()
         compose.waitUntil(10000) { compose.onAllNodesWithText("Use change 0 or 1 and count 1–100.").fetchSemanticsNodes().isNotEmpty() }
@@ -48,5 +56,7 @@ class DerivationUiTest {
         compose.onNodeWithText("Generate child mnemonic").performScrollTo().performClick()
         compose.waitUntil(10000) { compose.onAllNodesWithText("Child mnemonic",substring=false).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("m/83696968'/39'/0'/12'/0'").performScrollTo().assertIsDisplayed()
+        checkQR("Child mnemonic")
+        checkQR("Child path")
     }
 }

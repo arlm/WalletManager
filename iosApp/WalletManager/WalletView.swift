@@ -125,6 +125,7 @@ struct DerivationView: View {
     @State private var childCount = 12
     @State private var language = MnemonicLanguage.english
     @State private var showPrivate = false
+    @State private var qr: QRPayload?
     @State private var output: [DerivationOutput] = []
     @State private var error = ""
     private var configuration: String { "\(standard)|\(passphrase)|\(testnet)|\(account)|\(change)|\(start)|\(count)|\(path)|\(childIndex)|\(childCount)|\(language)|\(showPrivate)|\(destination)" }
@@ -160,13 +161,20 @@ struct DerivationView: View {
                     Text("Offline derivation only. No balances, discovery or transaction signing.").font(.footnote)
                 }
                 ForEach(output) { item in
-                    Section(item.label) { Text(item.value).font(.system(.body, design: .monospaced)).textSelection(.enabled).accessibilityIdentifier(item.label) }
+                    Section(item.label) {
+                        Text(item.value).font(.system(.body, design: .monospaced)).textSelection(.enabled).accessibilityIdentifier(item.label)
+                        Button("Show \(item.label) QR", systemImage: "qrcode") {
+                            qr = QRPayload(title: "\(item.label) QR", value: item.value,
+                                           privateKey: item.label == "Child mnemonic" || item.label.localizedCaseInsensitiveContains("private"))
+                        }.walletAction(prominent: false)
+                    }
                 }
             }
         }
         .navigationTitle(destination.title)
-        .onChange(of: configuration) { _, _ in output = []; error = "" }
-        .onChange(of: store.mnemonic == nil) { _, _ in output = []; passphrase = "" }
+        .sheet(item: $qr) { QRSheet(payload: $0) }
+        .onChange(of: configuration) { _, _ in output = []; error = ""; qr = nil }
+        .onChange(of: store.mnemonic == nil) { _, _ in output = []; passphrase = ""; qr = nil }
         .privacySensitive()
     }
     private func number(_ title: String, _ value: Binding<String>) -> some View {

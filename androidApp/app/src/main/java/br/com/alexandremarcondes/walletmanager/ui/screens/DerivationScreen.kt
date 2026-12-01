@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import br.com.alexandremarcondes.walletmanager.ui.components.qrcode.QrCodeDialog
 import br.com.alexandremarcondes.walletmanager.MainApp
 import br.com.alexandremarcondes.walletmanager.bitcoin.WalletDerivation
 import br.com.alexandremarcondes.walletmanager.ui.navigation.AppBar
@@ -33,11 +34,15 @@ fun DerivationScreen(drawerState: DrawerState, purpose: Int) {
     var language by remember { mutableStateOf("English") }
     var showPrivate by remember { mutableStateOf(false) }
     var output by remember { mutableStateOf<List<Pair<String,String>>>(emptyList()) }
+    var qr by remember { mutableStateOf<Pair<String, String>?>(null) }
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // Never leave results from an old configuration under new field values.
-    LaunchedEffect(standard,passphrase,testnet,account,change,start,count,path,childIndex,childCount,language,showPrivate) { output = emptyList(); error = "" }
+    LaunchedEffect(standard,passphrase,testnet,account,change,start,count,path,childIndex,childCount,language,showPrivate) { output = emptyList(); error = ""; qr = null }
+    qr?.let { (label, value) ->
+        QrCodeDialog(data = value, visible = true, title = "$label QR", onDismiss = { qr = null })
+    }
     Scaffold(topBar = { AppBar(drawerState = drawerState, title = "BIP$purpose", hasValidSeed = wallet.isValid) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (!wallet.isValid) { Text("Import a valid mnemonic first."); return@Column }
@@ -91,7 +96,17 @@ fun DerivationScreen(drawerState: DrawerState, purpose: Int) {
                 }
             }) { Text(if(busy) "Deriving…" else if(purpose == 85) "Generate child mnemonic" else "Derive") }
             if(error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
-            output.forEach { (label,value) -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text(label,style = MaterialTheme.typography.labelLarge); SelectionContainer { Text(value) } } } }
+            output.forEach { (label, value) ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(label, style = MaterialTheme.typography.labelLarge)
+                        SelectionContainer { Text(value) }
+                        TextButton(onClick = { qr = label to value }) {
+                            Text("Show $label QR")
+                        }
+                    }
+                }
+            }
         }
     }
 }
