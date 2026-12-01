@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -124,7 +123,7 @@ fun BIP32Screen(
                     Spacer(Modifier.height(16.dp))
                     Text("Accounts", style = MaterialTheme.typography.titleLarge)
                     Card (
-                        shape = RoundedCornerShape(8.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
                         elevation = CardDefaults.cardElevation(),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -151,7 +150,7 @@ fun BIP32Screen(
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Switch(isExternal,
                                     onCheckedChange = { value -> isExternal = value },
-                                    modifier = Modifier.size(width = 75.dp, height = 24.dp)
+                                    modifier = Modifier
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Text(if (isExternal) "External" else "Internal",
@@ -186,7 +185,7 @@ fun BIP32Screen(
                     }
                     Text("Batch Generation", style = MaterialTheme.typography.titleLarge)
                     Card (
-                        shape = RoundedCornerShape(8.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
                         elevation = CardDefaults.cardElevation(),
                         modifier = Modifier
                             .fillMaxWidth()

@@ -1,11 +1,14 @@
 package br.com.alexandremarcondes.walletmanager.ui.navigation
 
-import androidx.compose.material3.DismissibleDrawerSheet
-import androidx.compose.material3.DismissibleNavigationDrawer
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -34,17 +37,25 @@ fun AppNavigationDrawer(
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
     drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 ) {
-    DismissibleNavigationDrawer(
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    BackHandler(enabled = drawerState.isOpen) {
+        coroutineScope.launch { drawerState.close() }
+    }
+    ModalNavigationDrawer(
         modifier = modifier,
         drawerState = drawerState,
         drawerContent = {
-            DismissibleDrawerSheet {
-                DrawerContent(menus) { route ->
+            ModalDrawerSheet {
+                DrawerContent(menus, selectedRoute = backStackEntry?.destination?.route) { route ->
                     coroutineScope.launch {
                         drawerState.close()
                     }
 
-                    navController.navigate(route)
+                    navController.navigate(route) {
+                        launchSingleTop = true
+                        restoreState = true
+                        popUpTo(MainRoute.MnemonicInput.name) { saveState = true }
+                    }
                 }
             }
         },

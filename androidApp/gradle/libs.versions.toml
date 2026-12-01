@@ -1,26 +1,25 @@
 [versions]
-agp = "8.9.1"
-kotlin = "2.1.10"
-core-ktx = "1.15.0"
+agp = "9.5.3"
+kotlin = "2.4.21"
+core-ktx = "1.19.1"
 junit = "4.13.2"
-junit-ext = "1.2.1"
-espresso-core = "3.6.1"
-appcompat = "1.7.0"
-splashscreen = "1.0.1"
-material = "1.12.0"
+junit-ext = "1.3.0"
+espresso-core = "3.7.0"
+appcompat = "1.8.0"
+splashscreen = "1.2.0"
+material = "1.14.0"
 material-icons = "1.7.8"
-material3 = "1.3.1"
-lifecycle-runtime-ktx = "2.8.7"
-ksp = "2.1.10-1.0.29"
-activity = "1.10.1"
-constraintlayout = "1.1.1"
-fragment-ktx = "1.8.6"
-glideVersion = "4.16.0"
-navigation = "2.8.9"
-compose-adaptative = "1.1.0"
-compose-core = "1.7.8"
+material3 = "1.5.0"
+lifecycle-runtime-ktx = "2.11.1"
+activity = "1.13.0"
+constraintlayout = "1.1.2"
+fragment-ktx = "1.9.1"
+glideVersion = "5.0.10"
+navigation = "2.10.2"
+compose-adaptative = "1.3.0"
+compose-core = "1.13.0"
 bouncycastle = "1.70"
-zxing = "3.5.1"
+zxing = "3.5.4"
 
 [libraries]
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
@@ -69,11 +68,8 @@ zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 
-jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-navigation-safe-args = { id = "androidx.navigation.safeargs.kotlin", version.ref = "navigation" }
 
 [bundles]
 

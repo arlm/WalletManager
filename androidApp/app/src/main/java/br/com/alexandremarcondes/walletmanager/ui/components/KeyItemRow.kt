@@ -15,6 +15,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,22 +43,22 @@ fun KeyItemRow(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = label)
+            Text(text = label, style = MaterialTheme.typography.labelLarge)
             Spacer(modifier = Modifier.height(16.dp))
             IconButton(
                 onClick = { onShowQRCode(key) }
             ) {
                 Icon(
                     Icons.Default.QrCode,
-                    contentDescription = "Show QR-Code",
+                    contentDescription = "Show QR code for $label",
                     modifier = Modifier.size(InputChipDefaults.AvatarSize)
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
         Spacer(modifier = Modifier.width(16.dp))
-        SelectionContainer {
-            Text(text = key)
+        SelectionContainer(modifier = Modifier.weight(1f)) {
+            Text(text = key, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
         }
     }
 }
