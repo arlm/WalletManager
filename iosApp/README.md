@@ -12,12 +12,14 @@ Native SwiftUI app for iPhone and iPad, requiring iOS 17+ and Xcode 26+ to build
 | BIP32 root keys | Expandable private/public roots, mainnet/testnet, selectable text and QR display |
 | Navigation | All nine Android destinations available |
 | QR mnemonic import | Camera and QR photo selection, local validation, detected dictionary and explicit import confirmation; see [native QR import](../docs/QR_IMPORT.md) |
-| SeedQR creation, BIP85, BIP44, BIP141, BIP84, BIP49 | Explicit unavailable status, matching Android's placeholder implementation |
-| Account paths and batch generation | Explicit unavailable status, matching unfinished Android controls |
+| BIP85 | English, Portuguese and Spanish child mnemonics; 12/15/18/21/24 words and hardened index |
+| BIP44, BIP49, BIP84 | Bitcoin mainnet/testnet accounts, receiving/change chains, batches of 1–100, account extended keys and optional WIF |
+| BIP141 | Custom path, native/nested P2WPKH addresses, redeemScript, scriptPubKey and scriptSig |
+| SeedQR creation and legacy HD account batch controls | Still unavailable on iOS; outside the five-standard implementation |
 
 ### Derivation compatibility
 
-Android calls mnemonic entropy `seed` and passes it directly to BIP32; it only accepts 32-byte entropy (24 words). This is **not standard BIP39 seed derivation**, which requires PBKDF2-HMAC-SHA512. iOS preserves those exact root outputs and clearly labels this mode. Other valid mnemonic lengths can be imported, but root derivation explains the restriction instead of crashing. No passphrase or standard recovery mode is implied.
+Android calls mnemonic entropy `seed` and passes it directly to BIP32; it only accepts 32-byte entropy (24 words). This is **not standard BIP39 seed derivation**, which requires PBKDF2-HMAC-SHA512. iOS preserves those exact root outputs and clearly labels this mode. Other valid mnemonic lengths can be imported, but root derivation explains the restriction instead of crashing. The five derivation tools now separately offer explicit standard BIP39 PBKDF2 derivation with an optional passphrase, and entropy compatibility for every valid mnemonic length. The legacy HD root screen keeps its previous 24-word restriction. See [derivation tools](../docs/DERIVATION.md).
 
 Elliptic curve operations use the pinned [P256K package](https://github.com/21-DOT-DEV/swift-secp256k1). Hashing/HMAC use CryptoKit. Secrets remain in process memory; Swift value types do not guarantee memory zeroization. The UI obscures itself when inactive; screenshots taken while active are not prevented.
 

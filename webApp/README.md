@@ -21,7 +21,7 @@ Open the printed local URL. `npm run build` produces `dist/` for static HTTP(S) 
 | Accounts · BIP44 | Hardened account paths, P2PKH addresses, account xpub/xprv or tpub/tprv, compressed public keys and WIF |
 | Nested SegWit · BIP49 | P2SH-P2WPKH, ypub/yprv or upub/uprv |
 | Native SegWit · BIP84 | Bech32 P2WPKH, zpub/zprv or vpub/vprv |
-| SegWit keys · BIP141 | Custom derivation path, native/nested outputs, witness script, public key and WIF |
+| SegWit keys · BIP141 | Custom derivation path, native/nested outputs, witness output/redeemScript, nested scriptPubKey/scriptSig, public key and WIF |
 | Child mnemonic · BIP85 | All three languages, 12/15/18/21/24 words, hardened deterministic child index |
 
 Batches are limited to 100 items; indices are validated against BIP32 bounds. Receiving and internal/change chains are supported. These tools derive addresses locally; they do not query balances, scan chain history, sign transactions or broadcast payments.
@@ -34,7 +34,7 @@ Reference: [Material Web](https://github.com/material-components/material-web) a
 
 ## Seed derivation
 
-**Android compatible** remains the default. Android passes mnemonic entropy directly into BIP32; this mode deliberately preserves its key derivation. It differs from typical BIP39 wallets. The web app supports all valid word counts; Android currently rejects entropy shorter than 32 bytes in its HD constructor.
+**Android compatible** remains the default. Android passes mnemonic entropy directly into BIP32; this mode deliberately preserves its key derivation. It differs from typical BIP39 wallets. The web app supports all valid word counts; The legacy Android/iOS HD root screens reject entropy shorter than 32 bytes; the new five-standard native tools accept all valid lengths.
 
 **Standard BIP39** is an explicit choice at import and applies PBKDF2-HMAC-SHA512, with an optional case-sensitive BIP39 passphrase. Choose the same mode and passphrase as the original wallet. Changing modes produces different keys. Clearing the wallet is required to change this choice. SeedQR includes the mnemonic only, not its passphrase or derivation mode.
 
@@ -61,4 +61,4 @@ WEBAPP_TEST_PREVIEW=1 PLAYWRIGHT_CHANNEL=chrome npm run test:ui
 
 Unit tests cover Android dictionary ordering, official BIP32/BIP39/BIP49/BIP84/BIP85 vectors, SeedSigner payloads, network serialization, Unicode, invalid input, batch bounds and clearing. Browser tests run on desktop and narrow mobile viewports: Material controls, import, all derived account types, change addresses, batches, child mnemonics, QR rendering, image scanning, camera denial and simulated video streams, navigation, clearing, dark mode and keyboard drawer behavior. Simulated camera tests do not establish physical-device camera performance. Empty-wallet screenshots are in `screenshots/`.
 
-Current verification: 13 unit tests, 14 desktop/mobile Chrome browser flows, production build and dependency audit. Browser camera coverage uses simulated video streams.
+Cross-platform derivation fixtures and scope are documented in [derivation tools](../docs/DERIVATION.md). Browser camera coverage uses simulated video streams.
