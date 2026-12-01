@@ -1,13 +1,13 @@
 // !$*UTF8*$!
 {archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
 000000000000000000000001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 2700;}; buildConfigurationList = 00000000000000000000000A; compatibilityVersion = "Xcode 14.0"; mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000004,00000000000000000000001E); packageReferences = (000000000000000000000014);};
-000000000000000000000002 = {isa = PBXGroup; children = (00000000000000000000001F,000000000000000000000005,000000000000000000000006,000000000000000000000003); sourceTree = "<group>";};
+000000000000000000000002 = {isa = PBXGroup; children = (000000000000000000000064,00000000000000000000001F,000000000000000000000005,000000000000000000000006,000000000000000000000003); sourceTree = "<group>";};
 000000000000000000000003 = {isa = PBXGroup; children = (000000000000000000000020,000000000000000000000007); name = Products; sourceTree = "<group>";};
 000000000000000000000004 = {isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000000B; buildPhases = (000000000000000000000008,000000000000000000000009,00000000000000000000000C); buildRules = (); dependencies = (); name = WalletManager; productName = WalletManager; productReference = 000000000000000000000007; productType = "com.apple.product-type.application"; packageProductDependencies = (000000000000000000000015);};
 000000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletManager/WalletManagerApp.swift; sourceTree = "<group>";};
 000000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = WalletManager/Assets.xcassets; sourceTree = "<group>";};
 000000000000000000000007 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = WalletManager.app; sourceTree = BUILT_PRODUCTS_DIR;};
-000000000000000000000008 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000000D); runOnlyForDeploymentPostprocessing = 0;};
+000000000000000000000008 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000065,00000000000000000000000D); runOnlyForDeploymentPostprocessing = 0;};
 000000000000000000000009 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000016); runOnlyForDeploymentPostprocessing = 0;};
 00000000000000000000000C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000000E); runOnlyForDeploymentPostprocessing = 0;};
 00000000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (00000000000000000000000F,000000000000000000000010); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
@@ -30,4 +30,6 @@
 000000000000000000000024 = {isa = XCBuildConfiguration; name = Release; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = br.com.alexandremarcondes.walletmanager.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; SWIFT_VERSION = 5.0; ALWAYS_SEARCH_USER_PATHS = NO; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = WalletManager; CODE_SIGN_STYLE = Automatic;};};
 000000000000000000000025 = {isa = PBXBuildFile; fileRef = 00000000000000000000001F;};
 000000000000000000000026 = {isa = PBXTargetDependency; target = 000000000000000000000004;};
+000000000000000000000064 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletManager/WalletStore.swift; sourceTree = "<group>";};
+000000000000000000000065 = {isa = PBXBuildFile; fileRef = 000000000000000000000064;};
 }; rootObject = 000000000000000000000001;}
