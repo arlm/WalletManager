@@ -57,6 +57,15 @@ final class WalletStore {
         input = ""
         message = ""
     }
+    func importScanned(_ candidate: MnemonicQR) {
+        guard mnemonic == nil else { return }
+        language = candidate.language
+        words = candidate.mnemonic.words
+        mnemonic = candidate.mnemonic
+        root = try? RootKeys(androidMnemonic: candidate.mnemonic)
+        input = ""
+        message = ""
+    }
     func resetEntry() {
         words = []
         input = ""

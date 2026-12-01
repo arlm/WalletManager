@@ -64,6 +64,7 @@ struct WalletView: View {
             NavigationStack {
                 switch selection {
                 case .mnemonic: MnemonicView(store: store) { selection = .root }
+                case .scan: MnemonicScanView(store: store) { selection = .mnemonic }
                 case .root: RootKeysView(store: store, showQR: { qr = $0 }) { selection = .mnemonic }
                 case .some(let destination):
                     ContentUnavailableView {
