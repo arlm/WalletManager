@@ -1,4 +1,6 @@
 import XCTest
+import CoreImage
+import UIKit
 
 final class WalletManagerUITests: XCTestCase {
     private func startApp(dark: Bool = false, largeText: Bool = false) -> XCUIApplication {
@@ -144,6 +146,42 @@ final class WalletManagerUITests: XCTestCase {
         capture(app,name:"bip85-child-qr")
         app.buttons["Done"].tap()
         capture(app,name:"bip85-child")
+    }
+
+    func testSeedQRCreationAndPayloads() throws {
+        let app = startApp()
+        app.buttons["Enter Mnemonic"].firstMatch.tap()
+        enterWords(Array(repeating: "abandon", count: 11).joined(separator: " ") + " about", app: app)
+        app.buttons["importMnemonic"].tap()
+        if !app.buttons["SeedQR Creation"].firstMatch.isHittable {
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+        app.buttons["SeedQR Creation"].firstMatch.tap()
+        for compact in [false, true] {
+            if compact {
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "SeedQR format,")).firstMatch.tap()
+                app.buttons["CompactSeedQR · raw entropy bytes"].tap()
+            }
+            app.buttons["Show SeedQR"].tap()
+            XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+            capture(app, name: compact ? "compact-seedqr" : "standard-seedqr")
+            let image = try XCTUnwrap(CIImage(image: app.screenshot().image))
+            let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: CIContext(options: [.useSoftwareRenderer: true]), options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]))
+            let feature = try XCTUnwrap(detector.features(in: image).first as? CIQRCodeFeature)
+            if compact {
+                let descriptor = try XCTUnwrap(feature.symbolDescriptor as? CIQRCodeDescriptor)
+                let bytes = Array(descriptor.errorCorrectedPayload)
+                func bits(_ start: Int, _ length: Int) -> Int {
+                    (start..<start+length).reduce(0) { ($0 << 1) | Int((bytes[$1 / 8] >> (7 - $1 % 8)) & 1) }
+                }
+                XCTAssertEqual(bits(0, 4), 4, "CompactSeedQR must use BYTE mode")
+                XCTAssertEqual(bits(4, 8), 16)
+                XCTAssertEqual((0..<16).map { bits(12 + $0 * 8, 8) }, Array(repeating: 0, count: 16))
+            } else {
+                XCTAssertEqual(feature.messageString, String(repeating: "0000", count: 11) + "0003")
+            }
+            app.buttons["Done"].tap()
+        }
     }
 
 }

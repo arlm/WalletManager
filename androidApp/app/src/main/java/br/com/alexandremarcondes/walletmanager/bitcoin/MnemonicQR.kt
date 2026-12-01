@@ -14,6 +14,20 @@ object MnemonicQR {
     private const val INVALID = "QR code must contain a valid mnemonic, Standard SeedQR or CompactSeedQR. Check the code and try again."
     private val dictionaries = linkedMapOf("English" to englishWordlist, "Português" to portugueseWordlist, "Español" to spanishWordlist)
 
+    fun standard(data: Bip39Data): String {
+        validateExport(data)
+        return data.wordlist.joinToString("") { englishWordlist.indexOf(it).toString().padStart(4, '0') }
+    }
+    fun compact(data: Bip39Data): ByteArray {
+        validateExport(data)
+        // Recompute entropy from validated words rather than trusting cached state.
+        return Bip39(data.wordlist, englishWordlist).seed.copyOf()
+    }
+    private fun validateExport(data: Bip39Data) {
+        require(data.wordlist.size in listOf(12, 24)) { "SeedQR supports 12 or 24 words." }
+        require(Bip39.validate(data.wordlist, englishWordlist)) { "SeedQR uses a valid English mnemonic. Import English recovery words first." }
+    }
+
     fun decode(text: String?, bytes: ByteArray? = null): ScannedMnemonic {
         if (bytes != null && bytes.size in listOf(16, 32)) {
             val entropyBits = bytes.joinToString("") { (it.toInt() and 255).toString(2).padStart(8, '0') }

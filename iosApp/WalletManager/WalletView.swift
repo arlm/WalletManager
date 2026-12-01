@@ -67,6 +67,7 @@ struct WalletView: View {
                 case .mnemonic: MnemonicView(store: store) { selection = .root }
                 case .scan: MnemonicScanView(store: store) { selection = .mnemonic }
                 case .root: RootKeysView(store: store, showQR: { qr = $0 }) { selection = .mnemonic }
+                case .seedQR: SeedQRCreationView(store: store)
                 case .child, .accounts, .segwit, .nativeSegwit, .nestedSegwit:
                     if let selection { DerivationView(store: store, destination: selection).id(selection) }
                 case .some(let destination):
