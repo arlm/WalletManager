@@ -1,5 +1,17 @@
 # Repository Guidelines
 
+## Native Platform Requirements
+
+Develop WalletManager as paired native Android and iOS apps, keeping wallet features, validation rules, and derivation results consistent across platforms. Implement each feature on both platforms; document any temporary parity gaps explicitly.
+
+- **Android:** use AndroidX, Jetpack Compose, and Material Design 3 Expressive with the latest stable Kotlin. Verify compatibility among Kotlin, the Compose compiler, Android Gradle Plugin, Gradle, and JDK before upgrading; manage versions through `androidApp/gradle/libs.versions.toml`. Use native Android navigation, accessibility, and interaction patterns.
+- **iOS:** implement the app in `iosApp/` using SwiftUI and Apple's Liquid Glass design. Follow native navigation, typography, accessibility, and interaction conventions. Use availability checks and appropriate native fallbacks for supported OS versions without Liquid Glass.
+- Keep platform presentation native while testing both implementations against the same public wallet test vectors. Verify features with unit tests and automated UI tests on each platform, and distinguish actual device results from simulator or emulator checks.
+
+## WebApp Design Requirements
+
+Use Material Design 3 for `webApp/`, including its color roles, typography, shapes, elevation, and component states. Define reusable design tokens in `src/style.css` and apply them consistently across screens. Support responsive layouts, light and dark themes, keyboard navigation, visible focus, and accessible contrast. Verify UI changes with Playwright at mobile and desktop widths.
+
 ## Project Structure & Module Organization
 
 WalletManager is currently a Kotlin Android app using Jetpack Compose. Open `androidApp/` in Android Studio; it contains the Gradle project and single `app` module.
