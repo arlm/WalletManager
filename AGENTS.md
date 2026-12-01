@@ -20,7 +20,9 @@ WalletManager is currently a Kotlin Android app using Jetpack Compose. Open `and
 - `androidApp/app/src/main/res/`: Android resources and launcher assets.
 - `androidApp/app/src/test/` and `src/androidTest/`: local and device tests.
 - `androidApp/gradle/libs.versions.toml`: dependency and plugin versions.
-- `iosApp/AppIcon/` and `webApp/icons/`: icon assets only; no runnable iOS or web project is present.
+- `iosApp/`: SwiftUI app in `WalletManager/`, Xcode project in `WalletManager.xcodeproj/`, shared wallet logic and unit tests in `WalletCore/`, and UI tests in `WalletManagerUITests/`. See `iosApp/README.md` for build and test commands.
+- `webApp/`: Vite browser app. Keep wallet logic in `src/wallet.js`, Material 3 UI in `src/main.js` and `src/style.css`, QR scanning in `src/scanner.js`, unit tests in `tests/`, and Playwright flows in `tests/browser/`. See `webApp/README.md` for feature parity and derivation compatibility.
+- Web commands from `webApp/`: `npm ci`, `npm run dev`, `npm test`, `npm run build`, and `npm run test:ui` (after `npx playwright install chromium`).
 
 ## Build, Test, and Development Commands
 
