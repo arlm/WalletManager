@@ -36,25 +36,21 @@ fun WordList(
         modifier = modifier,
         horizontalArrangement = spacedBy(8.dp),
         verticalArrangement = Arrangement.Top,
-        maxItemsInEachRow = 3
+        maxItemsInEachRow = Int.MAX_VALUE
     ) {
         wordlist.forEachIndexed { index, item ->
             InputChip(
                 selected = false,
-                label = { Text(item) },
-                onClick = { },
+                label = { Text("${index + 1}. $item") },
+                onClick = {
+                    onRemove(wordlist.filterIndexed { position, _ -> position != index }.toTypedArray())
+                },
                 enabled = enabled,
                 trailingIcon = {
                     Icon(
                         Icons.Default.Close,
-                        contentDescription = "Localized description",
-                        modifier = Modifier
-                            .size(InputChipDefaults.AvatarSize)
-                            .clickable {
-                                val arrayList = wordlist.toCollection(ArrayList())
-                                arrayList.removeAt(index)
-                                onRemove(arrayList.toTypedArray())
-                            }
+                        contentDescription = null,
+                        modifier = Modifier.size(InputChipDefaults.AvatarSize)
                     )
                 }
             )

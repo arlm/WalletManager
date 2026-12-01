@@ -3,6 +3,9 @@ package br.com.alexandremarcondes.walletmanager.ui.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -46,24 +49,24 @@ fun SuggestionView(modifier: Modifier = Modifier,
                    onClick: (suggestion: String, newWordlist: Array<String>) -> Unit
 ) {
     if (visible) {
-        Column(
+        LazyColumn(
             modifier = modifier
-                .shadow(8.dp, RoundedCornerShape(8.dp))
+                .shadow(1.dp, MaterialTheme.shapes.large)
                 .background(
-                    MaterialTheme.colorScheme.background,
-                    shape = RoundedCornerShape(8.dp)
+                    MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = MaterialTheme.shapes.large
                 )
-                .heightIn(0.dp, 140.dp)
-                .animateContentSize(),
+                .heightIn(max = 240.dp)
+                .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
             horizontalAlignment = Alignment.Start
 
         ) {
             if (suggestions.isNotEmpty()) {
-                suggestions.forEach { suggestion ->
+                items(suggestions.toList()) { suggestion ->
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
+                            .clickable(role = Role.Button) {
                                 onClick(suggestion, wordlist.plus(arrayOf(suggestion)))
 
                                 // Hide suggestions after selection
@@ -73,17 +76,20 @@ fun SuggestionView(modifier: Modifier = Modifier,
                     ) {
                         Text(
                             text = suggestion,
-                            style = TextStyle(fontSize = 18.sp),
+                            style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
             } else {
-                Text(
-                    text = "No suggestions available",
-                    style = TextStyle(color = Color.Gray, fontSize = 16.sp),
-                    modifier = Modifier.padding(8.dp)
-                )
+                item {
+                    Text(
+                        text = "No suggestions available",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
             }
         }
         Spacer(modifier = Modifier.height(8.dp))

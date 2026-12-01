@@ -20,16 +20,21 @@ import androidx.compose.material.icons.automirrored.filled.ArrowRightAlt
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -126,6 +131,8 @@ fun MnemonicInputScreen(modifier: Modifier = Modifier,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
+                    .imePadding()
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
                     .verticalScroll(rememberScrollState(), enabled = true),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Top
@@ -143,8 +150,8 @@ fun MnemonicInputScreen(modifier: Modifier = Modifier,
                         readOnly = true,
                         enabled = !hasValidSeed,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                        modifier = Modifier.menuAnchor(
-                            MenuAnchorType.PrimaryNotEditable,
+                        modifier = Modifier.fillMaxWidth().menuAnchor(
+                            ExposedDropdownMenuAnchorType.PrimaryNotEditable,
                             enabled = !hasValidSeed,
                         )
                     )
@@ -261,6 +268,7 @@ fun MnemonicInputScreen(modifier: Modifier = Modifier,
                         showSuggestions = value.text.isNotEmpty()
                     },
                     modifier = Modifier
+                        .fillMaxWidth()
                         .onKeyEvent { event ->
                             return@onKeyEvent when (event.key.keyCode) {
                                 Key.Enter.keyCode, Key.Spacebar.keyCode -> {
@@ -345,19 +353,20 @@ fun MnemonicInputScreen(modifier: Modifier = Modifier,
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Button(
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
                         onClick = { wordlist = emptyArray() },
                         enabled = !hasValidSeed && wordlist.isNotEmpty()
                     ) {
                         Text("Reset")
                         Icon(
                             Icons.Default.RestartAlt,
-                            contentDescription = "Reset",
+                            contentDescription = null,
                             modifier = Modifier.size(InputChipDefaults.AvatarSize)
                         )
                     }
                     Button(
+                        shapes = ButtonDefaults.shapes(),
                         onClick = {
                             process(wordlist, bip39Dictionary)
                             hasValidSeed = true
@@ -369,7 +378,7 @@ fun MnemonicInputScreen(modifier: Modifier = Modifier,
                         Text("Import")
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowRightAlt,
-                            contentDescription = "Import",
+                            contentDescription = null,
                             modifier = Modifier.size(InputChipDefaults.AvatarSize)
                         )
                     }

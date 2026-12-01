@@ -37,11 +37,11 @@ fun AppBar(
                         drawerState.open()
                     }
                 }) {
-                    Icon(Icons.Filled.Menu, contentDescription = "")
+                    Icon(Icons.Filled.Menu, contentDescription = "Open navigation menu")
                 }
             }
         },
-        title = { Text(text = title) },
+        title = { Text(text = title, style = androidx.compose.material3.MaterialTheme.typography.titleLarge) },
         actions = {
             if (hasValidSeed) {
                 Icon(
