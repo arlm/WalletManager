@@ -21,7 +21,7 @@ Sources: https://developer.android.com/jetpack/androidx/releases/compose-materia
 
 ## Scope and parity
 
-This change concerns Android presentation. Wallet derivation and validation are unchanged. iOS still has icon assets only and no runnable app; native iOS feature/UI parity remains an explicit existing gap. Web Material 3 implementation remains separate. QR scanning, several wallet destinations, and BIP32 account generation still have pre-existing placeholder implementations; an Expressive UI does not make those features functional.
+This change concerns Android presentation. Wallet derivation and validation are unchanged. iOS now has a runnable SwiftUI app; see `iosApp/README.md` for current parity. Web Material 3 implementation remains separate. Several wallet destinations and BIP32 account generation still have pre-existing placeholder implementations; an Expressive UI does not make those features functional.
 
 ## Verification
 
@@ -37,3 +37,5 @@ Instrumentation covers drawer navigation, card expansion in dark mode at 200% fo
 Galaxy S22 (SM-S901B), Android 16: all four instrumentation tests passed (three UI regressions plus application context). The dark card test uses 200% font scale locally within the test. No emulator or iOS tests were run. Debug APK installed alongside the release and the mnemonic form was visually inspected with the keyboard open. Screenshot: [S22 mnemonic form](material-expressive-s22.png).
 
 Final verification on 2026-12-01: `assembleDebug`, `testDebugUnitTest` (one existing JVM smoke test), `lintDebug`, and `connectedDebugAndroidTest` all passed with the updated dependency catalog. Lint reports **No issues found** (zero errors and zero warnings). All four instrumentation tests passed on the physical Galaxy S22 running Android 16. The final debug APK was installed successfully alongside the existing release. Target SDK 37 behavior on an Android 17 device has not been exercised. The local SDK still reports incomplete NDK metadata; APK packaging succeeds with the affected native library left unstripped.
+
+QR mnemonic import is now implemented on both native platforms; see [QR import](../../docs/QR_IMPORT.md).

@@ -11,7 +11,8 @@ Native SwiftUI app for iPhone and iPad, requiring iOS 17+ and Xcode 26+ to build
 | In-memory wallet | Import locks entry; clear removes app references; no persistence or secret logging |
 | BIP32 root keys | Expandable private/public roots, mainnet/testnet, selectable text and QR display |
 | Navigation | All nine Android destinations available |
-| Scanner, SeedQR, BIP85, BIP44, BIP141, BIP84, BIP49 | Explicit unavailable status, matching Android's placeholder implementation |
+| QR mnemonic import | Camera and QR photo selection, local validation, detected dictionary and explicit import confirmation; see [native QR import](../docs/QR_IMPORT.md) |
+| SeedQR creation, BIP85, BIP44, BIP141, BIP84, BIP49 | Explicit unavailable status, matching Android's placeholder implementation |
 | Account paths and batch generation | Explicit unavailable status, matching unfinished Android controls |
 
 ### Derivation compatibility
