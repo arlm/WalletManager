@@ -1,0 +1,108 @@
+package br.com.alexandremarcondes.walletmanager.ui.screens
+
+import android.Manifest
+import android.content.Intent
+import androidx.core.net.toUri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import br.com.alexandremarcondes.walletmanager.MainApp
+import br.com.alexandremarcondes.walletmanager.bitcoin.MnemonicQR
+import br.com.alexandremarcondes.walletmanager.bitcoin.ScannedMnemonic
+import br.com.alexandremarcondes.walletmanager.ui.components.qrcode.MnemonicCamera
+import br.com.alexandremarcondes.walletmanager.ui.components.qrcode.MnemonicQrDecoder
+import br.com.alexandremarcondes.walletmanager.ui.navigation.AppBar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun ScanQRCodeScreen(drawerState: DrawerState, onImported: () -> Unit = {}) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var scanning by remember { mutableStateOf(false) }
+    var cameraReady by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+    var candidate by remember { mutableStateOf<ScannedMnemonic?>(null) }
+    val accept: (String) -> Unit = { payload ->
+        scanning = false
+        candidate = null
+        try { candidate = MnemonicQR.decode(payload); message = "" }
+        catch (error: IllegalArgumentException) { message = error.message ?: "Invalid mnemonic QR code." }
+    }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        cameraReady = false
+        scanning = granted
+        if (!granted) message = "Camera permission was denied. Allow it in Settings or choose a QR image."
+    }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            busy = true
+            scope.launch {
+                try { accept(withContext(Dispatchers.IO) { MnemonicQrDecoder.image(context.contentResolver, uri) }) }
+                catch (_: Exception) { message = "No readable mnemonic QR found. Choose a clear image containing mnemonic text or numeric SeedQR." }
+                finally { busy = false }
+            }
+        }
+    }
+    Scaffold(topBar = { AppBar(drawerState, "Scan QR-Code", MainApp.memory.bip39.isValid) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text("Import recovery words", style = MaterialTheme.typography.headlineSmall)
+            Text("Scan mnemonic text or numeric SeedQR. Codes are processed on this device. Review before importing.")
+            if (MainApp.memory.bip39.isValid) {
+                Text("A wallet is already imported. Scanning cannot replace it.")
+            } else {
+                if (scanning) {
+                    MnemonicCamera(Modifier.fillMaxWidth().height(280.dp), onResult = accept, onError = {
+                        scanning = false; message = "Camera unavailable. Try again or choose a QR image."
+                    }, onReady = { cameraReady = true })
+                    Text(if (cameraReady) "Camera ready. Point it at a recovery QR code." else "Starting camera…")
+                    OutlinedButton(onClick = { scanning = false; cameraReady = false }) { Text("Stop camera") }
+                } else {
+                    Button(onClick = { message = ""; cameraPermission.launch(Manifest.permission.CAMERA) }, enabled = !busy && candidate == null) { Text("Start camera") }
+                }
+                OutlinedButton(onClick = { scanning = false; candidate = null; imagePicker.launch("image/*") }, enabled = !busy) { Text("Choose QR image") }
+                if (busy) CircularProgressIndicator()
+                if (message.isNotEmpty()) {
+                    Text(message, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    TextButton(onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())) }) { Text("Open app settings") }
+                }
+                candidate?.let { scanned ->
+                    MnemonicQrReview(scanned, onCancel = { candidate = null }, onImport = {
+                        if (!MainApp.memory.bip39.isValid) {
+                            MainApp.memory.bip39 = scanned.data
+                            candidate = null
+                            onImported()
+                        }
+                    })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MnemonicQrReview(candidate: ScannedMnemonic, onCancel: () -> Unit, onImport: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Valid mnemonic", style = MaterialTheme.typography.titleLarge)
+            Text("${candidate.data.wordlist.size} words • ${candidate.language} • checksum verified")
+            if (candidate.data.wordlist.size != 24) Text("This mnemonic can be imported. Android-compatible HD root keys require 24 words.")
+            Text("Import only if you trust the source of this QR code.")
+            Button(onClick = onImport) { Text("Import mnemonic") }
+            TextButton(onClick = onCancel) { Text("Cancel") }
+        }
+    }
+}

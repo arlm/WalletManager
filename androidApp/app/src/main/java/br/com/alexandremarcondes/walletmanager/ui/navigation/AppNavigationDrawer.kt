@@ -66,7 +66,11 @@ fun AppNavigationDrawer(
                 MnemonicInputScreen(drawerState = drawerState)
             }
             composable(MainRoute.ScanQRCode.name) {
-                ScanQRCodeScreen(drawerState = drawerState)
+                ScanQRCodeScreen(drawerState = drawerState) {
+                    navController.navigate(MainRoute.MnemonicInput.name) {
+                        popUpTo(MainRoute.MnemonicInput.name) { inclusive = true }
+                    }
+                }
             }
             composable(MainRoute.SeedQRCreation.name) {
                 SeedQRCreationScreen(drawerState = drawerState)

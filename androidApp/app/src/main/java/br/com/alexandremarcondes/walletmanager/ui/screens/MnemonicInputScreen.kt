@@ -93,7 +93,12 @@ fun MnemonicInputScreen(modifier: Modifier = Modifier,
     ) { paddingValues ->
         val keyboardController = LocalSoftwareKeyboardController.current
 
-        var bip39Dictionary by remember { mutableStateOf(englishWordlist) }
+        var bip39Dictionary by remember { mutableStateOf(when {
+            MainApp.memory.bip39.wordlist.isEmpty() -> englishWordlist
+            Bip39.detectLanguage(MainApp.memory.bip39.wordlist) == "Português" -> portugueseWordlist
+            Bip39.detectLanguage(MainApp.memory.bip39.wordlist) == "Español" -> spanishWordlist
+            else -> englishWordlist
+        }) }
         var wordlist by remember { mutableStateOf(MainApp.memory.bip39.wordlist) }
         var value by remember { mutableStateOf(createEmptyValue()) }
         var errorMessage by remember { mutableStateOf("") }

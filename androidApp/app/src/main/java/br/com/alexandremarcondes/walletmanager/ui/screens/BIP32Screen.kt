@@ -76,7 +76,7 @@ fun BIP32Screen(
         var isMainnet by remember { mutableStateOf(true) }
         var isExternal by remember { mutableStateOf(true) }
 
-        val rootKey = if (hasValidSeed) Bip32(data) else null
+        val rootKey = if (hasValidSeed && data.seed.size == 32) Bip32(data) else null
 
         KeyboardAware {
             QrCodeDialog (
@@ -239,7 +239,7 @@ fun BIP32Screen(
                             }}
                     }
                 } else {
-                    Text(text = "Enter the seed words or scan a QR-Code")
+                    Text(text = if (hasValidSeed) "Android-compatible HD root keys require a 24-word mnemonic. Your mnemonic is imported." else "Enter the seed words or scan a QR-Code")
                 }
             }
         }
