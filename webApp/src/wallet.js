@@ -73,7 +73,9 @@ export function deriveKey(wallet, path, testnet = false) {
       publicHex: bytesToHex(node.publicKey), wif: WIF(network).encode(node.privateKey),
       legacy: p2pkh(node.publicKey, network).address,
       native: native.address, nested: p2sh(native, network).address,
-      script: bytesToHex(native.script)
+      script: bytesToHex(native.script),
+      nestedScript: bytesToHex(p2sh(native, network).script),
+      scriptSig: bytesToHex(new Uint8Array([native.script.length, ...native.script]))
     };
   });
 }

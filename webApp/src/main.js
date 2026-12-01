@@ -257,7 +257,9 @@ function segwitScreen() {
     try {
       const derived = deriveKey(wallet, document.querySelector('#custom-path').value.trim(), testnet);
       renderDerived(results, derived, { expanded: true });
-      outputValue(results, 'Witness output script', derived.script, { qr: false });
+      outputValue(results, 'Witness output script / redeemScript', derived.script, { qr: false });
+      outputValue(results, 'Nested scriptPubKey', derived.nestedScript, { qr: false });
+      outputValue(results, 'Nested scriptSig', derived.scriptSig, { qr: false });
     } catch (error) { reportError(error); }
   };
 }

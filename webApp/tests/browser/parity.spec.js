@@ -59,7 +59,7 @@ test('repeated words, removal, invalid checksum and reload clearing', async ({pa
   await expect(page.getByText('0 / 24 words')).toBeVisible();
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0,0]);
 });
-test('standard BIP44/BIP49/BIP84 accounts, change, batches and BIP141', async ({page}) => {
+test('standard BIP44/BIP49/BIP84 accounts, change, batches and BIP141', async ({page}, testInfo) => {
   await importWallet(page, true);
   for (const [route, address, prefix] of [
     ['Accounts', '1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA', 'xpub'],
@@ -81,12 +81,15 @@ test('standard BIP44/BIP49/BIP84 accounts, change, batches and BIP141', async ({
   await navigate(page, 'SegWit Keys');
   await page.getByRole('button', {name:'Derive SegWit key'}).click();
   await expect(page.getByText('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu', {exact:true})).toBeVisible();
+  await expect(page.getByText('Nested scriptPubKey', {exact:true})).toBeVisible();
+  await expect(page.getByText('Nested scriptSig', {exact:true})).toBeVisible();
+  await page.screenshot({path:`screenshots/${testInfo.project.name}-bip141.png`, fullPage:true});
   await page.getByLabel('Derivation path', {exact:true}).fill('m/2147483648');
   await page.getByRole('button', {name:'Derive SegWit key'}).click();
   await expect(page.getByRole('alert')).toContainText('Path index');
   await expect(page.locator('#results code')).toHaveCount(0);
 });
-test('BIP85 child mnemonic, Standard/Compact SeedQR display and clear', async ({page}) => {
+test('BIP85 child mnemonic, Standard/Compact SeedQR display and clear', async ({page}, testInfo) => {
   await importWallet(page, true);
   await navigate(page, 'Child Key');
   await page.getByRole('button', {name:'Generate child mnemonic'}).click();
@@ -96,6 +99,8 @@ test('BIP85 child mnemonic, Standard/Compact SeedQR display and clear', async ({
   await page.getByLabel('Child index', {exact:true}).fill('1');
   await page.getByRole('button', {name:'Generate child mnemonic'}).click();
   await expect(page.locator('#results code').nth(1)).not.toHaveText(first);
+  await expect(page.locator('#child-length option')).toHaveCount(5);
+  await page.screenshot({path:`screenshots/${testInfo.project.name}-bip85.png`, fullPage:true});
   await navigate(page, 'SeedQR Creation');
   for (const format of ['standard', 'compact']) {
     await page.getByLabel('SeedQR format').selectOption(format);
