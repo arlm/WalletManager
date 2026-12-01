@@ -15,7 +15,8 @@ Native SwiftUI app for iPhone and iPad, requiring iOS 17+ and Xcode 26+ to build
 | BIP85 | English, Portuguese and Spanish child mnemonics; 12/15/18/21/24 words and hardened index |
 | BIP44, BIP49, BIP84 | Bitcoin mainnet/testnet accounts, receiving/change chains, batches of 1–100, account extended keys and optional WIF |
 | BIP141 | Custom path, native/nested P2WPKH addresses, redeemScript, scriptPubKey and scriptSig |
-| SeedQR creation and legacy HD account batch controls | Still unavailable on iOS; outside the five-standard implementation |
+| SeedQR creation | Standard numeric indices and Compact raw entropy bytes for English 12/24-word mnemonics; private QR sheet |
+| Legacy HD account batch controls | Still unavailable on iOS |
 
 ### Derivation compatibility
 
@@ -40,3 +41,5 @@ Initial parity baseline on 2026-12-01: eight core tests passed; the app built an
 See [the Liquid Glass gap review](docs/swiftui-liquid-glass.md) for the adaptive navigation, persistent import action, accessibility fallbacks and implementation references. `WalletStore` owns session data; `WalletView`, `MnemonicView`, `RootKeysView`, and `QRSheet` own native presentation.
 
 Latest presentation update: Simulator and signed device builds passed, and the update was installed and launched on the iPhone 13 mini (iOS 27.2.1). UI automation did not initialize on Simulator or the physical device; the new UI tests and accessibility audit remain unverified. See the [verification details](docs/swiftui-liquid-glass.md#verification-on-2026-12-01). The linked QR screenshot predates this presentation update.
+
+SeedQR creation now matches web Standard and Compact outputs; see [formats and verification](../docs/SEEDQR.md). Native CompactSeedQR camera/photo import is supported through the full-screen camera scanner and image picker.

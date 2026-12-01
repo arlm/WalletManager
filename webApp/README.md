@@ -62,3 +62,5 @@ WEBAPP_TEST_PREVIEW=1 PLAYWRIGHT_CHANNEL=chrome npm run test:ui
 Unit tests cover Android dictionary ordering, official BIP32/BIP39/BIP49/BIP84/BIP85 vectors, SeedSigner payloads, network serialization, Unicode, invalid input, batch bounds and clearing. Browser tests run on desktop and narrow mobile viewports: Material controls, import, all derived account types, change addresses, batches, child mnemonics, QR rendering, image scanning, camera denial and simulated video streams, navigation, clearing, dark mode and keyboard drawer behavior. Simulated camera tests do not establish physical-device camera performance. Empty-wallet screenshots are in `screenshots/`.
 
 Cross-platform derivation fixtures and scope are documented in [derivation tools](../docs/DERIVATION.md). Browser camera coverage uses simulated video streams.
+
+Standard and Compact SeedQR creation are also available on Android and iOS. See [cross-platform SeedQR creation](../docs/SEEDQR.md) for payload details, supported mnemonics and native scanning behavior.
