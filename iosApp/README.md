@@ -1,6 +1,6 @@
 # WalletManager for iOS
 
-Native SwiftUI app for iPhone and iPad, requiring iOS 17+ and Xcode 16.3+ (Swift 6.1+). Open `WalletManager.xcodeproj`, select the shared WalletManager scheme and an iOS Simulator, and Run. For a physical device select your own development team in Signing & Capabilities.
+Native SwiftUI app for iPhone and iPad, requiring iOS 17+ and Xcode 26+ to build the Liquid Glass controls. Liquid Glass is used on iOS 26+; earlier versions use standard bordered actions. Open `WalletManager.xcodeproj`, select the shared WalletManager scheme and an iOS Simulator, and Run. For a physical device select your own development team in Signing & Capabilities.
 
 ## Android feature parity
 
@@ -28,6 +28,12 @@ xcodebuild -project iosApp/WalletManager.xcodeproj -scheme WalletManager -destin
 xcodebuild -project iosApp/WalletManager.xcodeproj -scheme WalletManager -destination 'platform=iOS Simulator,name=iPhone 18 Pro' CODE_SIGNING_ALLOWED=NO test
 ```
 
-Run from the repository root. Core tests cover dictionary integrity, public zero-entropy mnemonic vectors, invalid inputs, the Android entropy-length restriction, official BIP32 vector 1 private/public keys, network prefixes, and Base58Check. UI tests import the public 24-word zero-entropy vector and open the root-key QR. Only public test material belongs in tests or screenshots.
+Run from the repository root. Core tests cover dictionary integrity, public zero-entropy mnemonic vectors, invalid inputs, the Android entropy-length restriction, official BIP32 vector 1 private/public keys, network prefixes, and Base58Check. UI tests import the public 24-word zero-entropy vector, switch root-key networks, open and dismiss the QR sheet, exercise invalid input and reset confirmation, and check dark appearance with the largest Dynamic Type size. Only public test material belongs in tests or screenshots.
 
-Verified on 2026-12-01: eight core tests passed; the app built and the end-to-end UI test passed on the iPhone 18 Pro Simulator (iOS 27.0). No physical-device test was run. [Public-vector QR screenshot](docs/public-vector-root-qr.png).
+Initial parity baseline on 2026-12-01: eight core tests passed; the app built and the end-to-end UI test passed on the iPhone 18 Pro Simulator (iOS 27.0). No physical-device test was run. [Public-vector QR screenshot](docs/public-vector-root-qr.png).
+
+## SwiftUI presentation
+
+See [the Liquid Glass gap review](docs/swiftui-liquid-glass.md) for the adaptive navigation, persistent import action, accessibility fallbacks and implementation references. `WalletStore` owns session data; `WalletView`, `MnemonicView`, `RootKeysView`, and `QRSheet` own native presentation.
+
+Latest presentation update: Simulator and signed device builds passed, and the update was installed and launched on the iPhone 13 mini (iOS 27.2.1). UI automation did not initialize on Simulator or the physical device; the new UI tests and accessibility audit remain unverified. See the [verification details](docs/swiftui-liquid-glass.md#verification-on-2026-12-01). The linked QR screenshot predates this presentation update.
