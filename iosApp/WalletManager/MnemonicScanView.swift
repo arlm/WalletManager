@@ -21,7 +21,7 @@ struct MnemonicScanView: View {
         Form {
             Section {
                 Label("Import Recovery Words", systemImage: "qrcode.viewfinder").font(.headline)
-                Text("Scan mnemonic text or numeric SeedQR. Codes are processed on this device. Review before importing.")
+                Text("Scan mnemonic text, Standard SeedQR or CompactSeedQR. Codes are processed on this device. Review before importing.")
             }
             if store.mnemonic != nil {
                 Section { Text("A wallet is already imported. Clear it before importing another mnemonic.") }
@@ -65,16 +65,25 @@ struct MnemonicScanView: View {
         }
         .navigationTitle("Scan QR-Code")
         .privacySensitive()
-        .sheet(isPresented: $camera) {
-            NavigationStack {
+        .fullScreenCover(isPresented: $camera) {
+            ZStack {
                 MnemonicCameraView { value in camera = false; accept(value) } onFailure: {
                     camera = false; message = "Camera unavailable. Try again or choose a QR image."
-                }
-                .ignoresSafeArea(edges: .bottom)
-                .navigationTitle("Scan Recovery QR")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { camera = false } } }
+                }.ignoresSafeArea()
+                RecoveryViewfinder().allowsHitTesting(false)
             }
+            .background(.black)
+            .safeAreaInset(edge: .top) {
+                VStack(spacing: 8) {
+                    Text("Scan Recovery QR").font(.title2.bold())
+                    Text("Align one QR code inside the guides").font(.body)
+                }.foregroundStyle(.white).padding().frame(maxWidth: .infinity).background(.black.opacity(0.75))
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button("Cancel", systemImage: "xmark") { camera = false }
+                    .walletAction(prominent: true).padding().frame(maxWidth: .infinity).background(.black.opacity(0.75))
+            }
+            .privacySensitive()
         }
         .onChange(of: photo) { _, selected in
             guard let selected else { return }
@@ -86,16 +95,14 @@ struct MnemonicScanView: View {
                     let payload = try await Task.detached(priority: .userInitiated) { try MnemonicImageDecoder.decode(data) }.value
                     accept(payload)
                 } catch {
-                    message = "No readable mnemonic QR found. Choose a clear image containing mnemonic text or numeric SeedQR."
+                    message = "No readable mnemonic QR found. Choose a clear image containing mnemonic text, Standard SeedQR or CompactSeedQR."
                 }
             }
         }
         .onChange(of: scenePhase) { _, phase in if phase != .active { camera = false } }
     }
-    private func accept(_ payload: String) {
-        candidate = nil; showSettings = false
-        do { candidate = try MnemonicQR(payload: payload); message = "" }
-        catch { message = error.localizedDescription }
+    private func accept(_ value: MnemonicQR) {
+        candidate = value; showSettings = false; message = ""
     }
     private func requestCamera() {
         message = ""; showSettings = false
@@ -114,7 +121,15 @@ struct MnemonicScanView: View {
 }
 
 enum MnemonicImageDecoder {
-    static func decode(_ data: Data) throws -> String {
+    static func decode(descriptor: CIQRCodeDescriptor?, text: String?) throws -> MnemonicQR {
+        if let descriptor, let compact = try? MnemonicQR(compactCodewords: descriptor.errorCorrectedPayload, version: descriptor.symbolVersion) {
+            return compact
+        }
+        guard let text else { throw MnemonicQRError.invalid }
+        return try MnemonicQR(payload: text)
+    }
+
+    static func decode(_ data: Data) throws -> MnemonicQR {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 2048, kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary) else { throw MnemonicQRError.invalid }
         // A quiet zone also makes tightly cropped codes readable.
@@ -128,12 +143,14 @@ enum MnemonicImageDecoder {
             let detector = CIDetector(ofType: CIDetectorTypeQRCode,
                 context: CIContext(options: [.useSoftwareRenderer: true]),
                 options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])
-            codes = (detector?.features(in: padded) ?? []).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+            let features = (detector?.features(in: padded) ?? []).compactMap { $0 as? CIQRCodeFeature }
+            guard features.count == 1, let qr = features.first else { throw MnemonicQRError.invalid }
+            codes = [try decode(descriptor: qr.symbolDescriptor as? CIQRCodeDescriptor, text: qr.messageString)]
         }
-        guard codes.count == 1, let text = codes.first else { throw MnemonicQRError.invalid }
-        return text
+        guard codes.count == 1, let candidate = codes.first else { throw MnemonicQRError.invalid }
+        return candidate
     }
-    private static func visionCodes(in image: CIImage) throws -> [String] {
+    private static func visionCodes(in image: CIImage) throws -> [MnemonicQR] {
         let request = VNDetectBarcodesRequest()
         request.symbologies = [.qr]
         #if targetEnvironment(simulator)
@@ -144,12 +161,13 @@ enum MnemonicImageDecoder {
         }
         #endif
         try VNImageRequestHandler(ciImage: image).perform([request])
-        return (request.results ?? []).compactMap(\.payloadStringValue)
+        guard let results = request.results, results.count == 1, let qr = results.first else { throw MnemonicQRError.invalid }
+        return [try decode(descriptor: qr.barcodeDescriptor as? CIQRCodeDescriptor, text: qr.payloadStringValue)]
     }
 }
 
 private struct MnemonicCameraView: UIViewControllerRepresentable {
-    let onResult: (String) -> Void
+    let onResult: (MnemonicQR) -> Void
     let onFailure: () -> Void
     func makeUIViewController(context: Context) -> MnemonicCameraController {
         let controller = MnemonicCameraController()
@@ -161,7 +179,7 @@ private struct MnemonicCameraView: UIViewControllerRepresentable {
 }
 
 private final class MnemonicCameraController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
-    var onResult: ((String) -> Void)?
+    var onResult: ((MnemonicQR) -> Void)?
     var onFailure: (() -> Void)?
     private let session = AVCaptureSession()
     private let queue = DispatchQueue(label: "wallet.qr.camera")
@@ -174,10 +192,25 @@ private final class MnemonicCameraController: UIViewController, AVCaptureMetadat
         let preview = AVCaptureVideoPreviewLayer(session: session)
         preview.videoGravity = .resizeAspectFill
         view.layer.addSublayer(preview); self.preview = preview
-        view.accessibilityLabel = "Point the camera at a recovery QR code"
+        view.accessibilityLabel = "Live recovery QR camera preview"
+        view.accessibilityIdentifier = "cameraPreview"
+        view.isAccessibilityElement = true
         queue.async { [weak self] in self?.configure() }
     }
-    override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); preview?.frame = view.bounds }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        preview?.frame = view.bounds
+        let angle: CGFloat
+        switch view.window?.windowScene?.interfaceOrientation {
+        case .landscapeRight: angle = 0
+        case .landscapeLeft: angle = 180
+        case .portraitUpsideDown: angle = 270
+        default: angle = 90
+        }
+        if let connection = preview?.connection, connection.isVideoRotationAngleSupported(angle) {
+            connection.videoRotationAngle = angle
+        }
+    }
     private func configure() {
         guard visible else { return }
         session.beginConfiguration()
@@ -193,12 +226,48 @@ private final class MnemonicCameraController: UIViewController, AVCaptureMetadat
         output.setMetadataObjectsDelegate(self, queue: .main)
         output.metadataObjectTypes = [.qr]
         session.commitConfiguration()
+        DispatchQueue.main.async { [weak self] in self?.view.setNeedsLayout() }
         if visible { session.startRunning() }
     }
     func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput objects: [AVMetadataObject], from connection: AVCaptureConnection) {
-        guard !delivered, objects.count == 1, let code = objects.first as? AVMetadataMachineReadableCodeObject, let text = code.stringValue else { return }
-        delivered = true; stop(); onResult?(text)
+        guard !delivered, objects.count == 1, let code = objects.first as? AVMetadataMachineReadableCodeObject,
+              let candidate = try? MnemonicImageDecoder.decode(descriptor: code.descriptor as? CIQRCodeDescriptor, text: code.stringValue) else { return }
+        delivered = true; stop(); onResult?(candidate)
     }
-    private func fail() { DispatchQueue.main.async { [weak self] in self?.onFailure?() } }
-    func stop() { queue.async { [self] in visible = false; if session.isRunning { session.stopRunning() } } }
+    private func fail() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.delivered else { return }
+            self.delivered = true
+            self.onFailure?()
+        }
+    }
+    func stop() {
+        delivered = true
+        queue.async { [self] in visible = false; if session.isRunning { session.stopRunning() } }
+    }
+}
+
+
+private struct RecoveryViewfinder: View {
+    var body: some View {
+        GeometryReader { geometry in
+            let side = min(geometry.size.width * 0.78, geometry.size.height * 0.48)
+            let rect = CGRect(x: (geometry.size.width - side) / 2, y: (geometry.size.height - side) / 2, width: side, height: side)
+            Path { path in
+                path.addRect(CGRect(origin: .zero, size: geometry.size))
+                path.addRect(rect)
+            }.fill(.black.opacity(0.5), style: FillStyle(eoFill: true))
+            Path { path in path.addRect(rect) }.stroke(.white.opacity(0.45), lineWidth: 1)
+            Path { path in
+                let arm = side * 0.12
+                for x in [rect.minX, rect.maxX] {
+                    for y in [rect.minY, rect.maxY] {
+                        path.move(to: CGPoint(x: x, y: y + (y == rect.minY ? arm : -arm)))
+                        path.addLine(to: CGPoint(x: x, y: y))
+                        path.addLine(to: CGPoint(x: x + (x == rect.minX ? arm : -arm), y: y))
+                    }
+                }
+            }.stroke(.white, lineWidth: 4)
+        }.accessibilityLabel("QR viewfinder guides").accessibilityIdentifier("recoveryViewfinder")
+    }
 }

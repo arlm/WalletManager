@@ -184,4 +184,85 @@ final class WalletManagerUITests: XCTestCase {
         }
     }
 
+    // Seed Simulator Photos with walletmanager-public-compact32.png before running this test.
+    func testCompactQRPhotoReviewAndImport() {
+        let app = startApp()
+        app.buttons["Scan QR-Code"].firstMatch.tap()
+        app.buttons["qrPhotoPicker"].tap()
+        let asset = app.images.matching(NSPredicate(format: "label BEGINSWITH[c] 'Photo,' OR label BEGINSWITH[c] 'Foto,'")).firstMatch
+        XCTAssertTrue(asset.waitForExistence(timeout: 20))
+        asset.tap()
+        XCTAssertTrue(app.staticTexts["scanReview"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["scanReview"].label.contains("24 words"))
+        capture(app, name: "compact-seedqr-import-review")
+        app.buttons["confirmScanImport"].tap()
+        let seedQR = app.buttons["SeedQR Creation"].firstMatch
+        for _ in 0..<6 {
+            if seedQR.isHittable { break }
+            let back = app.buttons["BackButton"].firstMatch
+            if back.exists { back.tap() } else { app.swipeUp() }
+        }
+        XCTAssertTrue(seedQR.waitForExistence(timeout: 5))
+        seedQR.tap()
+        app.buttons["Show SeedQR"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["102811281383110107550988025902980474079107322041008017390122125319680454008209321454043720011967"].exists)
+        capture(app, name: "compact-import-standard-round-trip")
+    }
+
+    func testFullScreenCameraCanCancel() {
+        let app = startApp()
+        app.buttons["Scan QR-Code"].firstMatch.tap()
+        app.buttons["Start Camera"].tap()
+        let permission = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "OK", "Erlauben", "Permitir"])).firstMatch
+        if permission.waitForExistence(timeout: 3) { permission.tap() }
+        XCTAssertTrue(app.staticTexts["Align one QR code inside the guides"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Cancel"].isHittable)
+        capture(app, name: "fullscreen-camera-viewfinder")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Start Camera"].waitForExistence(timeout: 5))
+    }
+
+    private func startPhysicalCamera(_ app: XCUIApplication) {
+        app.buttons["Scan QR-Code"].firstMatch.tap()
+        app.buttons["Start Camera"].tap()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let permission = system.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "OK", "Erlauben", "Permitir"])).firstMatch
+        if permission.waitForExistence(timeout: 3) { permission.tap() }
+        // A correctly aimed camera may complete scanning before the first AX snapshot.
+        if app.staticTexts["scanReview"].exists { return }
+        let preview = app.otherElements["cameraPreview"]
+        let visible = preview.waitForExistence(timeout: 5)
+        if app.staticTexts["scanReview"].exists { return }
+        XCTAssertTrue(visible)
+        XCTAssertEqual(preview.frame.width, app.frame.width, accuracy: 3)
+        XCTAssertEqual(preview.frame.height, app.frame.height, accuracy: 3)
+        capture(app, name: "physical-fullscreen-camera-before-scan")
+    }
+
+    // Optical test: point the actual iPhone camera at walletmanager-public-compact32.png.
+    // No camera input, candidate or wallet state is injected by this test.
+    func testPhysicalCompactCameraScan() {
+        let app = startApp()
+        startPhysicalCamera(app)
+        XCTAssertTrue(app.staticTexts["scanReview"].waitForExistence(timeout: 120), "Aim the iPhone at the public 32-byte CompactSeedQR fixture")
+        XCTAssertTrue(app.staticTexts["scanReview"].label.contains("24 words"))
+        XCTAssertFalse(app.otherElements["cameraPreview"].exists)
+        capture(app, name: "physical-compact-camera-review")
+        app.buttons["confirmScanImport"].tap()
+        let seedQR = app.buttons["SeedQR Creation"].firstMatch
+        for _ in 0..<6 {
+            if seedQR.isHittable { break }
+            let back = app.buttons["BackButton"].firstMatch
+            if back.exists { back.tap() } else { app.swipeUp() }
+        }
+        XCTAssertTrue(seedQR.waitForExistence(timeout: 5))
+        seedQR.tap()
+        app.buttons["Show SeedQR"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["102811281383110107550988025902980474079107322041008017390122125319680454008209321454043720011967"].exists)
+        capture(app, name: "physical-optical-compact-exact-round-trip")
+        app.buttons["Done"].tap()
+    }
+
 }

@@ -6,17 +6,60 @@ import android.net.Uri
 import com.google.zxing.*
 import com.google.zxing.common.HybridBinarizer
 
+data class MnemonicQrPayload(val text: String?, val entropy: ByteArray? = null) {
+    fun mnemonic() = br.com.alexandremarcondes.walletmanager.bitcoin.MnemonicQR.decode(text, entropy)
+}
+
 object MnemonicQrDecoder {
     private val hints = mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE), DecodeHintType.TRY_HARDER to true)
-    fun decode(source: LuminanceSource): String? {
+    fun decode(source: LuminanceSource): MnemonicQrPayload? {
         val reader = MultiFormatReader()
         for (candidate in listOf(source, source.invert())) {
-            try { return reader.decode(BinaryBitmap(HybridBinarizer(candidate)), hints).text }
+            try {
+                val result = reader.decode(BinaryBitmap(HybridBinarizer(candidate)), hints)
+                @Suppress("UNCHECKED_CAST")
+                val segments = result.resultMetadata?.get(ResultMetadataType.BYTE_SEGMENTS) as? List<ByteArray>
+                val entropy = segments?.singleOrNull()?.takeIf { (it.size == 16 || it.size == 32) && singleByteSegment(result.rawBytes, it) }
+                return MnemonicQrPayload(result.text, entropy?.copyOf())
+            }
             catch (_: ReaderException) { reader.reset() }
         }
         return null
     }
-    fun image(resolver: ContentResolver, uri: Uri): String {
+    private fun singleByteSegment(codewords: ByteArray?, entropy: ByteArray): Boolean {
+        if (codewords == null || codewords.size > 4096) return false
+        return listOf(8, 16).any { lengthBits ->
+            runCatching {
+                var cursor = 0
+                fun read(count: Int): Int {
+                    require(cursor + count <= codewords.size * 8)
+                    var value = 0
+                    repeat(count) {
+                        value = (value shl 1) or ((codewords[cursor / 8].toInt() ushr (7 - cursor % 8)) and 1)
+                        cursor++
+                    }
+                    return value
+                }
+                var mode = read(4)
+                if (mode == 7) {
+                    val first = read(8)
+                    when {
+                        first and 0x80 == 0 -> Unit
+                        first and 0xc0 == 0x80 -> read(8)
+                        first and 0xe0 == 0xc0 -> read(16)
+                        else -> error("Invalid ECI")
+                    }
+                    mode = read(4)
+                }
+                require(mode == 4 && read(lengthBits) == entropy.size)
+                for (byte in entropy) require(read(8) == (byte.toInt() and 255))
+                require(cursor + 4 > codewords.size * 8 || read(4) == 0)
+                true
+            }.getOrDefault(false)
+        }
+    }
+
+    fun image(resolver: ContentResolver, uri: Uri): MnemonicQrPayload {
         // Bound both compressed input and decoded dimensions, without copying secrets to disk.
         val data = resolver.openInputStream(uri)?.use { it.readNBytesCompat(20 * 1024 * 1024 + 1) }
             ?: throw IllegalArgumentException("Unable to open the selected image.")

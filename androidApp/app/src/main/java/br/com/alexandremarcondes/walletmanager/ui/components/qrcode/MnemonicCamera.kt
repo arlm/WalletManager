@@ -16,13 +16,13 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 @Composable
-fun MnemonicCamera(modifier: Modifier = Modifier, onResult: (String) -> Unit, onError: () -> Unit, onReady: () -> Unit = {}) {
+fun MnemonicCamera(modifier: Modifier = Modifier, onResult: (MnemonicQrPayload) -> Unit, onError: () -> Unit, onReady: () -> Unit = {}) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     val result by rememberUpdatedState(onResult)
     val error by rememberUpdatedState(onError)
     val ready by rememberUpdatedState(onReady)
-    val previewView = remember { PreviewView(context) }
+    val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     AndroidView(factory = { previewView }, modifier = modifier)
     DisposableEffect(lifecycle, previewView) {
         val streamObserver = androidx.lifecycle.Observer<PreviewView.StreamState> { state ->
