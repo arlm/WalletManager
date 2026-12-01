@@ -21,6 +21,23 @@ final class WalletManagerUITests: XCTestCase {
         input.typeText(phrase)
         app.buttons["Add Words"].tap()
     }
+    // Seed Simulator Photos with the public vector using docs/QR_IMPORT.md before running.
+    func testQRImageReviewAndImport() {
+        let app = startApp()
+        app.buttons["Scan QR-Code"].firstMatch.tap()
+        app.buttons["qrPhotoPicker"].tap()
+        let asset = app.images.matching(NSPredicate(format: "label BEGINSWITH[c] 'Photo,' OR label BEGINSWITH[c] 'Foto,'")).firstMatch
+        XCTAssertTrue(asset.waitForExistence(timeout: 45))
+        capture(app, name: "qr-system-photo-picker")
+        asset.tap()
+        XCTAssertTrue(app.staticTexts["scanReview"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["confirmScanImport"].exists)
+        capture(app, name: "qr-image-import-review")
+        app.buttons["confirmScanImport"].tap()
+        XCTAssertTrue(app.buttons["View Keys"].waitForExistence(timeout: 5))
+        app.buttons["View Keys"].tap()
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '24-word'")).firstMatch.waitForExistence(timeout: 5))
+    }
     func testImportPublicMnemonicAndShowRootQR() {
         let app = startApp()
         app.buttons["Enter Mnemonic"].firstMatch.tap()
