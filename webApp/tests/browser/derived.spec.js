@@ -100,6 +100,7 @@ for (const theme of ["light", "dark"])
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    await page.locator("h1").click();
     await page.screenshot({
       path: `screenshots/${info.project.name}-bip85-${theme}.png`,
       fullPage: true,

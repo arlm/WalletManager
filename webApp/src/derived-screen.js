@@ -85,12 +85,14 @@ export function derivedScreen({ main, wallet, showQR, isCurrent }) {
       `${childPath(r.index)} · ${r.testnet ? "Testnet" : "Mainnet"}`,
       detail,
     );
-    node("pre", recoveryCard(wallet, r), detail).className = "recovery-card";
+    const card = node("details", null, detail);
+    node("summary", "Recovery card", card);
+    node("pre", recoveryCard(wallet, r), card).className = "recovery-card";
     button(
       "Download recovery card",
       () =>
         download(recoveryCard(wallet, r), "derived-recovery.txt", "text/plain"),
-      detail,
+      card,
     );
     node(
       "p",
@@ -173,10 +175,11 @@ export function derivedScreen({ main, wallet, showQR, isCurrent }) {
     for (const r of doc.records)
       button(`Recreate · ${r.name} · #${r.index}`, () => show(r), list);
   }
-  button("Review recovery", () => {
+  const reviewButton = button("Review recovery", () => {
     error.textContent = "";
     review.hidden = false;
   });
+  review.before(reviewButton);
   let busy = false;
   button(
     "Reserve derived wallet",
