@@ -33,6 +33,12 @@ class AccountMetadataTest {
             assertThrows(IllegalArgumentException::class.java) { AccountMetadata.decode(raw, "other", "mainnet") }
             val unknown = JSONObject(raw).put("seed", "must reject").toString()
             assertThrows(IllegalArgumentException::class.java) { store.importMetadata(unknown) }
+            val wrongNameType = JSONObject(raw)
+            wrongNameType.getJSONArray("accounts").getJSONObject(0).put("name", 123)
+            assertThrows(IllegalArgumentException::class.java) { store.importMetadata(wrongNameType.toString()) }
+            val wholeNumeric = JSONObject(raw)
+            wholeNumeric.getJSONArray("accounts").getJSONObject(0).put("index", 0.0)
+            assertEquals(listOf(account), AccountMetadata.decode(wholeNumeric.toString(), wallet.walletId, "mainnet"))
             assertEquals(25, store.load().single().recent.size)
             directory.listFiles()!!.single().writeText("{")
             assertThrows(Exception::class.java) { store.load() }

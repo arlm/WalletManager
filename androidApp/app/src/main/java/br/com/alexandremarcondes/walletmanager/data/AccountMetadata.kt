@@ -48,8 +48,10 @@ internal object AccountMetadata {
 private fun keys(obj: JSONObject, allowed: Set<String>) = require(obj.keys().asSequence().toSet() == allowed)
 private fun number(obj: JSONObject, name: String): Int {
     val value = obj.get(name)
-    require(value is Number && value.toString().matches(Regex("0|[1-9][0-9]*")))
-    return value.toString().toInt().also { require(it >= 0) }
+    require(value is Number)
+    val numeric = value.toDouble()
+    require(numeric.isFinite() && numeric >= 0 && numeric <= Int.MAX_VALUE && numeric == numeric.toInt().toDouble())
+    return numeric.toInt()
 }
 internal fun decodeAccounts(array: JSONArray): List<WalletAccount> {
     require(array.length() <= 1000)
@@ -58,11 +60,13 @@ internal fun decodeAccounts(array: JSONArray): List<WalletAccount> {
         keys(item, setOf("index", "name", "nextAddressIndex", "recent"))
         val recent = item.getJSONArray("recent")
         require(recent.length() <= 100000)
+        require(item.get("name") is String)
         val name = item.getString("name")
         require(name == name.cleanLabel())
         WalletAccount(number(item, "index"), name, number(item, "nextAddressIndex"), List(recent.length()) { j ->
             val record = recent.getJSONObject(j)
             keys(record, setOf("index", "label"))
+            require(record.get("label") is String)
             val label = record.getString("label")
             require(label == label.cleanLabel())
             ReceiveRecord(number(record, "index"), label)
