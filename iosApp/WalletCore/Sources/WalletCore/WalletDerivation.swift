@@ -43,6 +43,11 @@ public struct WalletDerivation {
         _ = try P256K.Signing.PrivateKey(dataRepresentation: key)
         master = Node(key: key, chain: Data(digest.suffix(32)))
     }
+    public func extended(path: String, privateKey: Bool = false, testnet: Bool = false) throws -> String {
+        try node(path).extended(privateKey, testnet, 32)
+    }
+    public var fingerprint: String { get throws { try hash160(master.pub()).prefix(4).hex } }
+    public var walletId: String { get throws { try Data(SHA256.hash(data: master.pub() + master.chain)).hex } }
     private func node(_ path: String) throws -> Node {
         guard path.range(of: #"^m(?:/(?:0|[1-9][0-9]*)'?){0,10}$"#, options: .regularExpression) != nil else {
             throw DerivationError.invalid("Use a path such as m/84'/0'/0'/0/0 (up to 10 levels).")

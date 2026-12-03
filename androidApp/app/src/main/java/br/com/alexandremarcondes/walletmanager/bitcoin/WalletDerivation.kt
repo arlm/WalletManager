@@ -43,6 +43,7 @@ class WalletDerivation(seed: ByteArray) {
                 if (privateKey) byteArrayOf(0) + scalar(key) else publicKey()).base58CheckEncode()
         }
     }
+    fun extended(path: String, privateKey: Boolean = false, testnet: Boolean = false) = node(path).extended(privateKey, testnet, 32)
     fun rootPublicKey(testnet: Boolean) = master.extended(false, testnet, 32)
     fun rootPrivateKey(testnet: Boolean) = master.extended(true, testnet, 32)
     val fingerprint: String get() = hash160(master.publicKey()).copyOf(4).hex()
