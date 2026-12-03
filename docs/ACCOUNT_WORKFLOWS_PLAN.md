@@ -41,3 +41,12 @@ address. Wrong wallet/network/reference and invalid metadata must fail safely.
 Separate planning, integration, shared derivation tests, Android persistence/UI,
 iOS workflows, web workflows and verification documentation by purpose. New
 commits use Conventional Commits; do not amend or rebase the signed ancestor.
+
+## Delivery record
+
+Implementation and scoped verification are recorded in
+[ACCOUNT_WORKFLOWS_VERIFICATION.md](ACCOUNT_WORKFLOWS_VERIFICATION.md). Portable
+metadata and recovery behavior are specified in
+[ACCOUNT_METADATA.md](ACCOUNT_METADATA.md). Guided optical testing and consumer
+wallet usability/signing studies are explicitly distinguished from automated
+derivation and UI evidence.

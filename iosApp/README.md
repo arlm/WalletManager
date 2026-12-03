@@ -20,7 +20,7 @@ Native SwiftUI app for iPhone and iPad, requiring iOS 17+ and Xcode 26+ to build
 
 ### Derivation compatibility
 
-Android calls mnemonic entropy `seed` and passes it directly to BIP32; it only accepts 32-byte entropy (24 words). This is **not standard BIP39 seed derivation**, which requires PBKDF2-HMAC-SHA512. iOS preserves those exact root outputs and clearly labels this mode. Other valid mnemonic lengths can be imported, but root derivation explains the restriction instead of crashing. The five derivation tools now separately offer explicit standard BIP39 PBKDF2 derivation with an optional passphrase, and entropy compatibility for every valid mnemonic length. The legacy HD root screen keeps its previous 24-word restriction. See [derivation tools](../docs/DERIVATION.md).
+Wallet import now uses standard BIP39 PBKDF2 with an optional original passphrase for every supported mnemonic length. Bitcoin accounts default to BIP84. Advanced tools share that session derivation. The old 24-word entropy root remains available only through explicit legacy recovery; it ignores passphrases. Account labels and indices persist in Application Support; secrets remain in memory. Export metadata before reinstalling. See [account workflows](../docs/ACCOUNT_METADATA.md).
 
 Elliptic curve operations use the pinned [P256K package](https://github.com/21-DOT-DEV/swift-secp256k1). Hashing/HMAC use CryptoKit. Secrets remain in process memory; Swift value types do not guarantee memory zeroization. The UI obscures itself when inactive; screenshots taken while active are not prevented.
 

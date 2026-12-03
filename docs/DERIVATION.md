@@ -16,11 +16,9 @@ These are offline derivation and inspection tools. They do not discover used acc
 
 ## Seed mode
 
-The existing app used mnemonic entropy directly as its BIP32 seed. **Android compatibility** preserves those results, including support for every valid mnemonic entropy length in the new tools. **Standard BIP39** uses PBKDF2-HMAC-SHA512, 2048 iterations, a 64-byte result, NFKD text normalization and an optional case-sensitive passphrase. The same words produce different keys in the two modes.
+New account workflows use standard BIP39 from import, including the original optional passphrase. Native advanced tools default to that same session engine, with a separately labeled entropy-recovery option that ignores passphrases. The old 24-word entropy root is explicitly separate in legacy recovery; passphrases were ignored by that format. Web retains an explicitly selected legacy import mode for existing wallets at all valid phrase lengths. These formats produce different keys and are never silently migrated.
 
-On web the mode/passphrase are chosen at import. On native apps they are chosen in each derivation tool; changing a field clears the previous output. Native private extended keys and WIFs are hidden until requested. A generated child mnemonic is secret and is displayed only after the generation action. No seed mode or passphrase is encoded in the child mnemonic itself. Legacy native HD root screens retain their previous 24-word entropy restriction.
-
-Keep the mode, passphrase, network, account, chain, index, and child language/length to reproduce outputs. Native tools use system forms/Compose Material 3 and selectable output; there is no persistence or secret logging. Managed strings/value types cannot guarantee memory zeroization.
+See [account metadata and recovery](ACCOUNT_METADATA.md) for portable indices, labels, recovery cards and discovery limitations. Existing BIP85 tools are advanced utilities; guided derived-wallet recovery is outside the first milestone.
 
 ## Shared verification
 
