@@ -3,10 +3,11 @@ import WalletCore
 
 // System navigation provides Liquid Glass bars and an adaptive sidebar on iPad.
 enum WalletRoute: String, CaseIterable, Identifiable {
-    case bitcoinAccounts, mnemonic, root, scan, seedQR, child, accounts, segwit, nativeSegwit, nestedSegwit
+    case derivedWallets, bitcoinAccounts, mnemonic, root, scan, seedQR, child, accounts, segwit, nativeSegwit, nestedSegwit
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .derivedWallets: "Derived wallets"
         case .bitcoinAccounts: "Bitcoin accounts"
         case .mnemonic: "Enter Mnemonic"
         case .root: "HD Wallet"
@@ -21,6 +22,7 @@ enum WalletRoute: String, CaseIterable, Identifiable {
     }
     var symbol: String {
         switch self {
+        case .derivedWallets: "key.horizontal"
         case .bitcoinAccounts: "wallet.bifold"
         case .mnemonic: "text.word.spacing"
         case .root: "point.3.connected.trianglepath.dotted"
@@ -47,7 +49,7 @@ struct WalletView: View {
                     WalletStatus(imported: store.mnemonic != nil, count: store.words.count)
                 }
                 Section("Input") { route(.mnemonic); route(.scan) }
-                Section("Accounts") { route(.bitcoinAccounts) }
+                Section("Accounts") { route(.bitcoinAccounts); route(.derivedWallets) }
                 Section("Advanced") { route(.root); route(.seedQR); route(.child); route(.accounts) }
                 Section("Segregated Witness") { route(.segwit); route(.nativeSegwit); route(.nestedSegwit) }
                 Section {
@@ -68,6 +70,7 @@ struct WalletView: View {
             NavigationStack {
                 switch selection {
                 case .mnemonic: MnemonicView(store: store) { selection = .bitcoinAccounts }
+                case .derivedWallets: GuidedDerivedWalletsView(store:store)
                 case .bitcoinAccounts: BitcoinAccountsView(store: store) { selection = .mnemonic }
                 case .scan: MnemonicScanView(store: store) { selection = .mnemonic }
                 case .root: RootKeysView(store: store, showQR: { qr = $0 }) { selection = .mnemonic }

@@ -343,7 +343,7 @@ private fun RecoveryDialog(
 }
 
 @Composable
-private fun ReceiveQrView(address: String) {
+internal fun ReceiveQrView(address: String) {
     val matrix = remember(address) { receiveQr(address) }
     Canvas(Modifier.size(224.dp).background(Color.White)
         .semantics { contentDescription = "Public receive address QR code" }) {

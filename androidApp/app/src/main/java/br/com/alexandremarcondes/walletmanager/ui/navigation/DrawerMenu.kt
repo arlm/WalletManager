@@ -16,6 +16,7 @@ val menus = arrayOf(
     DrawerMenu(Icons.Default.AccountBalanceWallet, "Bitcoin accounts", MainRoute.BIP84.name),
     DrawerMenu(Icons.Default.Password, "Open / close wallet", MainRoute.MnemonicInput.name),
     DrawerMenu(Icons.Default.Password, "Scan QR-Code", MainRoute.ScanQRCode.name),
+    DrawerMenu(Icons.Default.AccountTree, "Derived wallets", MainRoute.GuidedBIP85.name),
     DrawerMenuSeparator("Advanced"),
     DrawerMenu(Icons.Default.AccountTree, "Derivation and legacy recovery", MainRoute.BIP32.name),
     DrawerMenu(Icons.Default.AccountTree, "Legacy accounts (BIP44)", MainRoute.BIP44.name),

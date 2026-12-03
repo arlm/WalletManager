@@ -20,6 +20,7 @@ import br.com.alexandremarcondes.walletmanager.ui.screens.BIP32Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.BIP44Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.BIP49Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.BIP84Screen
+import br.com.alexandremarcondes.walletmanager.ui.screens.GuidedBip85Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.BIP85Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.MnemonicInputScreen
 import br.com.alexandremarcondes.walletmanager.ui.screens.ScanQRCodeScreen
@@ -82,6 +83,7 @@ fun AppNavigationDrawer(
             composable(MainRoute.AdvancedBIP84.name) {
                 br.com.alexandremarcondes.walletmanager.ui.screens.DerivationScreen(drawerState, 84)
             }
+            composable(MainRoute.GuidedBIP85.name) { GuidedBip85Screen(drawerState) }
             composable(MainRoute.BIP85.name) {
                 BIP85Screen(drawerState = drawerState)
             }

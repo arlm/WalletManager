@@ -34,6 +34,88 @@ final class WalletManagerUITests: XCTestCase {
         for _ in 0..<8 { if item.isHittable { break }; app.swipeUp() }
         item.tap()
     }
+    func testBlueWalletPublicChildRehearsal() throws {
+        #if targetEnvironment(simulator)
+        throw XCTSkip("BlueWallet rehearsal requires the physical iPhone with the App Store app installed.")
+        #else
+        let blue = XCUIApplication(bundleIdentifier:"io.bluewallet.bluewallet")
+        blue.launch()
+        func element(_ id: String) -> XCUIElement { blue.descendants(matching:.any).matching(identifier:id).firstMatch }
+        func tap(_ id: String) { let e = element(id); XCTAssertTrue(e.waitForExistence(timeout:15),"Missing BlueWallet control: \(id)"); e.tap() }
+        if !blue.staticTexts["Public BIP85 rehearsal"].exists {
+            if element("CreateAWallet").waitForExistence(timeout:5) { tap("CreateAWallet") }
+            else { blue.buttons["Add Wallet"].firstMatch.tap() }
+            let name = element("WalletNameInput").exists ? element("WalletNameInput") : blue.textFields.firstMatch
+            if name.exists { name.tap();name.typeText("Public BIP85 rehearsal"); blue.swipeDown() }
+            tap("ImportWallet")
+            let input = element("MnemonicInput"); XCTAssertTrue(input.waitForExistence(timeout:10));input.tap()
+            input.typeText("prosper short ramp prepare exchange stove life snack client enough purpose fold")
+            tap("DoImport")
+            let ok = blue.alerts.buttons["OK"]
+            if ok.waitForExistence(timeout:150) { ok.tap() }
+        }
+        let named = blue.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@","Public BIP85 rehearsal")).firstMatch
+        if !element("WalletDetails").exists {
+            if named.waitForExistence(timeout:5) { named.tap() }
+            else {
+                let imported = blue.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@","Imported HD SegWit (BIP84 Bech32 Native)")).firstMatch
+                if !imported.waitForExistence(timeout:10) { print("Public rehearsal UI: \(blue.debugDescription)") }
+                XCTAssertTrue(imported.exists);imported.tap()
+            }
+        }
+        tap("WalletDetails")
+        let addresses = blue.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@","Show addresses")).firstMatch
+        XCTAssertTrue(addresses.waitForExistence(timeout:10));addresses.tap()
+        let refs = ["bc1qgt7wkrnz232usu755nn3e7g0glu7tje74cq42w","bc1q9cd5r8uutpdxwc9g9x2f58qy66e02020rrkdf6","bc1q6n7vyae7c7ymsc3l27medxauyk5cr38sqjrtxl"]
+        for address in refs { let row = blue.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@",address)).firstMatch; XCTAssertTrue(row.waitForExistence(timeout:15),"Public BIP84 reference missing") }
+        capture(blue,name:"bluewallet-iphone-public-bip85-addresses")
+        // Recreate from a newly opened parent session; no parent secret enters BlueWallet.
+        let app = startApp()
+        app.buttons["Enter Mnemonic"].firstMatch.tap()
+        enterWords(Array(repeating:"abandon",count:11).joined(separator:" ") + " about",app:app)
+        app.buttons["importMnemonic"].tap();openRoute("Derived wallets",app:app)
+        let name = app.textFields["Wallet name"]
+        for _ in 0..<8 { if name.isHittable { break }; app.swipeUp() }
+        name.tap();name.typeText("Public BlueWallet recovery")
+        let review=app.buttons["Review recovery"];for _ in 0..<8 { if review.isHittable { break };app.swipeUp() };review.tap()
+        let reserve=app.buttons["Reserve derived wallet"];for _ in 0..<8 { if reserve.isHittable { break };app.swipeUp() };reserve.tap()
+        let reveal=app.buttons["Reveal child phrase"];for _ in 0..<12 { if reveal.isHittable { break };app.swipeUp() };reveal.tap()
+        XCTAssertEqual(app.staticTexts["childMnemonic"].label,"prosper short ramp prepare exchange stove life snack client enough purpose fold")
+        for i in 0..<3 { let input=app.textFields["BlueWallet receive address \(i)"];for _ in 0..<12 { if input.isHittable { break };app.swipeUp() };input.tap();input.typeText(refs[i]) }
+        let compare=app.buttons["Compare three addresses"];for _ in 0..<12 { if compare.isHittable { break };app.swipeUp() };compare.tap()
+        XCTAssertTrue(app.staticTexts["childReferenceStatus"].label.contains("References checked"))
+        capture(app,name:"bluewallet-iphone-walletmanager-comparison")
+        #endif
+    }
+    func testGuidedDerivedWalletRecoveryAndRestart() {
+        let app = startApp()
+        func openParent() {
+            app.buttons["Enter Mnemonic"].firstMatch.tap()
+            enterWords(Array(repeating:"abandon",count:11).joined(separator:" ") + " about",app:app)
+            app.buttons["importMnemonic"].tap()
+            openRoute("Derived wallets",app:app)
+        }
+        func reach(_ element: XCUIElement) {
+            for _ in 0..<18 { if element.isHittable && element.frame.maxY < app.frame.height - 100 && element.frame.minY > 160 { return }; app.swipeUp() }
+        }
+        openParent()
+        let name = app.textFields["Wallet name"]; reach(name); name.tap();name.typeText("Viagem")
+        let review = app.buttons["Review recovery"];reach(review);review.tap()
+        let reserve = app.buttons["Reserve derived wallet"];reach(reserve);reserve.tap()
+        let reveal = app.buttons["Reveal child phrase"];reach(reveal);reveal.tap()
+        let mnemonic = app.staticTexts["childMnemonic"];reach(mnemonic)
+        XCTAssertEqual(mnemonic.label,"prosper short ramp prepare exchange stove life snack client enough purpose fold")
+        let hide = app.buttons["Hide child phrase"];reach(hide);hide.tap()
+        let refs = ["bc1qgt7wkrnz232usu755nn3e7g0glu7tje74cq42w","bc1q9cd5r8uutpdxwc9g9x2f58qy66e02020rrkdf6","bc1q6n7vyae7c7ymsc3l27medxauyk5cr38sqjrtxl"]
+        for i in 0..<3 { let input = app.textFields["BlueWallet receive address \(i)"];reach(input);input.tap();input.typeText(refs[i]) }
+        let compare = app.buttons["Compare three addresses"];reach(compare);compare.tap()
+        let status = app.staticTexts["childReferenceStatus"];reach(status);XCTAssertTrue(status.label.contains("References checked"))
+        capture(app,name:"bip85-guided-recovery")
+        app.terminate();app.launch();openParent()
+        let recreate = app.buttons["Recreate · Viagem · #0"];reach(recreate);recreate.tap()
+        reach(reveal);reveal.tap();reach(mnemonic)
+        XCTAssertEqual(mnemonic.label,"prosper short ramp prepare exchange stove life snack client enough purpose fold")
+    }
     func testFreelasAccountsAddressesRecoveryAndRestart() {
         let app = startApp()
         app.buttons["Enter Mnemonic"].firstMatch.tap()

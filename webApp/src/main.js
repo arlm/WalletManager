@@ -1,3 +1,4 @@
+import { derivedScreen } from './derived-screen.js';
 import { accountScreen } from './account-screen.js';
 import QRCode from 'qrcode';
 import { dictionaries, normalize, importMnemonic, destroyWallet, rootKeys, deriveKey, hdBatch, accountBatch, childMnemonic, seedQR, decodeSeedQR } from './wallet.js';
@@ -20,6 +21,7 @@ import icon from '../icons/icon-192.png';
 const routes = [
   ['Input', 'mnemonic', 'Enter Mnemonic'], ['Input', 'scan', 'Scan QR-Code'],
   ['Accounts', 'wallet-accounts', 'Bitcoin accounts'],
+  ['Accounts', 'derived', 'Derived wallets'],
   ['Advanced', 'seedqr', 'SeedQR Creation'], ['Advanced', 'child', 'Derived wallet (BIP85)'],
   ['Advanced', 'hd', 'HD Wallet'], ['Advanced', 'accounts', 'Accounts'],
   ['Advanced', 'segwit', 'SegWit Keys'], ['Advanced', 'native', 'P2WPKH Accounts'],
@@ -31,11 +33,13 @@ let words = [];
 let testnet = false;
 let stopCamera = () => {};
 let renderVersion = 0;
+let disposeScreen = () => {};
 const app = document.querySelector('#app');
 const icons = {
   mnemonic: 'M4 5h16v14H4z M8 9h8 M8 13h5',
   scan: 'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5 M7 12h10',
   seedqr: 'M3 3h6v6H3z M15 3h6v6h-6z M3 15h6v6H3z M15 15h2v2h-2z M19 19h2v2h-2z M19 13h2v4 M13 19h4v2',
+  derived: 'M14 4a5 5 0 1 1-3 9L4 20H1v-3l7-7a5 5 0 0 1 6-6z',
   child: 'M14 4a5 5 0 1 1-3 9L4 20H1v-3l7-7a5 5 0 0 1 6-6z M16 7h.01',
   hd: 'M10 3h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z M12 7v5 M5 17v-5h14v5 M12 12v5',
   'wallet-accounts': 'M3 6h18v14H3z M15 11h6v5h-6z',
@@ -87,9 +91,11 @@ function clearDerivationResults(event) {
   closeQR();
   document.querySelector('#results')?.replaceChildren();
 }
-const closeQR = () => { dialog.close(); const canvas = dialog.querySelector('canvas'); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); };
+let qrVersion = 0;
+const closeQR = () => { qrVersion++; dialog.close(); const canvas = dialog.querySelector('canvas'); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); };
 document.querySelector('#close-qr').onclick = closeQR;
 dialog.addEventListener('cancel', closeQR);
+document.addEventListener('visibilitychange', () => { if (document.hidden) closeQR(); });
 function clearWallet() {
   destroyWallet(wallet); wallet = null; words = []; testnet = false; closeQR();
   document.querySelector('#status').textContent = 'No mnemonic imported';
@@ -147,7 +153,7 @@ function mnemonicScreen() {
   renderWords();
 }
 function render() {
-  stopCamera(); stopCamera = () => {}; renderVersion++;
+  disposeScreen(); disposeScreen = () => {}; stopCamera(); stopCamera = () => {}; renderVersion++;
   const route = location.hash.slice(1) || 'mnemonic';
   document.title = `${routes.find(entry => entry[1] === route)?.[2] || 'Wallet tools'} · WalletManager`;
   nav.querySelectorAll('a').forEach(a => { if (a.hash === `#${route}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -159,6 +165,7 @@ function render() {
   else if (route === 'hd') hdScreen();
   else if (route === 'scan') scanScreen();
   else if (route === 'seedqr') seedQRScreen();
+  else if (route === 'derived') guidedChildScreen();
   else if (route === 'child') childScreen();
   else if (['accounts', 'native', 'nested'].includes(route)) accountsScreen(route);
   else if (route === 'segwit') segwitScreen();
@@ -200,13 +207,18 @@ function outputValue(container, label, value, { qr = true } = {}) {
 }
 async function showQR(value, title = 'Key QR-Code') {
   const version = renderVersion;
+  const request = ++qrVersion;
+  const temporary = document.createElement('canvas');
   try {
-    await QRCode.toCanvas(dialog.querySelector('canvas'), value instanceof Uint8Array ? [{ data: value, mode: 'byte' }] : value, { scale: 8, margin: 4, errorCorrectionLevel: 'M' });
-    if (version !== renderVersion) { closeQR(); return; }
+    await QRCode.toCanvas(temporary, value instanceof Uint8Array ? [{ data: value, mode: 'byte' }] : value, { scale: 8, margin: 4, errorCorrectionLevel: 'M' });
+    if (version !== renderVersion || request !== qrVersion || document.hidden) return;
+    const canvas = dialog.querySelector('canvas');
+    canvas.width = temporary.width; canvas.height = temporary.height;
+    canvas.getContext('2d').drawImage(temporary, 0, 0);
     document.querySelector('#qr-title').textContent = title;
     dialog.showModal();
   } catch { if (version === renderVersion && document.querySelector('#error')) reportError('Could not render the QR code. Try again.'); }
-  finally { if (value instanceof Uint8Array) value.fill(0); }
+  finally { temporary.width = 0; temporary.height = 0; if (value instanceof Uint8Array) value.fill(0); }
 }
 function renderDerived(container, derived, { expanded = false } = {}) {
   const card = document.createElement('details'); card.className = 'derived-card'; card.open = expanded;
@@ -290,6 +302,12 @@ function seedQRScreen() {
     try { showQR(seedQR(wallet, document.querySelector('#qr-format').value === 'compact'), 'Recovery SeedQR'); }
     catch (error) { reportError(error); }
   };
+}
+function guidedChildScreen() {
+  heading('BIP85 · GUIDED RECOVERY', 'Derived wallets', 'Create, recreate and check a separate child recovery phrase.');
+  if (!requireWallet()) return;
+  const version=renderVersion;
+  disposeScreen = derivedScreen({main,wallet,showQR,isCurrent:()=>version===renderVersion});
 }
 function childScreen() {
   heading('BIP85 · DETERMINISTIC ENTROPY', 'Derived wallet (BIP85)', 'Generate a separate recovery mnemonic from your wallet root.');

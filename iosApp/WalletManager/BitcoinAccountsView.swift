@@ -208,3 +208,116 @@ private struct RecoveryCardView: View {
         }
     }
 }
+
+struct GuidedDerivedWalletsView: View {
+    @FocusState private var focusedField: String?
+    let store: WalletStore
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var registry: DerivedRegistry?
+    @State private var error = ""
+    @State private var name = ""
+    @State private var testnet = false
+    @State private var passphrase = ""
+    @State private var review = false
+    @State private var selected: DerivedWalletRecord?
+    @State private var verifiedChild = false
+    @State private var secret = ""
+    @State private var qr: QRPayload?
+    @State private var candidates = ["","",""]
+    @State private var checked: Bool?
+    @State private var exporting = false
+    @State private var importing = false
+    @State private var document = MetadataDocument(data:Data())
+    private func repository(_ engine: WalletDerivation) throws -> DerivedWalletStore {
+        var dir = FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0].appendingPathComponent("derived_wallets_v1")
+        #if DEBUG
+        if let scope = ProcessInfo.processInfo.environment["WALLETMANAGER_TEST_METADATA_DIRECTORY"] { dir = dir.appendingPathComponent("ui-tests/\(scope)") }
+        #endif
+        return try DerivedWalletStore(directory:dir,parent:engine)
+    }
+    var body: some View {
+        Form {
+            if let engine = store.engine {
+                Section("Create a separate recovery phrase") {
+                    Text("Only the child phrase goes to BlueWallet. Your parent can recreate all children. Keep the parent backup safe.")
+                    Text("BlueWallet qualified profile: mainnet without child passphrase. Testnet or child passphrases use a generic BIP39 profile requiring separate compatibility verification.")
+                    Text("BlueWallet · English · 12 words · Native SegWit account 0. No balance lookup or spending. Restore metadata before creating more children; indices used elsewhere cannot be discovered offline.")
+                }
+                if registry != nil {
+                    Section("New derived wallet") {
+                        TextField("Wallet name",text:$name).focused($focusedField,equals:"name").onChange(of:name) { _,v in name = cleanDerivedName(v) }
+                        Toggle("Use testnet",isOn:$testnet)
+                        SecureField("Child passphrase (optional, independent)",text:$passphrase).focused($focusedField,equals:"passphrase").textInputAutocapitalization(.never).autocorrectionDisabled()
+                        Button("Review recovery") { focusedField = nil; review = true }.disabled(name.isEmpty)
+                        if review {
+                            Text("Keep the recovery card and parent backup. Back up the independent child passphrase separately. Reservation is permanent even after cancellation.")
+                            Button("Reserve derived wallet") {
+                                focusedField = nil
+                                perform {
+                                    guard let current = registry else { return }
+                                    let next = try repository(engine).reserve(expected:current,name:name,testnet:testnet,rootPassphraseRequired:store.usesPassphrase,childPassphrase:passphrase)
+                                    registry = next; selected = next.records.last; verifiedChild = false; name = ""; passphrase = ""; review = false; secret = ""; checked = nil; candidates = ["","",""]
+                                }
+                            }.walletAction(prominent:true)
+                            Button("Cancel",role:.cancel) { review = false; passphrase = "" }
+                        }
+                    }
+                    Section("Reservations") {
+                        ForEach(registry?.records ?? [],id:\.index) { r in
+                            Button("Recreate · \(r.name) · #\(r.index)") { selected = r; verifiedChild = false; secret = ""; passphrase = ""; checked = nil; candidates = ["","",""] }
+                        }
+                        Button("Export derived wallet metadata") { perform { document = MetadataDocument(data:try repository(engine).load().encoded()); exporting = true } }
+                        Button("Restore derived wallet metadata") { importing = true }
+                    }
+                    if let r = selected {
+                        Section(r.name) {
+                            let card = (try? derivedRecoveryCard(parent:engine,record:r)) ?? ""
+                            DisclosureGroup("Recovery card") { Text(card).textSelection(.enabled); ShareLink("Export recovery card",item:card) }
+                            Text(r.childPassphraseRequired ? "Enter the original child passphrase above before recreating." : "This child uses no child passphrase.")
+                            Button("Reveal child phrase") {
+                                focusedField = nil
+                                secret = ""; qr = nil
+                                perform {
+                                    guard r.rootPassphraseRequired == store.usesPassphrase, r.childPassphraseRequired == !passphrase.isEmpty else { throw DerivationError.invalid("Supply the original child passphrase when required.") }
+                                    let child = try recreateChild(parent:engine,index:r.index,testnet:r.testnet,passphrase:passphrase)
+                                    passphrase = ""
+                                    guard child.fingerprint == r.childFingerprint, child.references == r.references else { throw DerivationError.invalid("Child passphrase or metadata does not match.") }
+                                    verifiedChild = true; secret = child.mnemonic
+                                }
+                            }
+                            if !secret.isEmpty {
+                                Text("Secret child recovery words — import only these into BlueWallet.")
+                                Text(secret).textSelection(.enabled).accessibilityIdentifier("childMnemonic")
+                                Button("Show child phrase QR") { qr = QRPayload(title:"Secret child phrase",value:secret,privateKey:true) }
+                                Button("Hide child phrase") { secret = ""; qr = nil }
+                            }
+                        }
+                        Section("Rehearse in BlueWallet") {
+                            Text("Add wallet → Import wallet → child words. Enable BIP39 passphrase only if the child requires it. Confirm Native SegWit, BIP84 account 0. Wallet details → Show addresses → Receive. Compare indices 0, 1 and 2. End this session, reopen the same parent and recreate this saved child. A match checks references, not spending or a full backup.")
+                            ForEach(0..<3,id:\.self) { i in
+                                TextField("BlueWallet receive address \(i)",text:$candidates[i]).focused($focusedField,equals:"candidate-\(i)").textInputAutocapitalization(.never).autocorrectionDisabled().onChange(of:candidates[i]) { _,_ in checked = nil }
+                            }
+                            Button("Compare three addresses") { focusedField = nil; checked = r.references.indices.allSatisfy { matchesReferenceAddress(r.references[$0],candidates[$0]) } }.disabled(!verifiedChild)
+                            if let checked { Text(checked ? "References checked in this session. Record the BlueWallet version in your report." : "Does not match. Check parent, child passphrase, index, network and path.").accessibilityIdentifier("childReferenceStatus") }
+                        }
+                    }
+                } else { Section { Text("Metadata could not be read. Creation blocked to prevent index reuse.") } }
+            } else { Text("Open a standard BIP39 wallet first.") }
+            if !error.isEmpty { Section { Text(error).foregroundStyle(.red) } }
+        }
+        .navigationTitle("Derived wallets").privacySensitive()
+        .task(id:store.engine.flatMap { try? $0.walletId }) { registry = nil; selected = nil; secret = ""; passphrase = ""; if let engine = store.engine { perform { registry = try repository(engine).load() } } }
+        .sheet(item:$qr) { QRSheet(payload:$0) }
+        .fileExporter(isPresented:$exporting,document:document,contentType:.json,defaultFilename:"derived-wallets") { if case .failure = $0 { error = "Could not export metadata." } }
+        .fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
+            perform {
+                let url = try result.get(); let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
+                guard let engine = store.engine, (try url.resourceValues(forKeys:[.fileSizeKey]).fileSize ?? Int.max) <= 1_000_000 else { throw DerivationError.invalid("Metadata too large.") }
+                registry = try repository(engine).restore(Data(contentsOf:url)); selected = nil; secret = ""; passphrase = ""; checked = nil
+            }
+        }
+        .onChange(of:scenePhase) { _,phase in if phase != .active { secret = ""; passphrase = ""; qr = nil } }
+        .onDisappear { secret = ""; passphrase = ""; qr = nil }
+    }
+    private func perform(_ action: () throws -> Void) { do { error = ""; try action() } catch { self.error = error.localizedDescription; passphrase = "" } }
+}
