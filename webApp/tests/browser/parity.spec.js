@@ -12,7 +12,7 @@ async function importWallet(page, standard = false) {
   await page.goto('/');
   await page.getByLabel('Or paste a complete mnemonic').fill(mnemonic);
   await page.getByRole('button', {name:'Use these words'}).click();
-  if (standard) await page.getByLabel('Seed derivation', {exact:true}).selectOption('bip39');
+  if (standard) { await page.getByText('Advanced derivation and legacy recovery', {exact:true}).click(); await page.getByLabel('Seed derivation', {exact:true}).selectOption('bip39'); }
   await page.getByRole('button', {name:'Import mnemonic', exact:true}).click();
   await expect(page.getByLabel('Mnemonic language', {exact:true})).toBeDisabled();
 }
@@ -21,15 +21,15 @@ test('Material 3 import, network switch, root QR, navigation and clear', async (
   await expect(page.locator('md-filled-button#import')).toBeVisible();
   await navigate(page, 'HD Wallet');
   await page.getByText('HD Wallet Root Key', {exact:true}).click();
-  await expect(page.locator('#keys code').first()).toContainText('xprv');
-  await page.getByRole('button', {name:'Show private key QR', exact:true}).click();
+  await expect(page.locator('#keys > .key code').first()).toContainText('xpub');
+  await page.getByRole('button', {name:'Show public key QR', exact:true}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('dialog canvas')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.getByRole('switch', {name:'Use testnet'}).click();
   await page.getByText('HD Wallet Root Key', {exact:true}).click();
-  await expect(page.locator('#keys code').first()).toContainText('tprv');
+  await expect(page.locator('#keys > .key code').first()).toContainText('tpub');
   await page.getByLabel('Accounts to Generate', {exact:true}).fill('2');
   await page.getByRole('button', {name:'Generate accounts'}).click();
   await expect(page.locator('#results > details')).toHaveCount(2);
@@ -91,7 +91,7 @@ test('standard BIP44/BIP49/BIP84 accounts, change, batches and BIP141', async ({
 });
 test('BIP85 child mnemonic, Standard/Compact SeedQR display and clear', async ({page}, testInfo) => {
   await importWallet(page, true);
-  await navigate(page, 'Child Key');
+  await navigate(page, 'Derived wallet (BIP85)');
   await page.getByRole('button', {name:'Generate child mnemonic'}).click();
   await expect(page.locator('#results code').first()).toContainText("m/83696968'/39'/0'/12'/0'");
   await expect(page.locator('#results code').nth(1)).toHaveText(/^(\S+\s){11}\S+$/);
@@ -181,7 +181,7 @@ test('every derivation output offers an exact-value QR', async ({page}) => {
   for (const [route, action] of [
     ['Accounts', 'Generate addresses'], ['P2WPKH Accounts', 'Generate addresses'],
     ['P2WPKH-nested-in-P2SH Accounts', 'Generate addresses'],
-    ['SegWit Keys', 'Derive SegWit key'], ['Child Key', 'Generate child mnemonic']
+    ['SegWit Keys', 'Derive SegWit key'], ['Derived wallet (BIP85)', 'Generate child mnemonic']
   ]) {
     await navigate(page, route);
     if (await page.getByLabel('Address count', {exact:true}).count()) await page.getByLabel('Address count', {exact:true}).fill('1');

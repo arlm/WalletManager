@@ -39,7 +39,7 @@ test('BIP32 official vector 1 master extended keys', () => {
   assert.equal(HDKey.fromExtendedKey(keys.privateKey).publicExtendedKey, keys.publicKey);
 });
 test('Android 24-word entropy derivation and network versions', () => {
-  const wallet = importMnemonic(`${'abandon '.repeat(23)}art`, 'English');
+  const wallet = importMnemonic(`${'abandon '.repeat(23)}art`, 'English', { mode: 'android' });
   const main = rootKeys(wallet), test = rootKeys(wallet, true);
   assert.equal(main.privateKey, HDKey.fromMasterSeed(new Uint8Array(32)).privateExtendedKey);
   assert.match(main.publicKey, /^xpub/); assert.match(test.privateKey, /^tprv/); assert.match(test.publicKey, /^tpub/);

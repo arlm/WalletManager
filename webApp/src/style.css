@@ -152,3 +152,8 @@ dialog::backdrop { background: #0006; }
     --md-sys-color-inverse-surface: #dfe4da; --md-sys-color-inverse-on-surface: #2d322b; --md-sys-color-inverse-primary: #326941;
   }
 }
+
+.recovery-card { white-space: pre-wrap; overflow-wrap: anywhere; font: var(--md-sys-typescale-body-medium-font, 400 14px/1.5 Roboto, sans-serif); }
+#account-editor:not(:empty) { border-top: 1px solid var(--md-sys-color-outline-variant); margin-top: 24px; padding-top: 24px; }
+#account-editor md-outlined-text-field { display: block; margin-block: 16px; width: 100%; }
+#account-list section > md-outlined-button { margin: 8px 8px 8px 0; }
