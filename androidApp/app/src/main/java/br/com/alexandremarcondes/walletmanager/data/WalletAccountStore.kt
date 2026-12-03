@@ -25,6 +25,7 @@ internal class WalletAccountStore(context: Context, wallet: Bip32, network: Bitc
 
     fun save(expected: List<WalletAccount>, accounts: List<WalletAccount>): Boolean = synchronized(writeLock) {
         if (load() != expected) return false
+        require(accounts.size <= 1000)
         require(accounts.map { it.index }.distinct().size == accounts.size)
         require(expected.all { old -> accounts.any { it.index == old.index && it.nextAddressIndex >= old.nextAddressIndex && it.recent.containsAll(old.recent) } })
         val array = JSONArray()

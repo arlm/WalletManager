@@ -12,9 +12,9 @@ data class WalletAccount(
     val recent: List<ReceiveRecord> = emptyList(),
 ) {
     init {
-        require(index >= 0 && name.isNotBlank() && name.length <= 60 && nextAddressIndex >= 0)
+        require(index >= 0 && name.isNotBlank() && name.codePointCount(0, name.length) <= 60 && nextAddressIndex >= 0)
         require(recent.size <= 100000 && recent.zipWithNext().all { (a, b) -> a.index < b.index })
-        require(recent.all { it.index in 0 until nextAddressIndex && it.label.length <= 60 })
+        require(recent.all { it.index in 0 until nextAddressIndex && it.label.codePointCount(0, it.label.length) <= 60 })
     }
 
     /** Derive before allocating, and have the caller commit before revealing the new address. */
@@ -26,7 +26,10 @@ data class WalletAccount(
     }
 }
 
-internal fun String.cleanLabel() = trim().filterNot(Char::isISOControl).take(60)
+internal fun String.cleanLabel(): String {
+    val points = trim().codePoints().filter { !Character.isISOControl(it) }.limit(60).toArray()
+    return String(points, 0, points.size)
+}
 internal fun nextAccountIndex(accounts: List<WalletAccount>): Int? {
     val highest = accounts.maxOfOrNull(WalletAccount::index) ?: -1
     return if (highest == Int.MAX_VALUE) null else highest + 1

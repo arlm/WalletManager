@@ -9,6 +9,7 @@ import br.com.alexandremarcondes.walletmanager.data.Bip39Data
 import br.com.alexandremarcondes.walletmanager.data.WalletAccount
 import br.com.alexandremarcondes.walletmanager.data.matchesReferenceAddress
 import br.com.alexandremarcondes.walletmanager.data.nextAccountIndex
+import br.com.alexandremarcondes.walletmanager.data.cleanLabel
 import br.com.alexandremarcondes.walletmanager.data.recoveryCard
 import br.com.alexandremarcondes.walletmanager.wordlists.englishWordlist
 import org.junit.Assert.*
@@ -126,6 +127,12 @@ class WalletDerivationTest {
         assertEquals(25, account.recent.size)
         assertEquals(25, account.nextAddressIndex)
         assertEquals("Invoice 0", account.recent.first().label)
+    }
+
+    @Test fun unicodeScalarLabelLimitMatchesOtherPlatforms() {
+        val name = "👛".repeat(60)
+        assertEquals(name, (name + "extra").cleanLabel())
+        assertEquals(name, WalletAccount(0, name).name)
     }
 
     private fun wallet() = requireNotNull(Bip39Data(Bip39(words, englishWordlist)).wallet)
