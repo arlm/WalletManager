@@ -9,7 +9,7 @@ const element = (tag, text, parent) => { const node = document.createElement(tag
 const button = (text, parent, click) => { const node = element('md-outlined-button', text, parent); node.onclick = click; return node; };
 const field = (label, parent, value = '') => { const node = element('md-outlined-text-field', null, parent); node.label = label; node.value = value; return node; };
 export function accountScreen({ main, wallet, testnet, showQR, refresh, bindNetwork, networkControl, isCurrent }) {
-  main.innerHTML += `<section><h2>Separate purposes, not recovery phrases</h2><p>Accounts share your recovery words. Each account contains many receiving addresses.</p>${networkControl()}<p>Offline: next free indices are local only. Restore original indices if used elsewhere. Use one app to issue addresses at a time.</p><p id="error" role="alert"></p><div id="account-actions" class="actions"></div><div id="account-editor"></div></section><div id="account-list"></div><section id="metadata"><h2>Recovery metadata</h2><p>Labels and indices are saved on this browser. Export them before clearing site data or reinstalling. The file exposes account relationships; keep it private.</p></section>`;
+  main.innerHTML += `<section><h2>Separate purposes, not recovery phrases</h2><p>Accounts share your recovery words. Each account contains many receiving addresses.</p><p>${testnet ? 'Testnet' : 'Mainnet'} · Native SegWit</p><details><summary>Advanced network settings</summary>${networkControl()}</details><p>Offline: next free indices are local only. Restore original indices if used elsewhere. Use one app to issue addresses at a time.</p><p id="error" role="alert"></p><div id="account-actions" class="actions"></div><div id="account-editor"></div></section><div id="account-list"></div><section id="metadata"><h2>Recovery metadata</h2><p>Labels and indices are saved on this browser. Export them before clearing site data or reinstalling. The file exposes account relationships; keep it private.</p></section>`;
   bindNetwork(refresh);
   const error = main.querySelector('#error');
   const report = e => { error.textContent = e?.message || String(e); };
@@ -28,7 +28,7 @@ export function accountScreen({ main, wallet, testnet, showQR, refresh, bindNetw
   const editor = main.querySelector('#account-editor');
   function create(restore) {
     editor.replaceChildren(); element('h3', restore ? 'Restore existing account' : 'New account', editor);
-    const name = field('Account name', editor); name.maxLength = 60;
+    const name = field('Account name', editor); name.maxLength = 120;
     if (!restore) { const templates = element('div', null, editor); templates.className = 'actions'; for (const value of ['Personal', 'Work', 'Savings']) button(value, templates, () => { name.value = value; }); }
     element('p', 'Native SegWit (BIP84). Other wallets may stop at the first unused account; keep the recovery card.', editor);
     const index = restore ? field('Account index', editor, '0') : null;
@@ -51,7 +51,7 @@ export function accountScreen({ main, wallet, testnet, showQR, refresh, bindNetw
       editor.replaceChildren(); element('h3', `New receive address · ${account.name}`, editor);
       element('p', 'This is a receiving address in the account, not a new account.', editor);
       if (account.nextAddressIndex >= 20) element('p', 'Other wallets may stop after 20 unused addresses. Check prior payments and update your recovery card.', editor);
-      const label = field('Label (optional)', editor); label.maxLength = 60;
+      const label = field('Label (optional)', editor); label.maxLength = 120;
       button('Generate address', editor, () => update(current => {
         const saved = current.find(item => item.index === account.index);
         if (!saved) throw new Error('Account changed. Reopen this screen.');

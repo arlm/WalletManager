@@ -51,5 +51,6 @@ test('restore validates identity, network, schema, corruption and never lowers i
 test('metadata labels use the same 60 Unicode scalar limit as native apps', () => {
   const name = '👛'.repeat(60);
   assert.equal(cleanLabel(name + 'extra'), name);
+  assert.equal(cleanLabel('safe\ud800'), 'safe');
   assert.equal(parseMetadata(metadata(wallet, false, [{...fresh(), name}]), wallet, false)[0].name, name);
 });

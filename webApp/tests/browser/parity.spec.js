@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module';
+import { PNG } from 'pngjs';
+const { RGBLuminanceSource, HybridBinarizer, BinaryBitmap, QRCodeReader } = createRequire(import.meta.url)('@zxing/library');
 import { test, expect } from '@playwright/test';
 import QRCode from 'qrcode';
 const mnemonic = `${'abandon '.repeat(11)}about`;
@@ -194,11 +197,12 @@ test('every derivation output offers an exact-value QR', async ({page}) => {
       await row.getByRole('button').click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await expect(page.locator('dialog canvas')).toBeVisible();
-      const decoded = await page.evaluate(async () => {
-        const { scanImage } = await import('/src/scanner.js');
-        const blob = await new Promise(resolve => document.querySelector('dialog canvas').toBlob(resolve));
-        return scanImage(new File([blob], 'qr.png', {type:'image/png'}));
-      });
+      const dataURL = await page.locator('dialog canvas').evaluate(canvas => canvas.toDataURL());
+      const png = PNG.sync.read(Buffer.from(dataURL.split(',')[1], 'base64'));
+      const luminance = new Uint8ClampedArray(png.width * png.height);
+      for (let i = 0; i < luminance.length; i++) luminance[i] = (png.data[i * 4] + 2 * png.data[i * 4 + 1] + png.data[i * 4 + 2]) / 4;
+      const bitmap = new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(luminance, png.width, png.height)));
+      const decoded = new QRCodeReader().decode(bitmap).getText();
       expect(decoded).toBe(await row.locator('code').textContent());
       await page.getByRole('button', {name:'Close', exact:true}).click();
     }

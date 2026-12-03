@@ -3,7 +3,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { deriveKey, integer } from './wallet.js';
 
-export const cleanLabel = value => Array.from(String(value).trim().replace(/[\x00-\x1f\x7f-\x9f]/gu, '')).slice(0, 60).join('');
+export const cleanLabel = value => Array.from(String(value).trim().replace(/[\x00-\x1f\x7f-\x9f]/gu, '')).filter(char => char.codePointAt(0) < 0xd800 || char.codePointAt(0) > 0xdfff).slice(0, 60).join('');
 export const accountPath = (index, testnet = false) => `m/84'/${testnet ? 1 : 0}'/${integer(index, 'Account')}'`;
 export const matchesReferenceAddress = (expected, candidate) => [expected, expected.toUpperCase()].includes(candidate.trim());
 export function identity(wallet) {
@@ -34,7 +34,9 @@ export function validateAccounts(accounts) {
   return accounts;
 }
 export function metadata(wallet, testnet, accounts) {
-  return JSON.stringify({ format: 'walletmanager-accounts', version: 1, walletId: identity(wallet).walletId, network: testnet ? 'testnet' : 'mainnet', accounts: validateAccounts(accounts) });
+  const raw = JSON.stringify({ format: 'walletmanager-accounts', version: 1, walletId: identity(wallet).walletId, network: testnet ? 'testnet' : 'mainnet', accounts: validateAccounts(accounts) });
+  if (new TextEncoder().encode(raw).length > 8_000_000) throw new Error('Metadata file is too large.');
+  return raw;
 }
 export function parseMetadata(raw, wallet, testnet) {
   if (new TextEncoder().encode(raw).length > 8_000_000) throw new Error('Metadata file is too large.');

@@ -46,6 +46,9 @@ for (const theme of ['light', 'dark']) test(`Freelas recovery, public QR, reload
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export account metadata', exact: true }).click();
   const file = await download; const path = await file.path();
+  await page.evaluate(() => localStorage.clear());
+  await page.reload(); await open(page);
+  await expect(page.getByRole('heading', { name: 'Freelas', exact: true })).toHaveCount(0);
   await page.getByLabel('Restore account metadata', { exact: true }).setInputFiles(path);
   await expect(page.getByRole('heading', { name: 'Freelas', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Recovery card', exact: true }).click();
