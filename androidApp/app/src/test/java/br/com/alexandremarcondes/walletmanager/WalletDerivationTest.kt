@@ -10,6 +10,7 @@ import br.com.alexandremarcondes.walletmanager.data.WalletAccount
 import br.com.alexandremarcondes.walletmanager.data.matchesReferenceAddress
 import br.com.alexandremarcondes.walletmanager.data.nextAccountIndex
 import br.com.alexandremarcondes.walletmanager.data.cleanLabel
+import br.com.alexandremarcondes.walletmanager.data.limitLabelInput
 import br.com.alexandremarcondes.walletmanager.data.recoveryCard
 import br.com.alexandremarcondes.walletmanager.wordlists.englishWordlist
 import org.junit.Assert.*
@@ -133,6 +134,8 @@ class WalletDerivationTest {
         val name = "👛".repeat(60)
         assertEquals(name, (name + "extra").cleanLabel())
         assertEquals(name, WalletAccount(0, name).name)
+        assertEquals("a" + "👛".repeat(59), ("a" + name).limitLabelInput())
+        assertEquals("safe", "safe\uD800".cleanLabel())
     }
 
     private fun wallet() = requireNotNull(Bip39Data(Bip39(words, englishWordlist)).wallet)

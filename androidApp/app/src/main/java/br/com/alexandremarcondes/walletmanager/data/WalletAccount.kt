@@ -27,7 +27,7 @@ data class WalletAccount(
 }
 
 internal fun String.cleanLabel(): String {
-    val points = trim().codePoints().filter { !Character.isISOControl(it) }.limit(60).toArray()
+    val points = trim().codePoints().filter { !Character.isISOControl(it) && it !in 0xd800..0xdfff }.limit(60).toArray()
     return String(points, 0, points.size)
 }
 internal fun nextAccountIndex(accounts: List<WalletAccount>): Int? {
@@ -54,3 +54,5 @@ internal fun matchesReferenceAddress(expected: String, candidate: String): Boole
     val address = candidate.trim()
     return address == expected || address == expected.uppercase(java.util.Locale.ROOT)
 }
+
+internal fun String.limitLabelInput(): String = substring(0, offsetByCodePoints(0, minOf(60, codePointCount(0, length))))

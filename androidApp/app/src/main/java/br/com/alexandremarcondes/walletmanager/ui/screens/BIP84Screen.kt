@@ -48,6 +48,7 @@ import br.com.alexandremarcondes.walletmanager.bitcoin.receiveQr
 import br.com.alexandremarcondes.walletmanager.data.WalletAccount
 import br.com.alexandremarcondes.walletmanager.data.WalletAccountStore
 import br.com.alexandremarcondes.walletmanager.data.cleanLabel
+import br.com.alexandremarcondes.walletmanager.data.limitLabelInput
 import br.com.alexandremarcondes.walletmanager.data.matchesReferenceAddress
 import br.com.alexandremarcondes.walletmanager.data.nextAccountIndex
 import br.com.alexandremarcondes.walletmanager.data.recoveryCard
@@ -66,6 +67,7 @@ internal fun NetworkChoices(selected: BitcoinNetwork, onSelect: (BitcoinNetwork)
 fun BIP84Screen(drawerState: DrawerState, onOpenWallet: () -> Unit) {
     val session = MainApp.memory.bip39
     val wallet = session.wallet
+    var showNetwork by remember { mutableStateOf(false) }
     var network by remember(wallet) { mutableStateOf(BitcoinNetwork.MAINNET) }
     Scaffold(topBar = { AppBar(drawerState, "Bitcoin accounts", session.isValid) }) { insets ->
         Column(
@@ -78,7 +80,9 @@ fun BIP84Screen(drawerState: DrawerState, onOpenWallet: () -> Unit) {
             } else {
                 Text("Separate purposes, not recovery phrases", style = MaterialTheme.typography.titleLarge)
                 Text("Each account has its own addresses. All accounts here use the open wallet’s recovery words.")
-                NetworkChoices(network) { network = it }
+                Text("${network.label} · Native SegWit")
+                TextButton(onClick = { showNetwork = !showNetwork }) { Text("Advanced network settings") }
+                if (showNetwork) NetworkChoices(network) { network = it }
                 key(wallet, network) { AccountList(wallet, network, session.usesPassphrase) }
             }
         }
@@ -179,7 +183,7 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
                     if (account.nextAddressIndex >= 20) {
                         Text("Some wallets stop discovery after 20 unused addresses in a row. Check previous payments before issuing more. The recovery card records your next index.")
                     }
-                    OutlinedTextField(label, { label = it.take(60) }, label = { Text("Label (optional)") }, singleLine = true)
+                    OutlinedTextField(label, { label = it.limitLabelInput() }, label = { Text("Label (optional)") }, singleLine = true)
                     if (error || storageError) Text("Could not issue the address.", color = MaterialTheme.colorScheme.error)
                 }
             },
@@ -251,7 +255,7 @@ private fun AccountDialog(
                         }
                     }
                 }
-                OutlinedTextField(name, { name = it.take(60) }, label = { Text("Account name") }, singleLine = true)
+                OutlinedTextField(name, { name = it.limitLabelInput() }, label = { Text("Account name") }, singleLine = true)
                 Text("Native SegWit (BIP84). Uses the same recovery phrase.")
                 if (!restore && (accountIndex ?: 0) > 0) {
                     Text("Some wallets stop discovery at the first unused account. Keep the recovery card to restore this account by index.")

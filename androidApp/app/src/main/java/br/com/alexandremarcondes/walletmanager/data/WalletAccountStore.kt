@@ -28,6 +28,7 @@ internal class WalletAccountStore(context: Context, wallet: Bip32, network: Bitc
         require(accounts.size <= 1000)
         require(accounts.map { it.index }.distinct().size == accounts.size)
         require(expected.all { old -> accounts.any { it.index == old.index && it.nextAddressIndex >= old.nextAddressIndex && it.recent.containsAll(old.recent) } })
+        AccountMetadata.encode(walletId, networkName, accounts) // Keep every saved state portable within the import size limit.
         val array = JSONArray()
         accounts.forEach { account ->
             val recent = JSONArray()

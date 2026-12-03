@@ -12,7 +12,7 @@ internal object AccountMetadata {
                 .put("nextAddressIndex", account.nextAddressIndex).put("recent", JSONArray().also { rows ->
                     account.recent.forEach { rows.put(JSONObject().put("index", it.index).put("label", it.label)) }
                 }))
-        } }).toString()
+        } }).toString().also { require(it.toByteArray().size <= 8_000_000) { "Metadata file is too large." } }
 
     fun decode(raw: String, walletId: String, network: String): List<WalletAccount> {
         require(raw.toByteArray().size <= 8_000_000) { "Metadata file is too large." }
@@ -26,6 +26,8 @@ internal object AccountMetadata {
     }
 
     fun merge(current: List<WalletAccount>, incoming: List<WalletAccount>): List<WalletAccount> {
+        require(current.size <= 1000 && incoming.size <= 1000)
+        require(current.map { it.index }.distinct().size == current.size && incoming.map { it.index }.distinct().size == incoming.size)
         val result = current.associateBy { it.index }.toMutableMap()
         incoming.forEach { item ->
             val old = result[item.index]
