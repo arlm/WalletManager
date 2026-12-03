@@ -66,6 +66,7 @@ fun MnemonicInputScreen(drawerState: DrawerState, onOpenAccounts: () -> Unit) {
             } else {
                 Text("Import a BIP39 recovery phrase", style = MaterialTheme.typography.titleLarge)
                 Text("Enter the words in order, including repeated words. Never share them or their passphrase.")
+                Text("Previous WalletManager versions used a different derivation. Recover those keys explicitly in Advanced; the same words can produce a different wallet.")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("English", "Português", "Español").forEachIndexed { index, name ->
                         FilterChip(
