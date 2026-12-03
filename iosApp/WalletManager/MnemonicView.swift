@@ -29,7 +29,7 @@ struct MnemonicView: View {
                         .accessibilityIdentifier("mnemonicInput")
                     Button("Add Words", systemImage: "plus.circle") {
                         store.addInput()
-                        if store.input.isEmpty { inputFocused = false }
+                        inputFocused = false
                     }
                     .disabled(store.input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     ForEach(store.suggestions, id: \.self) { word in
@@ -37,6 +37,11 @@ struct MnemonicView: View {
                             .disabled(store.words.count >= 24)
                             .accessibilityHint("Add this recovery word")
                     }
+                }
+                Section("BIP39 passphrase") {
+                    SecureField("BIP39 passphrase (if used)", text: $store.passphraseEntry)
+                    Text("Leave blank if none. Every passphrase opens a different wallet; it cannot be checked for correctness.").font(.footnote)
+                    Text("Previous WalletManager versions used a different derivation. Recover those keys explicitly in Advanced; the same words can produce a different wallet.").font(.footnote)
                 }
                 Section("Word Count: \(store.words.count)") { wordRows }
             } else {
@@ -71,11 +76,11 @@ struct MnemonicView: View {
                         .walletAction(prominent: true)
                         .accessibilityIdentifier("importMnemonic")
                 } else {
-                    Button("View Keys", systemImage: "key.horizontal") { openKeys() }
+                    Button("Open Accounts", systemImage: "wallet.bifold") { openKeys() }
                         .walletAction(prominent: true)
                 }
             }
-            ToolbarItem(placement: .bottomBar) {
+            ToolbarItem(placement: .cancellationAction) {
                 if store.mnemonic == nil && (!store.words.isEmpty || !store.input.isEmpty) {
                     Button("Reset", systemImage: "arrow.counterclockwise", role: .destructive) { confirmReset = true }
                 }
@@ -84,7 +89,7 @@ struct MnemonicView: View {
                 Button("Done", systemImage: "keyboard.chevron.compact.down") { inputFocused = false }
             }
         }
-        .confirmationDialog("Reset recovery words?", isPresented: $confirmReset, titleVisibility: .visible) {
+        .alert("Reset recovery words?", isPresented: $confirmReset) {
             Button("Reset", role: .destructive) { store.resetEntry() }
             Button("Cancel", role: .cancel) { }
         }

@@ -49,16 +49,15 @@ struct MnemonicScanView: View {
                     Section("Valid Mnemonic") {
                         Text("\(candidate.mnemonic.words.count) words • \(candidate.language.title) • checksum verified")
                             .accessibilityIdentifier("scanReview")
-                        if candidate.mnemonic.words.count != 24 {
-                            Text("This mnemonic can be imported. Android-compatible HD root keys require 24 words.").foregroundStyle(.secondary)
-                        }
+                        SecureField("BIP39 passphrase (if used)", text: $store.passphraseEntry)
+                        Text("The QR does not include a BIP39 passphrase. Leave blank only if none was used.").font(.footnote)
                         Text("Import only if you trust the source of this QR code.")
                         Button("Import Mnemonic", systemImage: "checkmark") {
                             store.importScanned(candidate)
                             self.candidate = nil
                             onImported()
                         }.walletAction(prominent: true).accessibilityIdentifier("confirmScanImport")
-                        Button("Cancel", role: .cancel) { self.candidate = nil }
+                        Button("Cancel", role: .cancel) { self.candidate = nil; store.passphraseEntry = "" }
                     }
                 }
             }

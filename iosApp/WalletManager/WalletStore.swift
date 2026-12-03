@@ -17,6 +17,9 @@ final class WalletStore {
     private(set) var mnemonic: Mnemonic?
     private(set) var root: RootKeys?
     var message = ""
+    var passphraseEntry = ""
+    private(set) var usesPassphrase = false
+    private(set) var engine: WalletDerivation?
 
     var validation: Result<Mnemonic, Error> {
         Result { try Mnemonic(words: words, language: language) }
@@ -53,20 +56,30 @@ final class WalletStore {
     func importMnemonic() {
         guard canImport, case .success(let mnemonic) = validation else { return }
         self.mnemonic = mnemonic
-        root = try? RootKeys(androidMnemonic: mnemonic)
+        let seed = WalletDerivation.bip39Seed(mnemonic, passphrase: passphraseEntry)
+        root = try? RootKeys(seed: seed)
+        engine = try? WalletDerivation(seed: seed)
+        usesPassphrase = !passphraseEntry.isEmpty
+        passphraseEntry = ""
         input = ""
         message = ""
     }
     func importScanned(_ candidate: MnemonicQR) {
         guard mnemonic == nil else { return }
+        let originalPassphrase = passphraseEntry
         language = candidate.language
         words = candidate.mnemonic.words
         mnemonic = candidate.mnemonic
-        root = try? RootKeys(androidMnemonic: candidate.mnemonic)
+        let seed = WalletDerivation.bip39Seed(candidate.mnemonic, passphrase: originalPassphrase)
+        root = try? RootKeys(seed: seed)
+        engine = try? WalletDerivation(seed: seed)
+        usesPassphrase = !originalPassphrase.isEmpty
+        passphraseEntry = ""
         input = ""
         message = ""
     }
     func resetEntry() {
+        passphraseEntry = ""
         words = []
         input = ""
         message = ""
@@ -74,6 +87,8 @@ final class WalletStore {
     func clear() {
         mnemonic = nil
         root = nil
+        engine = nil
+        usesPassphrase = false
         resetEntry()
     }
 }

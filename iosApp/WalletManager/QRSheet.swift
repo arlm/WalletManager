@@ -38,7 +38,7 @@ struct QRSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", systemImage: "checkmark") { dismiss() }.walletAction(prominent: true)
+                    Button("Done", systemImage: "checkmark") { dismiss() }.walletAction(prominent: true).accessibilityIdentifier("closeQR")
                 }
             }
         }

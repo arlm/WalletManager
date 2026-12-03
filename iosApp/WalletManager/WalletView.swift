@@ -3,15 +3,16 @@ import WalletCore
 
 // System navigation provides Liquid Glass bars and an adaptive sidebar on iPad.
 enum WalletRoute: String, CaseIterable, Identifiable {
-    case mnemonic, root, scan, seedQR, child, accounts, segwit, nativeSegwit, nestedSegwit
+    case bitcoinAccounts, mnemonic, root, scan, seedQR, child, accounts, segwit, nativeSegwit, nestedSegwit
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .bitcoinAccounts: "Bitcoin accounts"
         case .mnemonic: "Enter Mnemonic"
         case .root: "HD Wallet"
         case .scan: "Scan QR-Code"
         case .seedQR: "SeedQR Creation"
-        case .child: "Child Key (BIP85)"
+        case .child: "Derived wallet (BIP85)"
         case .accounts: "Accounts (BIP44)"
         case .segwit: "SegWit Keys (BIP141)"
         case .nativeSegwit: "P2WPKH Accounts (BIP84)"
@@ -20,6 +21,7 @@ enum WalletRoute: String, CaseIterable, Identifiable {
     }
     var symbol: String {
         switch self {
+        case .bitcoinAccounts: "wallet.bifold"
         case .mnemonic: "text.word.spacing"
         case .root: "point.3.connected.trianglepath.dotted"
         case .scan: "qrcode.viewfinder"
@@ -45,10 +47,11 @@ struct WalletView: View {
                     WalletStatus(imported: store.mnemonic != nil, count: store.words.count)
                 }
                 Section("Input") { route(.mnemonic); route(.scan) }
-                Section("Regular Wallet") { route(.root); route(.seedQR); route(.child); route(.accounts) }
+                Section("Accounts") { route(.bitcoinAccounts) }
+                Section("Advanced") { route(.root); route(.seedQR); route(.child); route(.accounts) }
                 Section("Segregated Witness") { route(.segwit); route(.nativeSegwit); route(.nestedSegwit) }
                 Section {
-                    Label("Wallet data is never saved to disk.", systemImage: "internaldrive")
+                    Label("Secrets stay in memory. Account metadata is saved locally.", systemImage: "internaldrive")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             }
@@ -64,7 +67,8 @@ struct WalletView: View {
         } detail: {
             NavigationStack {
                 switch selection {
-                case .mnemonic: MnemonicView(store: store) { selection = .root }
+                case .mnemonic: MnemonicView(store: store) { selection = .bitcoinAccounts }
+                case .bitcoinAccounts: BitcoinAccountsView(store: store) { selection = .mnemonic }
                 case .scan: MnemonicScanView(store: store) { selection = .mnemonic }
                 case .root: RootKeysView(store: store, showQR: { qr = $0 }) { selection = .mnemonic }
                 case .seedQR: SeedQRCreationView(store: store)
@@ -114,7 +118,7 @@ struct WalletView: View {
 struct DerivationView: View {
     let store: WalletStore
     let destination: WalletRoute
-    @State private var standard = false
+    @State private var legacy = false
     @State private var passphrase = ""
     @State private var testnet = false
     @State private var account = "0"
@@ -129,16 +133,15 @@ struct DerivationView: View {
     @State private var qr: QRPayload?
     @State private var output: [DerivationOutput] = []
     @State private var error = ""
-    private var configuration: String { "\(standard)|\(passphrase)|\(testnet)|\(account)|\(change)|\(start)|\(count)|\(path)|\(childIndex)|\(childCount)|\(language)|\(showPrivate)|\(destination)" }
+    private var configuration: String { "\(legacy)|\(passphrase)|\(testnet)|\(account)|\(change)|\(start)|\(count)|\(path)|\(childIndex)|\(childCount)|\(language)|\(showPrivate)|\(destination)" }
     var body: some View {
         Form {
             if store.mnemonic == nil {
                 Section { Text("Import a valid mnemonic first.") }
             } else {
-                Section("Seed derivation") {
-                    Toggle("Standard BIP39 seed", isOn: $standard)
-                    Text(standard ? "PBKDF2-HMAC-SHA512, 2048 rounds." : "Android compatibility: mnemonic entropy used directly as BIP32 seed.").font(.footnote)
-                    if standard { SecureField("BIP39 passphrase", text: $passphrase) }
+                Section("Advanced derivation") {
+                    Toggle("Legacy entropy recovery", isOn: $legacy)
+                    Text(legacy ? "Recovery only: raw entropy, ignoring the BIP39 passphrase. This is a different wallet; do not use for new accounts." : "Standard BIP39 derivation from the current wallet session.").font(.footnote)
                 }
                 Section(destination.title) {
                     if destination == .child {
@@ -194,8 +197,8 @@ struct DerivationView: View {
     private func derive() {
         output = []; error = ""
         do {
-            guard let mnemonic = store.mnemonic else { return }
-            let engine = try WalletDerivation(seed: standard ? WalletDerivation.bip39Seed(mnemonic, passphrase: passphrase) : mnemonic.entropy)
+            guard let standardEngine = store.engine, let mnemonic = store.mnemonic else { return }
+            let engine = try legacy ? WalletDerivation(seed: mnemonic.entropy) : standardEngine
             var rows: [(String,String)] = []
             switch destination {
             case .child:

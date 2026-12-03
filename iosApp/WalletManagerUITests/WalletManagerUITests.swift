@@ -3,10 +3,12 @@ import CoreImage
 import UIKit
 
 final class WalletManagerUITests: XCTestCase {
+    override func setUp() { super.setUp(); continueAfterFailure = false }
     private func startApp(dark: Bool = false, largeText: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         if dark { app.launchArguments += ["-AppleInterfaceStyle", "Dark"] }
         if largeText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
+        app.launchEnvironment["WALLETMANAGER_TEST_METADATA_DIRECTORY"] = UUID().uuidString
         app.launch()
         return app
     }
@@ -23,6 +25,60 @@ final class WalletManagerUITests: XCTestCase {
         input.typeText(phrase)
         app.buttons["Add Words"].tap()
     }
+    private func openRoute(_ name: String, app: XCUIApplication) {
+        if !app.buttons[name].firstMatch.isHittable {
+            let sidebar = app.buttons["Show Sidebar"]
+            if sidebar.exists { sidebar.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tap() }
+        }
+        let item = app.buttons[name].firstMatch
+        for _ in 0..<8 { if item.isHittable { break }; app.swipeUp() }
+        item.tap()
+    }
+    func testFreelasAccountsAddressesRecoveryAndRestart() {
+        let app = startApp()
+        app.buttons["Enter Mnemonic"].firstMatch.tap()
+        enterWords(Array(repeating: "abandon", count: 11).joined(separator: " ") + " about", app: app)
+        app.buttons["importMnemonic"].tap()
+        app.buttons["Open Accounts"].tap()
+        XCTAssertTrue(app.buttons["New account"].waitForExistence(timeout: 10))
+        app.buttons["New account"].tap()
+        app.textFields["Account name"].tap(); app.textFields["Account name"].typeText("Freelas")
+        app.buttons["Create account"].tap()
+        XCTAssertTrue(app.buttons["New receive address"].waitForExistence(timeout: 5))
+        func issue(_ label: String) -> String {
+            app.buttons["New receive address"].tap()
+            app.textFields["Label (optional)"].tap(); app.textFields["Label (optional)"].typeText(label)
+            app.buttons["Generate address"].tap()
+            XCTAssertTrue(app.staticTexts["receiveAddress"].waitForExistence(timeout: 10))
+            let value = app.staticTexts["receiveAddress"].label
+            if label == "Invoice 1" {
+                app.buttons["Show QR"].tap()
+                XCTAssertTrue(app.images["Public receive address QR code"].waitForExistence(timeout: 5))
+                app.buttons["closeQR"].tap()
+                XCTAssertFalse(app.images["Public receive address QR code"].exists)
+                XCTAssertTrue(app.staticTexts["receiveAddress"].waitForExistence(timeout: 5))
+            }
+            app.buttons["receiveAddressDone"].tap(); return value
+        }
+        let first = issue("Invoice 1")
+        XCTAssertEqual(first, "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu")
+        XCTAssertNotEqual(issue("Invoice 2"), first)
+        app.terminate(); app.launch()
+        app.buttons["Enter Mnemonic"].firstMatch.tap()
+        enterWords(Array(repeating: "abandon", count: 11).joined(separator: " ") + " about", app: app)
+        app.buttons["importMnemonic"].tap(); app.buttons["Open Accounts"].tap()
+        XCTAssertTrue(app.buttons["Recovery card"].waitForExistence(timeout: 10))
+        XCTAssertEqual(issue("Invoice 3"), "bc1qp59yckz4ae5c4efgw2s5wfyvrz0ala7rgvuz8z")
+        app.buttons["Recovery card"].tap()
+        let text = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Next receive index: 3'")).firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 5))
+        let candidate = app.textFields["Address from the other wallet"]
+        for _ in 0..<8 { if candidate.isHittable { break }; app.swipeUp() }
+        candidate.tap(); candidate.typeText(first)
+        app.buttons["Compare address"].tap()
+        XCTAssertTrue(app.staticTexts["Reference address matches."].waitForExistence(timeout: 5))
+        capture(app, name: "freelas-recovery-card")
+    }
     // Seed Simulator Photos with the public vector using docs/QR_IMPORT.md before running.
     func testQRImageReviewAndImport() {
         let app = startApp()
@@ -36,9 +92,9 @@ final class WalletManagerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["confirmScanImport"].exists)
         capture(app, name: "qr-image-import-review")
         app.buttons["confirmScanImport"].tap()
-        XCTAssertTrue(app.buttons["View Keys"].waitForExistence(timeout: 5))
-        app.buttons["View Keys"].tap()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '24-word'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Open Accounts"].waitForExistence(timeout: 5))
+        app.buttons["Open Accounts"].tap()
+        XCTAssertTrue(app.buttons["New account"].waitForExistence(timeout: 5))
     }
     func testImportPublicMnemonicAndShowRootQR() {
         let app = startApp()
@@ -48,19 +104,16 @@ final class WalletManagerUITests: XCTestCase {
         let importButton = app.buttons["importMnemonic"]
         XCTAssertTrue(importButton.isHittable)
         importButton.tap()
-        app.buttons["View Keys"].tap()
-        app.buttons["Private Key"].tap()
-        XCTAssertTrue(app.staticTexts["privateRootKey"].exists)
-        XCTAssertTrue(app.staticTexts["privateRootKey"].label.hasPrefix("xprv"))
+        openRoute("HD Wallet", app: app)
+        app.buttons["Public Key"].tap()
+        XCTAssertTrue(app.staticTexts["publicRootKey"].label.hasPrefix("xpub"))
         app.buttons["Testnet"].tap()
-        XCTAssertTrue(app.staticTexts["privateRootKey"].label.hasPrefix("tprv"))
+        XCTAssertTrue(app.staticTexts["publicRootKey"].label.hasPrefix("tpub"))
         app.buttons["Mainnet"].tap()
-        capture(app, name: "root-keys-light")
-        app.buttons["Show Private Key QR Code"].tap()
-        XCTAssertTrue(app.images["Wallet key QR code"].waitForExistence(timeout: 5))
-        capture(app, name: "public-vector-root-qr")
+        app.buttons["Show Public Key QR Code"].tap()
+        XCTAssertTrue(app.images["Public Key QR code"].waitForExistence(timeout: 5))
+        capture(app, name: "standard-public-root-qr")
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.buttons["Show Private Key QR Code"].waitForExistence(timeout: 5))
     }
     func testInvalidWordsAndResetConfirmation() {
         let app = startApp()
@@ -69,10 +122,14 @@ final class WalletManagerUITests: XCTestCase {
         XCTAssertTrue(app.otherElements["entryError"].exists || app.staticTexts["entryError"].exists)
         XCTAssertFalse(app.buttons["importMnemonic"].isEnabled)
         app.buttons["Reset"].tap()
-        app.buttons["Cancel"].tap()
+        let confirmation = app.alerts["Reset recovery words?"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        confirmation.buttons["Cancel"].tap()
         XCTAssertTrue(app.buttons["Reset"].exists)
         app.buttons["Reset"].tap()
-        app.buttons.matching(identifier: "Reset").allElementsBoundByIndex.last!.tap()
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        confirmation.buttons["Reset"].tap()
+        XCTAssertFalse(app.staticTexts["entryError"].exists)
         XCTAssertFalse(app.buttons["importMnemonic"].isEnabled)
     }
     func testDarkAppearanceAndLargestTextEmptyState() throws {
@@ -112,9 +169,6 @@ final class WalletManagerUITests: XCTestCase {
             ("SegWit Keys (BIP141)","bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu")
         ] {
             open(route)
-            let seedSwitch = app.switches["Standard BIP39 seed"]
-            seedSwitch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-            XCTAssertEqual(seedSwitch.value as? String, "1")
             let derive = app.buttons["Derive"]
             for _ in 0..<5 { if derive.isHittable { break }; app.swipeUp() }
             derive.tap()
@@ -125,6 +179,11 @@ final class WalletManagerUITests: XCTestCase {
             let scriptQR = app.buttons["Show Path QR"].firstMatch
             let button = route.contains("BIP141") ? scriptQR : qrButton
             for _ in 0..<12 { if button.isHittable { break }; app.swipeDown() }
+            for _ in 0..<6 {
+                if button.frame.maxY > app.frame.maxY - 100 { app.swipeUp() }
+                else if button.frame.minY < 180 { app.swipeDown() }
+                else { break }
+            }
             XCTAssertTrue(button.isHittable)
             button.tap()
             XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5))
@@ -132,10 +191,7 @@ final class WalletManagerUITests: XCTestCase {
             app.buttons["Done"].tap()
             capture(app,name:route)
         }
-        open("Child Key (BIP85)")
-        let seedSwitch = app.switches["Standard BIP39 seed"]
-        seedSwitch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        XCTAssertEqual(seedSwitch.value as? String, "1")
+        open("Derived wallet (BIP85)")
         app.buttons["Generate child mnemonic"].tap()
         app.swipeUp()
         XCTAssertTrue(app.staticTexts["Child mnemonic"].waitForExistence(timeout:5))
