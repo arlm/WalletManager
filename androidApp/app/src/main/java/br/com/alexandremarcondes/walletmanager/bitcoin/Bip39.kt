@@ -1,21 +1,21 @@
 package br.com.alexandremarcondes.walletmanager.bitcoin
 
-import org.bitcoinj.crypto.MnemonicCode
 import java.security.MessageDigest
 import java.text.Normalizer
 
 /** Validate with the selected dictionary; seed derivation uses the exact normalized words. */
 class Bip39(wordlist: Array<String>, dictionary: Array<String>, passphrase: String = "") {
     internal val seed: ByteArray
+    internal val entropy: ByteArray
+    internal val words = wordlist.copyOf()
     internal val legacyEntropy: ByteArray?
     val usesPassphrase = passphrase.isNotEmpty()
 
     init {
         val words = wordlist.map(::normalize)
-        val entropy = checkedEntropy(words, dictionary)
-        legacyEntropy = if (entropy.size == 32) entropy else null
-        if (legacyEntropy == null) entropy.fill(0)
-        seed = MnemonicCode.toSeed(words, normalize(passphrase))
+        entropy = checkedEntropy(words, dictionary)
+        legacyEntropy = if (entropy.size == 32) entropy.copyOf() else null
+        seed = WalletDerivation.bip39Seed(words, passphrase)
     }
 
     companion object {

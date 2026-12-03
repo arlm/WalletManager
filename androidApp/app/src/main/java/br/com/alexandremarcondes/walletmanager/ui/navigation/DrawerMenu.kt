@@ -15,6 +15,12 @@ interface  DrawerMenuItem {
 val menus = arrayOf(
     DrawerMenu(Icons.Default.AccountBalanceWallet, "Bitcoin accounts", MainRoute.BIP84.name),
     DrawerMenu(Icons.Default.Password, "Open / close wallet", MainRoute.MnemonicInput.name),
+    DrawerMenu(Icons.Default.Password, "Scan QR-Code", MainRoute.ScanQRCode.name),
     DrawerMenuSeparator("Advanced"),
     DrawerMenu(Icons.Default.AccountTree, "Derivation and legacy recovery", MainRoute.BIP32.name),
+    DrawerMenu(Icons.Default.AccountTree, "Legacy accounts (BIP44)", MainRoute.BIP44.name),
+    DrawerMenu(Icons.Default.AccountTree, "Nested SegWit (BIP49)", MainRoute.BIP49.name),
+    DrawerMenu(Icons.Default.AccountTree, "SegWit inspection", MainRoute.BIP141.name),
+    DrawerMenu(Icons.Default.AccountTree, "Derived wallet (BIP85)", MainRoute.BIP85.name),
+    DrawerMenu(Icons.Default.Password, "SeedQR Creation", MainRoute.SeedQRCreation.name),
 )

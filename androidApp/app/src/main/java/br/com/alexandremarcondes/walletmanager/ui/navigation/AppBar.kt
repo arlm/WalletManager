@@ -41,7 +41,7 @@ fun AppBar(
                 }
             }
         },
-        title = { Text(text = title) },
+        title = { Text(text = title, style = androidx.compose.material3.MaterialTheme.typography.titleLarge) },
         actions = {
             if (hasValidSeed) {
                 Icon(

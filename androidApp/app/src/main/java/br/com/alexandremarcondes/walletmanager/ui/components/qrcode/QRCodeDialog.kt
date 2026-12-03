@@ -1,12 +1,16 @@
 package br.com.alexandremarcondes.walletmanager.ui.components.qrcode
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,32 +33,35 @@ fun QrCodeDialog(
     dotShape: DotShape = DotShape.Circle,
     background: Color = Color.White,
     foreground: Color = Color.Black,
+    title: String = "Wallet QR code",
     onDismiss: () -> Unit,
 ) {
     if (visible) {
         Dialog(onDismissRequest = { onDismiss() }) {
             Card(
                 modifier = modifier
-                    .size(dialogSize)
-                    .padding(cornerSize),
-                shape = RoundedCornerShape(cornerSize)
+                    .widthIn(max = dialogSize)
+                    .fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(color = background),
+                        .fillMaxWidth()
+                        .padding(cornerSize),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
                     QrCodeView(
                         data,
-                        modifier = Modifier.size(qrCodeSize),
+                        modifier = Modifier.widthIn(max = qrCodeSize).fillMaxWidth().aspectRatio(1f),
                         colors = QrCodeColors(
                             background = background,
                             foreground = foreground
                         ),
                         dotShape = dotShape
                     )
+                    TextButton(onClick = onDismiss) { Text("Close") }
                 }
             }
         }

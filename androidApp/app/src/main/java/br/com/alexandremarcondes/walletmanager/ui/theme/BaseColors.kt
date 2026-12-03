@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import java.util.Locale
+import androidx.compose.ui.platform.LocalConfiguration
 
 val seed = Color(0xFF00629D)
 val purple_200 = Color(0xFFBB86FC)
@@ -65,9 +65,10 @@ fun ColorRowPreview(
     primaryContainer: Color? = null,
     onPrimaryContainer: Color? = null
 ) {
+    val locale = LocalConfiguration.current.locales[0]
     val capitalizedColorName = colorName.replaceFirstChar {
         if (it.isLowerCase()) it.titlecase(
-            Locale.getDefault()
+            locale
         ) else it.toString()
     }
 

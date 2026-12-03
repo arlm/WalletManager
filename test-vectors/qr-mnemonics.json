@@ -1,0 +1,44 @@
+[
+  {
+    "name": "english-zero-12",
+    "text": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "language": "English",
+    "entropyHex": "00000000000000000000000000000000"
+  },
+  {
+    "name": "english-zero-15",
+    "text": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon address",
+    "language": "English",
+    "entropyHex": "0000000000000000000000000000000000000000"
+  },
+  {
+    "name": "english-zero-18",
+    "text": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon agent",
+    "language": "English",
+    "entropyHex": "000000000000000000000000000000000000000000000000"
+  },
+  {
+    "name": "english-zero-21",
+    "text": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon admit",
+    "language": "English",
+    "entropyHex": "00000000000000000000000000000000000000000000000000000000"
+  },
+  {
+    "name": "english-zero-24",
+    "text": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art",
+    "language": "English",
+    "entropyHex": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+    "name": "portuguese-zero-12",
+    "text": "abacate abacate abacate abacate abacate abacate abacate abacate abacate abacate abacate abater",
+    "language": "Portuguese",
+    "entropyHex": "00000000000000000000000000000000"
+  },
+  {
+    "name": "spanish-zero-12",
+    "text": "ábaco ábaco ábaco ábaco ábaco ábaco ábaco ábaco ábaco ábaco ábaco abierto",
+    "language": "Spanish",
+    "entropyHex": "00000000000000000000000000000000"
+  }
+]
