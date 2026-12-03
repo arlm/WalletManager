@@ -22,10 +22,10 @@ amend, main merge or release tag was used.
   and native navigation selection. A subsequent scoped rerun of the three
   account/persistence tests also passed on both devices; Gradle replaces its
   connected-test report on each run.
-- The existing guided `physicalCompactCameraScan` test was attempted without an
-  operator presenting the optical fixture and timed out. It is explicitly excluded
-  from the successful automated rerun. Camera startup/image-import tests are not
-  evidence of an optical scan. No new optical-scan success is claimed.
+- The earlier unattended `physicalCompactCameraScan` attempt timed out without an
+  operator presenting the fixture. The guided physical rerun below **passed** and
+  closes that pending check. Camera startup/image-import results remain distinct
+  from the optical result.
 
 Reproduce from repository root with the installed SDK/JDK configured:
 
@@ -33,6 +33,65 @@ Reproduce from repository root with the installed SDK/JDK configured:
 ./androidApp/gradlew -p androidApp :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ./androidApp/gradlew -p androidApp :app:connectedDebugAndroidTest \
   '-Pandroid.testInstrumentationRunnerArguments.notClass=br.com.alexandremarcondes.walletmanager.MnemonicScanTest#physicalCompactCameraScan'
+```
+
+
+### Guided S22 optical rerun — 23:01 CET (Europe/Berlin)
+
+On 2026-12-03, the operator confirmed **QR displayed on another physical screen**
+(not a printed sheet) and aimed the **actual S22 rear camera** at the
+[public CompactSeedQR fixture](fixtures/public-compact32.png). Only the physical
+SM-S901B / Android 16 was selected; no emulator ran in this invocation.
+
+| Test | Result | Device test time |
+| --- | --- | --- |
+| `physicalCompactCameraScan` | Passed | 3.556 s |
+| `cameraStartsAndStopsOnDevice` | Passed | 1.766 s |
+
+**2 tests, 0 failures, 0 errors, 0 skipped.** Gradle finished successfully in 14 s;
+the combined device test time was 5.322 s. The
+[JUnit evidence](evidence/s22-optical-2026-12-03.xml) retains the original test names,
+timings and counts; only the hardware serial is redacted. Its source timestamp is
+2026-12-03 22:01:45 UTC (23:01:45 CET).
+
+The optical test hosts the production `ScanQRCodeScreen` with real CameraX
+`DEFAULT_BACK_CAMERA`, preview and image analysis. It waits for validated English
+24-word review, verifies no wallet is imported before confirmation, checks that
+the camera guides disappear after detection, explicitly imports, and compares
+**every recovered entropy byte** with the public vector. No camera frame, image
+picker result, candidate or recovery words were injected. The separate preview
+test confirms streaming readiness, visible guides and cancellation back to the
+form. Full-width/full-height guide assertions in the optical test apply when the
+preview is observed before detection; an immediate scan may bypass that branch.
+
+Public entropy (32 bytes, QR BYTE mode):
+
+```text
+8091a2b3c4d5e6f708192a3b4c5d6e7f90a1b2c3d4e5f60718293a4b5c6d7e8f
+```
+
+This is the deterministic test pattern `(index * 17 + 128) & 255`, not a real
+wallet secret. The PNG was independently decoded before the physical run and its
+32-byte BYTE segment matched exactly. That file check is separate from the
+passing camera acquisition.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Public QR PNG | `aecd45d5c0ab5f01146bc15e6897ef30a371ad9168ae13126df12c1f1d746b97` |
+| Debug app APK | `171cfa82367264d772a61e3b4767b23db9ba3ede734077b58564f3c91badc602` |
+| Instrumentation APK | `3c33615f911155da37da78208031ba5ff15ed7d5371920394534c7636f77b226` |
+
+Tested source commit: `d00f59d703c7fd624d9aec3bbb59fee7f6371b73`.
+Raw local output: `/private/tmp/wallet-s22-optical-guided.log`; original JUnit:
+`androidApp/app/build/outputs/androidTest-results/connected/debug/TEST-SM-S901B - 16.xml`.
+No live camera frames are copied into the repository. Test teardown clears the
+public wallet from memory; the debug app was stopped and relaunched afterward.
+
+Reproduce with the public QR visible to the rear camera, selecting only the S22:
+
+```sh
+ANDROID_SERIAL=<S22_SERIAL> ./androidApp/gradlew -p androidApp :app:connectedDebugAndroidTest \
+  '-Pandroid.testInstrumentationRunnerArguments.class=br.com.alexandremarcondes.walletmanager.MnemonicScanTest#cameraStartsAndStopsOnDevice,br.com.alexandremarcondes.walletmanager.MnemonicScanTest#physicalCompactCameraScan'
 ```
 
 ## iOS

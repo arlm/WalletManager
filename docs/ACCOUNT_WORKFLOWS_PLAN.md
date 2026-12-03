@@ -50,3 +50,7 @@ metadata and recovery behavior are specified in
 [ACCOUNT_METADATA.md](ACCOUNT_METADATA.md). Guided optical testing and consumer
 wallet usability/signing studies are explicitly distinguished from automated
 derivation and UI evidence.
+
+The guided optical S22 check was completed on 2026-12-03 using the public
+CompactSeedQR on another physical screen; both optical and preview/cancel tests
+passed. See the verification report for the exact timings and JUnit evidence.

@@ -123,3 +123,12 @@ ANDROID_HOME="$HOME/Library/Android/sdk" JAVA_HOME=$(/usr/libexec/java_home -v 1
 ```
 
 The optical test allows up to 120 seconds for physical aiming. Test execution order is runner-dependent. Results are in `androidApp/app/build/outputs/androidTest-results/connected/debug/TEST-SM-S901B - 16.xml`; the targeted run took 6.107 seconds of device test time. The debug app was restored and launched after testing.
+
+## Account-workflows S22 optical rerun (2026-12-03)
+
+The guided physical rerun on `feat/wallet-account-workflows` passed both tests:
+optical rear-camera acquisition in 3.556 s and preview/cancel in 1.766 s. The
+operator presented the public 32-byte CompactSeedQR on another screen. No image
+import, synthetic frame or mnemonic injection was used; all recovered bytes were
+asserted after explicit confirmation. See the [milestone report and durable JUnit
+evidence](ACCOUNT_WORKFLOWS_VERIFICATION.md#guided-s22-optical-rerun--2301-cet-europeberlin).
