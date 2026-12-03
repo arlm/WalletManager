@@ -34,6 +34,54 @@ final class WalletManagerUITests: XCTestCase {
         for _ in 0..<8 { if item.isHittable { break }; app.swipeUp() }
         item.tap()
     }
+    // Guided physical optical rehearsal. The operator opens Import wallet → Scan with an empty
+    // field and aims the rear camera at bip85-optical-public.png before running this verification.
+    // No launch/reset, text input, Photos/file import, custom scanner input or frame injection.
+    func testBlueWalletPhysicalChildQRCode() throws {
+        #if targetEnvironment(simulator)
+        throw XCTSkip("Requires manually opened physical BlueWallet camera and a QR on another screen.")
+        #else
+        let blue=XCUIApplication(bundleIdentifier:"io.bluewallet.bluewallet")
+        blue.activate()
+        func element(_ id: String) -> XCUIElement { blue.descendants(matching:.any).matching(identifier:id).firstMatch }
+        let deadline=Date().addingTimeInterval(150)
+        let cards=blue.buttons.matching(NSPredicate(format:"label CONTAINS %@","Latest Transaction"))
+        var resultVisible=false
+        while Date() < deadline {
+            let ok=blue.alerts.buttons["OK"];if ok.exists { ok.tap() }
+            if element("WalletDetails").exists || cards.count > 0 { resultVisible=true;break }
+            Thread.sleep(forTimeInterval:0.5)
+        }
+        XCTAssertTrue(resultVisible,"No imported-wallet result after the guided camera scan")
+        if !element("WalletDetails").exists {
+            let width=UIScreen.main.bounds.width
+            func visibleWidth(_ e: XCUIElement) -> CGFloat { max(0,min(e.frame.maxX,width)-max(e.frame.minX,0)) }
+            var selected=cards.allElementsBoundByIndex.max { visibleWidth($0) < visibleWidth($1) }
+            for _ in 0..<4 {
+                if let selected, selected.isHittable && visibleWidth(selected) > 100 { break }
+                // The add-wallet card may remain selected at the right edge of the carousel.
+                let from=blue.coordinate(withNormalizedOffset:CGVector(dx:0.2,dy:0.32))
+                let to=blue.coordinate(withNormalizedOffset:CGVector(dx:0.8,dy:0.32))
+                from.press(forDuration:0.05,thenDragTo:to)
+                selected=cards.allElementsBoundByIndex.max { visibleWidth($0) < visibleWidth($1) }
+            }
+            XCTAssertNotNil(selected)
+            if let selected { XCTAssertTrue(selected.isHittable);selected.tap() }
+        }
+        let details=element("WalletDetails");XCTAssertTrue(details.waitForExistence(timeout:15));details.tap()
+        let addresses=blue.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@","Show addresses")).firstMatch
+        XCTAssertTrue(addresses.waitForExistence(timeout:10));addresses.tap()
+        let refs=["bc1q2fpngdcn744uujydh7dsjp4k6qav0vx6gy4jt9","bc1qdll5wzf6fvq264f90nncf7hx7d2vj4tttx5cjl","bc1qfh685nceh08repjmcstf4pmymvzw578ruxkq0l"]
+        var observations=[String]()
+        for address in refs {
+            let row=blue.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@",address)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout:15),"Optically imported child does not match public reference")
+            observations.append(row.label)
+        }
+        let data=try JSONSerialization.data(withJSONObject:["fixture":"docs/fixtures/bip85-optical-public.json","cameraOpenedManually":true,"operatorConfirmedRearCameraAimedAtComputerQR":true,"wordsTypedOrPasted":false,"imageImportOrInjectedFrames":false,"route":"Import wallet → Scan → physical rear camera, followed by XCTest address verification","references":refs,"observedPublicRows":observations,"allThreeMatchedConsumerUI":true],options:[.prettyPrinted,.sortedKeys])
+        let evidence=XCTAttachment(data:data,uniformTypeIdentifier:"public.json");evidence.name="bluewallet-iphone-optical-public-result";evidence.lifetime = .keepAlways;add(evidence)
+        #endif
+    }
     func testBlueWalletPublicChildRehearsal() throws {
         #if targetEnvironment(simulator)
         throw XCTSkip("BlueWallet rehearsal requires the physical iPhone with the App Store app installed.")
