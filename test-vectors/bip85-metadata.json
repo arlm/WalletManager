@@ -1,0 +1,36 @@
+{
+  "format": "walletmanager-bip85",
+  "version": 1,
+  "walletId": "93401f55c5bc17629140344a2098ebdeb204dfdf1576e87605fbc7b655c86f08",
+  "nextIndex": 2,
+  "records": [
+    {
+      "index": 0,
+      "name": "Public Viagem",
+      "testnet": false,
+      "rootPassphraseRequired": false,
+      "childPassphraseRequired": false,
+      "profile": "bluewallet-bip84-en12-v1",
+      "childFingerprint": "02e8bff2",
+      "references": [
+        "bc1qgt7wkrnz232usu755nn3e7g0glu7tje74cq42w",
+        "bc1q9cd5r8uutpdxwc9g9x2f58qy66e02020rrkdf6",
+        "bc1q6n7vyae7c7ymsc3l27medxauyk5cr38sqjrtxl"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Public protected testnet",
+      "testnet": true,
+      "rootPassphraseRequired": false,
+      "childPassphraseRequired": true,
+      "profile": "generic-bip39-bip84-en12-v1",
+      "childFingerprint": "db28ce84",
+      "references": [
+        "tb1qpshfjmp8wwsgpkfus0nxy5rt3wnvqwzgfyvxzw",
+        "tb1qc4r76ufss2lfpxlf5qd5fmghxx5en4c535jhkp",
+        "tb1q2yqsx5jrr7qhd9nc920n38a2gpr70a4h7w5e70"
+      ]
+    }
+  ]
+}

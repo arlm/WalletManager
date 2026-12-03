@@ -12,6 +12,19 @@ final class GuidedBip85Tests: XCTestCase {
             XCTAssertEqual(result.mnemonic,c["mnemonic"] as? String); XCTAssertEqual(result.fingerprint,c["fingerprint"] as? String); XCTAssertEqual(result.references,c["references"] as! [String])
         }
     }
+    func testSharedPortableRegistry() throws {
+        let file = URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("test-vectors/bip85-metadata.json")
+        let parent = try WalletDerivation(seed:WalletDerivation.bip39Seed(Mnemonic(words:Array(repeating:"abandon",count:11)+["about"],language:.english)))
+        let registry = try DerivedRegistry.decode(Data(contentsOf:file),walletId:parent.walletId)
+        XCTAssertEqual(registry.nextIndex,2)
+        for r in registry.records {
+            let child = try recreateChild(parent:parent,index:r.index,testnet:r.testnet,passphrase:r.childPassphraseRequired ? "public-child-passphrase" : "")
+            XCTAssertEqual(child.references,r.references)
+        }
+        let raw = try String(data:registry.encoded(),encoding:.utf8)!
+        XCTAssertThrowsError(try DerivedRegistry.decode(Data(raw.replacingOccurrences(of:"bluewallet-bip84-en12-v1",with:"unknown").utf8),walletId:parent.walletId))
+        XCTAssertThrowsError(try DerivedRegistry.decode(Data("{}".utf8),walletId:parent.walletId))
+    }
     func testDurableReservationsAndRestore() throws {
         let parent = try WalletDerivation(seed:Data(repeating:1,count:32))
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); defer { try? FileManager.default.removeItem(at:dir) }

@@ -19,7 +19,7 @@ public struct DerivedRegistry: Codable, Equatable, Sendable {
         guard d.format == "walletmanager-bip85", d.version == 1, d.walletId == walletId, walletId.range(of: "^[0-9a-f]{64}$", options: .regularExpression) != nil,
               (0...0x80000000).contains(d.nextIndex), d.records.count <= 1000, Set(d.records.map(\.index)).count == d.records.count else { throw DerivationError.invalid("Wrong parent, passphrase or metadata format.") }
         for r in d.records {
-            guard r.index >= 0, r.index < d.nextIndex, !r.name.isEmpty, r.name == cleanDerivedName(r.name), ["bluewallet-bip84-en12-v1","generic-bip39-bip84-en12-v1"].contains(r.profile), r.childFingerprint.range(of: "^[0-9a-f]{8}$",options:.regularExpression) != nil,
+            guard r.index >= 0, r.index < d.nextIndex, !r.name.isEmpty, r.name == cleanDerivedName(r.name), r.profile == (r.testnet || r.childPassphraseRequired ? "generic-bip39-bip84-en12-v1" : "bluewallet-bip84-en12-v1"), r.childFingerprint.range(of: "^[0-9a-f]{8}$",options:.regularExpression) != nil,
                   r.references.count == 3, r.references.allSatisfy({ $0.range(of: "^\(r.testnet ? "tb" : "bc")1q[023456789acdefghjklmnpqrstuvwxyz]{38}$", options:.regularExpression) != nil }) else { throw DerivationError.invalid("Invalid reservation.") }
         }
         return d
