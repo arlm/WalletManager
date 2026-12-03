@@ -59,8 +59,7 @@ final class WalletManagerUITests: XCTestCase {
             if named.waitForExistence(timeout:5) { named.tap() }
             else {
                 let imported = blue.descendants(matching:.any).matching(NSPredicate(format:"label CONTAINS %@","Imported HD SegWit (BIP84 Bech32 Native)")).firstMatch
-                if !imported.waitForExistence(timeout:10) { print("Public rehearsal UI: \(blue.debugDescription)") }
-                XCTAssertTrue(imported.exists);imported.tap()
+                XCTAssertTrue(imported.waitForExistence(timeout:10));imported.tap()
             }
         }
         tap("WalletDetails")

@@ -27,3 +27,19 @@ Use `WEBAPP_TEST_PREVIEW=1` to exercise the production build. Playwright covers
 mobile/desktop, light/dark, keyboard navigation, public QR, account persistence,
 metadata restore and concurrent-tab issuance. Camera fixtures simulate streams or
 import images; they do not prove physical camera operation.
+
+### Guided derived wallets
+
+Open **Derived wallets** for the BIP85 guided workflow: review recovery, reserve an
+index, reveal only the child phrase, export a recovery card and compare three BIP84
+receive addresses in another app. The parent stays open in WalletManager. Reopen
+that same parent later and choose **Recreate** on the saved reservation.
+
+English/12 words/mainnet/no child passphrase is the BlueWallet 8.0.4 qualified
+profile. Testnet or an independent child passphrase uses a generic BIP39 profile.
+All other existing BIP85 formats remain in Advanced manual derivation; it does not
+reserve indices. Export derived metadata before moving devices or clearing browser
+storage. A card documents the context and does not replace recovery backups.
+
+See [the milestone contract](../docs/BIP85_GUIDED_PLAN.md) and
+[verification evidence](../docs/BIP85_GUIDED_VERIFICATION.md).

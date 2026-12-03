@@ -43,3 +43,16 @@ Android uses Compose instrumentation, iOS SwiftUI UI tests and web Playwright at
 sizes with light/dark themes. Record any unmet acceptance criterion explicitly.
 
 No signing, broadcasting, balances, watch-only descriptors or real wallet data are in scope.
+
+## Qualified destination profiles
+
+- `bluewallet-bip84-en12-v1`: English 12-word BIP39 child, mainnet, no child
+  passphrase, BIP84 account 0. Qualified against BlueWallet 8.0.4 on the physical S22.
+- `generic-bip39-bip84-en12-v1`: same mnemonic format with testnet and/or an
+  independent child passphrase. Derived and tested identically on all three platforms,
+  but not claimed as a qualified BlueWallet combination.
+- Other BIP85 languages/counts remain available in advanced manual derivation. Those
+  explicit tools do not allocate registry indices; use the guided flow for new children.
+
+External reference checks are session-local and must be repeated after metadata import.
+The current registry stores reservations and references, never a trusted imported success flag.

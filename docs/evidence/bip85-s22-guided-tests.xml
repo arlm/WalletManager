@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="3" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-03T22:48:21" hostname="localhost">
+  <testsuite name="br.com.alexandremarcondes.walletmanager.GuidedBip85FlowTest" tests="3" failures="0" errors="0" skipped="0" time="10.992" timestamp="2026-12-03T22:48:21" hostname="localhost">
+    <properties>
+      <property name="device" value="physical-s22" />
+    </properties>
+    <testcase name="createRevealCompareAndRecreate" classname="br.com.alexandremarcondes.walletmanager.GuidedBip85FlowTest" time="8.577" />
+    <testcase name="sharedPortableRegistryAndSchemaRejections" classname="br.com.alexandremarcondes.walletmanager.GuidedBip85FlowTest" time="1.202" />
+    <testcase name="persistenceStaleWritesAndMonotonicImport" classname="br.com.alexandremarcondes.walletmanager.GuidedBip85FlowTest" time="1.213" />
+  </testsuite>
+</testsuites>

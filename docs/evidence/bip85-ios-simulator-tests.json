@@ -1,0 +1,103 @@
+{
+  "devices": [
+    {
+      "architecture": "arm64",
+      "deviceName": "iPhone 18 Pro",
+      "modelName": "iPhone 18 Pro",
+      "osBuildNumber": "24A434",
+      "osVersion": "27.0",
+      "platform": "iOS Simulator"
+    }
+  ],
+  "testNodes": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "name": "Invalid frame dimension (negative or non-finite).",
+                      "nodeType": "Runtime Warning"
+                    }
+                  ],
+                  "duration": "1min 37s",
+                  "durationInSeconds": 97.68713104724884,
+                  "name": "testAllDerivationToolsWithPublicMnemonic()",
+                  "nodeIdentifier": "WalletManagerUITests/testAllDerivationToolsWithPublicMnemonic()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests/testAllDerivationToolsWithPublicMnemonic",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "children": [
+                    {
+                      "name": "Invalid frame dimension (negative or non-finite).",
+                      "nodeType": "Runtime Warning"
+                    }
+                  ],
+                  "duration": "1min",
+                  "durationInSeconds": 60.04153800010681,
+                  "name": "testFreelasAccountsAddressesRecoveryAndRestart()",
+                  "nodeIdentifier": "WalletManagerUITests/testFreelasAccountsAddressesRecoveryAndRestart()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests/testFreelasAccountsAddressesRecoveryAndRestart",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "children": [
+                    {
+                      "name": "Invalid frame dimension (negative or non-finite).",
+                      "nodeType": "Runtime Warning"
+                    }
+                  ],
+                  "duration": "1min 18s",
+                  "durationInSeconds": 78.78194499015808,
+                  "name": "testGuidedDerivedWalletRecoveryAndRestart()",
+                  "nodeIdentifier": "WalletManagerUITests/testGuidedDerivedWalletRecoveryAndRestart()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests/testGuidedDerivedWalletRecoveryAndRestart",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "children": [
+                    {
+                      "name": "Invalid frame dimension (negative or non-finite).",
+                      "nodeType": "Runtime Warning"
+                    }
+                  ],
+                  "duration": "17s",
+                  "durationInSeconds": 17.090493083000183,
+                  "name": "testInvalidWordsAndResetConfirmation()",
+                  "nodeIdentifier": "WalletManagerUITests/testInvalidWordsAndResetConfirmation()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests/testInvalidWordsAndResetConfirmation",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ],
+              "name": "WalletManagerUITests",
+              "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests",
+              "nodeType": "Test Suite",
+              "result": "Passed"
+            }
+          ],
+          "name": "WalletManagerUITests",
+          "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests",
+          "nodeType": "UI test bundle",
+          "result": "Passed"
+        }
+      ],
+      "name": "WalletManager",
+      "nodeType": "Test Plan",
+      "result": "Passed"
+    }
+  ],
+  "testPlanConfigurations": [
+    {
+      "configurationId": "1",
+      "configurationName": "Test Scheme Action"
+    }
+  ]
+}
