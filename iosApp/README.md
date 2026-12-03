@@ -60,3 +60,11 @@ See [plan](../docs/BIP85_GUIDED_PLAN.md) and
 [verification](../docs/BIP85_GUIDED_VERIFICATION.md). The optional
 `testBlueWalletPublicChildRehearsal` UI test requires BlueWallet from the App Store
 on the physical iPhone and skips Simulator. It uses public fixtures only.
+
+The guided `testBlueWalletPhysicalChildQRCode` verifies the result of a physical
+BlueWallet scan of `docs/fixtures/bip85-optical-public.png` (public child index 2).
+Manually open Import wallet → Scan with the field empty, confirm the live rear-camera
+preview and aim at the QR on another physical screen before running the scoped test.
+The test activates the existing BlueWallet session and compares three receive addresses;
+it does not launch/reset the consumer or inject text, images, camera frames or scan results.
+See the verification report for the manual/automated boundary and physical-device evidence.

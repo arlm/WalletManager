@@ -1,0 +1,19 @@
+{
+  "allThreeMatchedConsumerUI": true,
+  "cameraOpenedManually": true,
+  "fixture": "docs/fixtures/bip85-optical-public.json",
+  "imageImportOrInjectedFrames": false,
+  "observedPublicRows": [
+    "bc1q2fpngdcn744uujydh7dsjp4k6qav0vx6gy4jt9",
+    "bc1qdll5wzf6fvq264f90nncf7hx7d2vj4tttx5cjl",
+    "bc1qfh685nceh08repjmcstf4pmymvzw578ruxkq0l"
+  ],
+  "operatorConfirmedRearCameraAimedAtComputerQR": true,
+  "references": [
+    "bc1q2fpngdcn744uujydh7dsjp4k6qav0vx6gy4jt9",
+    "bc1qdll5wzf6fvq264f90nncf7hx7d2vj4tttx5cjl",
+    "bc1qfh685nceh08repjmcstf4pmymvzw578ruxkq0l"
+  ],
+  "route": "Import wallet \u2192 Scan \u2192 physical rear camera, followed by XCTest address verification",
+  "wordsTypedOrPasted": false
+}

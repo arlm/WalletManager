@@ -1,0 +1,52 @@
+{
+  "devices": [
+    {
+      "architecture": "arm64",
+      "deviceName": "Physical iPhone 13 mini",
+      "modelName": "iPhone 13 mini",
+      "osBuildNumber": "24B156",
+      "osVersion": "27.2.1",
+      "platform": "iOS"
+    }
+  ],
+  "testNodes": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "duration": "10s",
+                  "durationInSeconds": 10.0171480178833,
+                  "name": "testBlueWalletPhysicalChildQRCode()",
+                  "nodeIdentifier": "WalletManagerUITests/testBlueWalletPhysicalChildQRCode()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests/testBlueWalletPhysicalChildQRCode",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ],
+              "name": "WalletManagerUITests",
+              "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests",
+              "nodeType": "Test Suite",
+              "result": "Passed"
+            }
+          ],
+          "name": "WalletManagerUITests",
+          "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests",
+          "nodeType": "UI test bundle",
+          "result": "Passed"
+        }
+      ],
+      "name": "WalletManager",
+      "nodeType": "Test Plan",
+      "result": "Passed"
+    }
+  ],
+  "testPlanConfigurations": [
+    {
+      "configurationId": "1",
+      "configurationName": "Test Scheme Action"
+    }
+  ]
+}
