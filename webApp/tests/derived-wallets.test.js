@@ -106,3 +106,42 @@ test("portable registry shared with Android and Swift rejects schema drift", () 
     assert.throws(() => decodeRegistry(JSON.stringify(bad), d.walletId));
   }
 });
+
+test("public optical fixture derives the child and independently decodes exact QR words", async () => {
+  const { PNG } = await import("pngjs");
+  const { createRequire } = await import("node:module");
+  const { RGBLuminanceSource, HybridBinarizer, BinaryBitmap, QRCodeReader } =
+    createRequire(import.meta.url)("@zxing/library");
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL("../../docs/fixtures/bip85-optical-public.json", import.meta.url),
+    ),
+  );
+  const parent = importMnemonic(fixture.parentMnemonic, "English");
+  const child = recreateChild(parent, {
+    index: fixture.index,
+    testnet: fixture.testnet,
+    childPassphraseRequired: false,
+  });
+  assert.equal(child.mnemonic, fixture.mnemonic);
+  assert.deepEqual(child.references, fixture.references);
+  const png = PNG.sync.read(
+    readFileSync(
+      new URL("../../docs/fixtures/bip85-optical-public.png", import.meta.url),
+    ),
+  );
+  const luminance = new Uint8ClampedArray(png.width * png.height);
+  for (let i = 0; i < luminance.length; i++)
+    luminance[i] =
+      (png.data[i * 4] + 2 * png.data[i * 4 + 1] + png.data[i * 4 + 2]) / 4;
+  const decoded = new QRCodeReader()
+    .decode(
+      new BinaryBitmap(
+        new HybridBinarizer(
+          new RGBLuminanceSource(luminance, png.width, png.height),
+        ),
+      ),
+    )
+    .getText();
+  assert.equal(decoded, fixture.mnemonic);
+});
