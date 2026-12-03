@@ -1,37 +1,35 @@
 package br.com.alexandremarcondes.walletmanager.data
 
+import br.com.alexandremarcondes.walletmanager.bitcoin.Bip32
 import br.com.alexandremarcondes.walletmanager.bitcoin.Bip39
+import br.com.alexandremarcondes.walletmanager.bitcoin.BitcoinNetwork
 
-data class Bip39Data(
-    val wordlist: Array<String> = emptyArray(),
-    val seedBits: CharArray = CharArray(0),
-    val seed: ByteArray = ByteArray(0)
-) {
-    constructor(bip39: Bip39) : this(
-        wordlist = bip39.wordlist,
-        seed = bip39.seed,
-        seedBits = bip39.seedBits
-    )
+/** Session only. The original words, passphrase and raw BIP39 seed are not retained here. */
+class Bip39Data {
+    val wallet: Bip32?
+    val usesPassphrase: Boolean
+    private val legacyEntropy: ByteArray?
+    val isValid: Boolean get() = wallet != null
+    val hasLegacyRoot: Boolean get() = legacyEntropy != null
 
-    val isValid: Boolean = wordlist.isNotEmpty() && seedBits.isNotEmpty()  && seed.isNotEmpty()
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as Bip39Data
-
-        if (!wordlist.contentEquals(other.wordlist)) return false
-        if (!seedBits.contentEquals(other.seedBits)) return false
-        if (!seed.contentEquals(other.seed)) return false
-
-        return true
+    constructor() {
+        wallet = null
+        usesPassphrase = false
+        legacyEntropy = null
     }
 
-    override fun hashCode(): Int {
-        var result = wordlist.contentHashCode()
-        result = 31 * result + seedBits.contentHashCode()
-        result = 31 * result + seed.contentHashCode()
-        return result
+    constructor(bip39: Bip39) {
+        wallet = try {
+            Bip32(bip39.seed)
+        } finally {
+            bip39.seed.fill(0)
+        }
+        usesPassphrase = bip39.usesPassphrase
+        legacyEntropy = bip39.legacyEntropy
     }
+
+    fun legacyPrivateRoot(network: BitcoinNetwork): String? =
+        legacyEntropy?.let { Bip32.legacyPrivateRoot(it, network) }
+
+    internal fun clear() { legacyEntropy?.fill(0) }
 }

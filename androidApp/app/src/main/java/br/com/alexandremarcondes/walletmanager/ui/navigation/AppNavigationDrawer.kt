@@ -44,7 +44,7 @@ fun AppNavigationDrawer(
                         drawerState.close()
                     }
 
-                    navController.navigate(route)
+                    navController.navigate(route) { launchSingleTop = true }
                 }
             }
         },
@@ -52,7 +52,9 @@ fun AppNavigationDrawer(
     ) {
         NavHost(navController = navController, startDestination = MainRoute.MnemonicInput.name) {
             composable(MainRoute.MnemonicInput.name) {
-                MnemonicInputScreen(drawerState = drawerState)
+                MnemonicInputScreen(drawerState = drawerState, onOpenAccounts = {
+                    navController.navigate(MainRoute.BIP84.name) { launchSingleTop = true }
+                })
             }
             composable(MainRoute.ScanQRCode.name) {
                 ScanQRCodeScreen(drawerState = drawerState)
@@ -70,7 +72,9 @@ fun AppNavigationDrawer(
                 BIP49Screen(drawerState = drawerState)
             }
             composable(MainRoute.BIP84.name) {
-                BIP84Screen(drawerState = drawerState)
+                BIP84Screen(drawerState = drawerState, onOpenWallet = {
+                    navController.navigate(MainRoute.MnemonicInput.name) { launchSingleTop = true }
+                })
             }
             composable(MainRoute.BIP85.name) {
                 BIP85Screen(drawerState = drawerState)

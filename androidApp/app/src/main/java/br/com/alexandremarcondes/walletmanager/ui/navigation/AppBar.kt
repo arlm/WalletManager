@@ -37,7 +37,7 @@ fun AppBar(
                         drawerState.open()
                     }
                 }) {
-                    Icon(Icons.Filled.Menu, contentDescription = "")
+                    Icon(Icons.Filled.Menu, contentDescription = "Open navigation menu")
                 }
             }
         },

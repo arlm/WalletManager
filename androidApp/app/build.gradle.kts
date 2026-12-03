@@ -82,6 +82,6 @@ dependencies {
     debugImplementation(libs.bundles.android.compose.tooling)
 
     implementation(libs.glide)
-    implementation(libs.bouncycastle)
+    implementation(libs.bitcoinj)
     implementation(libs.zxing.core)
 }

@@ -19,7 +19,7 @@ glideVersion = "4.16.0"
 navigation = "2.8.9"
 compose-adaptative = "1.1.0"
 compose-core = "1.7.8"
-bouncycastle = "1.70"
+bitcoinj = "0.16.5"
 zxing = "3.5.1"
 
 [libraries]
@@ -63,7 +63,7 @@ espresso-core = { group = "androidx.test.espresso", name = "espresso-core", vers
 compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4", version.ref = "compose-core" }
 compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest", version.ref = "compose-core" }
 
-bouncycastle = { group = "org.bouncycastle", name = "bcprov-jdk15on", version.ref = "bouncycastle" }
+bitcoinj = { group = "org.bitcoinj", name = "bitcoinj-core", version.ref = "bitcoinj" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 [plugins]

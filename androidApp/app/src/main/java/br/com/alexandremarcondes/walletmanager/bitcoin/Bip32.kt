@@ -1,159 +1,58 @@
 package br.com.alexandremarcondes.walletmanager.bitcoin
 
-import br.com.alexandremarcondes.walletmanager.Util.base58CheckEncode
-import br.com.alexandremarcondes.walletmanager.data.Bip39Data
-import org.bouncycastle.asn1.x9.X9ECParameters
-import org.bouncycastle.crypto.ec.CustomNamedCurves
-import org.bouncycastle.crypto.params.ECDomainParameters
-import org.bouncycastle.math.ec.FixedPointCombMultiplier
-import java.math.BigInteger
-import java.nio.ByteBuffer
-import java.nio.charset.StandardCharsets
+import org.bitcoinj.core.NetworkParameters
+import org.bitcoinj.core.SegwitAddress
+import org.bitcoinj.crypto.ChildNumber
+import org.bitcoinj.crypto.HDKeyDerivation
+import org.bitcoinj.params.MainNetParams
+import org.bitcoinj.params.TestNet3Params
 import java.security.MessageDigest
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
+import java.util.Locale
 
-class Bip32(bip39: Bip39Data) {
-    val mainnetPrivateKey: String
-    val mainnetPublicKey: String
-    val testnetPrivateKey: String
-    val testnetPublicKey: String
-    val rootKeyBytes: ByteArray
+enum class BitcoinNetwork(val coinType: Int, val label: String) {
+    MAINNET(0, "Mainnet"),
+    TESTNET(1, "Testnet");
 
-    init {
-        rootKeyBytes = deriveBIP32RootKey(bip39.seed)
-        mainnetPrivateKey = rootKeyToString(rootKeyBytes, isPrivate = true, isTestnet = false)
-        mainnetPublicKey = rootKeyToString(rootKeyBytes, isPrivate = false, isTestnet = false)
-        testnetPrivateKey = rootKeyToString(rootKeyBytes, isPrivate = true, isTestnet = true)
-        testnetPublicKey = rootKeyToString(rootKeyBytes, isPrivate = false, isTestnet = true)
-    }
+    internal val parameters: NetworkParameters
+        get() = if (this == MAINNET) MainNetParams.get() else TestNet3Params.get()
+}
 
-    /**
-     * Derives a BIP32 root key from a 256-bit seed according to the BIP32 specification.
-     *
-     * @param seed A 256-bit seed as a ByteArray
-     * @return The BIP32 root key as a ByteArray
-     */
-    private fun deriveBIP32RootKey(seed: ByteArray): ByteArray {
-        // Verify that the seed is 256 bits (32 bytes)
-        require(seed.size == 32) { "Seed must be 256 bits (32 bytes), it has ${seed.size}" }
+/** Bitcoin derivation only; no network calls, signing or secret export in this API. */
+class Bip32(seed: ByteArray) {
+    private val root = HDKeyDerivation.createMasterPrivateKey(seed)
 
-        // BIP32 uses "Bitcoin seed" as the key for HMAC-SHA512
-        val key = "Bitcoin seed".toByteArray(StandardCharsets.UTF_8)
+    val fingerprint: String get() = String.format(Locale.ROOT, "%08x", root.fingerprint)
+    // Local namespace, not an identifier to share. A four-byte fingerprint may collide.
+    internal val walletId: String
+        get() = MessageDigest.getInstance("SHA-256").digest(root.pubKey + root.chainCode)
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
 
-        // Create HMAC-SHA512 instance
-        val mac = Mac.getInstance("HmacSHA512")
-        val secretKeySpec = SecretKeySpec(key, "HmacSHA512")
-        mac.init(secretKeySpec)
+    fun rootPublicKey(network: BitcoinNetwork): String = root.serializePubB58(network.parameters)
 
-        // Compute HMAC-SHA512 of the seed
-        val hmacResult = mac.doFinal(seed)
-
-        // HMAC-SHA512 produces a 512-bit (64-byte) result
-        // The first 256 bits (32 bytes) become the master private key
-        // The last 256 bits (32 bytes) become the master chain code
-        // Together they form the root key
-
-        // Return the entire 64-byte result as the root key
-        return hmacResult
-    }
-
-    /**
-     * Derives a public key from a private key using secp256k1 elliptic curve
-     *
-     * @param privateKey The 32-byte private key
-     * @return The 33-byte compressed public key (or 65-byte uncompressed)
-     */
-    private fun derivePublicKey(privateKey: ByteArray, compressed: Boolean = true): ByteArray {
-        // Get curve parameters for secp256k1
-        val params: X9ECParameters = CustomNamedCurves.getByName("secp256k1")
-        val curve = ECDomainParameters(
-            params.curve,
-            params.g,
-            params.n,
-            params.h
+    fun receiveAddress(network: BitcoinNetwork, accountIndex: Int, addressIndex: Int): String {
+        require(accountIndex >= 0 && addressIndex >= 0)
+        val path = listOf(
+            ChildNumber(84, true),
+            ChildNumber(network.coinType, true),
+            ChildNumber(accountIndex, true),
+            ChildNumber(0, false),
+            ChildNumber(addressIndex, false),
         )
 
-        // Convert privateKey to BigInteger
-        val privKey = BigInteger(1, privateKey)
-
-        // Perform the elliptic curve multiplication
-        val q: org.bouncycastle.math.ec.ECPoint? = FixedPointCombMultiplier().multiply(curve.g, privKey)
-
-        // Get the encoded point (public key)
-        return if (compressed) {
-            q!!.getEncoded(true) // 33 bytes compressed format
-        } else {
-            q!!.getEncoded(false) // 65 bytes uncompressed format
-        }
+        val key = path.fold(root) { parent, child -> HDKeyDerivation.deriveChildKey(parent, child) }
+        return SegwitAddress.fromKey(network.parameters, key).toString()
     }
 
-    /**
-     * Utility function to separate the private key and chain code from the root key.
-     * This is often needed when working with the root key.
-     */
-    private fun extractKeyAndChainCode(rootKey: ByteArray): Pair<ByteArray, ByteArray> {
-        require(rootKey.size == 64) { "Root key must be 512 bits (64 bytes)" }
-
-        val masterPrivateKey = rootKey.copyOfRange(0, 32)
-        val masterChainCode = rootKey.copyOfRange(32, 64)
-
-        return Pair(masterPrivateKey, masterChainCode)
-    }
-
-    /**
-     * Calculate the fingerprint of a public key (first 4 bytes of RIPEMD160(SHA256(pubKey)))
-     */
-    fun calculateFingerprint(pubKey: ByteArray): ByteArray {
-        val sha256 = MessageDigest.getInstance("SHA-256")
-        val ripemd160 = MessageDigest.getInstance("RIPEMD160")
-
-        val sha256Hash = sha256.digest(pubKey)
-        val ripemd160Hash = ripemd160.digest(sha256Hash)
-
-        return ripemd160Hash.copyOfRange(0, 4)
-    }
-
-    /**
-     * Converts a BIP32 root key to its standard string representation (Base58Check encoding).
-     *
-     * @param rootKey The 64-byte root key composed of the master private key (32 bytes) and chain code (32 bytes)
-     * @param isPrivate Whether to encode as a private key (true) or public key (false)
-     * @param isTestnet Whether to use testnet version bytes (true) or mainnet (false)
-     * @return The Base58Check encoded string representation of the BIP32 key
-     */
-    private fun rootKeyToString(rootKey: ByteArray, isPrivate: Boolean = true, isTestnet: Boolean = false): String {
-        require(rootKey.size == 64) { "Root key must be 512 bits (64 bytes)" }
-
-        // Extract the key parts
-        val (masterKey, chainCode) = extractKeyAndChainCode(rootKey)
-
-        // Determine version bytes (4 bytes)
-        val version = when {
-            isPrivate && !isTestnet -> byteArrayOf(0x04, 0x88.toByte(), 0xAD.toByte(), 0xE4.toByte())   // xprv (mainnet private)
-            isPrivate && isTestnet -> byteArrayOf(0x04, 0x35, 0x83.toByte(), 0x94.toByte())             // tprv (testnet private)
-            !isPrivate && !isTestnet -> byteArrayOf(0x04, 0x88.toByte(), 0xB2.toByte(), 0x1E)           // xpub (mainnet public)
-            else -> byteArrayOf(0x04, 0x35, 0x87.toByte(), 0xCF.toByte())                               // tpub (testnet public)
+    companion object {
+        fun accountPath(network: BitcoinNetwork, index: Int): String {
+            require(index >= 0)
+            return "m/84'/${network.coinType}'/$index'"
         }
 
-        // Create the extended key structure
-        val extKey = ByteBuffer.allocate(78).apply {
-            put(version)                    // Version (4 bytes)
-            put(0)                       // Depth (1 byte)
-            putInt(0)                 // Parent fingerprint (4 bytes)
-            putInt(0)                 // Child number (4 bytes)
-            put(chainCode)                  // Chain code (32 bytes)
-            if (isPrivate) {
-                put(0)                   // Private key marker (1 byte)
-                put(masterKey)              // Key data (32 bytes)
-            } else {
-                // Derive public key from private key
-                val pubKey = derivePublicKey(masterKey, true) // Get compressed public key (33 bytes)
-                put(pubKey)           // Key data (33 bytes for compressed public key)
-            }
-        }.array()
-
-        // Perform Base58Check encoding
-        return extKey.base58CheckEncode()
+        /** Explicit recovery of the previous WalletManager 24-word non-standard root. */
+        fun legacyPrivateRoot(entropy: ByteArray, network: BitcoinNetwork): String {
+            require(entropy.size == 32)
+            return HDKeyDerivation.createMasterPrivateKey(entropy).serializePrivB58(network.parameters)
+        }
     }
 }
