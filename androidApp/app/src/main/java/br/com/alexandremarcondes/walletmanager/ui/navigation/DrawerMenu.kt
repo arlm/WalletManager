@@ -19,6 +19,7 @@ val menus = arrayOf(
     DrawerMenuSeparator("Advanced"),
     DrawerMenu(Icons.Default.AccountTree, "Derivation and legacy recovery", MainRoute.BIP32.name),
     DrawerMenu(Icons.Default.AccountTree, "Legacy accounts (BIP44)", MainRoute.BIP44.name),
+    DrawerMenu(Icons.Default.AccountTree, "Native SegWit batches (BIP84)", MainRoute.AdvancedBIP84.name),
     DrawerMenu(Icons.Default.AccountTree, "Nested SegWit (BIP49)", MainRoute.BIP49.name),
     DrawerMenu(Icons.Default.AccountTree, "SegWit inspection", MainRoute.BIP141.name),
     DrawerMenu(Icons.Default.AccountTree, "Derived wallet (BIP85)", MainRoute.BIP85.name),

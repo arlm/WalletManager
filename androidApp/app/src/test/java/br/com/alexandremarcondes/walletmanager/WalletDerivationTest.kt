@@ -115,6 +115,19 @@ class WalletDerivationTest {
         assertNull(Bip39Data(Bip39(words, englishWordlist)).legacyPrivateRoot(network))
     }
 
+    @Test fun sharedMetadataIdentityAndCompleteLabelHistory() {
+        val json = javaClass.getResource("/account-metadata.json")!!.readText()
+        fun field(name: String) = Regex("\"$name\": \"([^\"]+)\"").find(json)!!.groupValues[1]
+        val root = wallet()
+        assertEquals(field("walletId"), root.walletId)
+        assertEquals(field("fingerprint"), root.fingerprint)
+        var account = WalletAccount(0, "Freelas")
+        repeat(25) { account = account.issue(root, network, "Invoice $it").first }
+        assertEquals(25, account.recent.size)
+        assertEquals(25, account.nextAddressIndex)
+        assertEquals("Invoice 0", account.recent.first().label)
+    }
+
     private fun wallet() = requireNotNull(Bip39Data(Bip39(words, englishWordlist)).wallet)
     private fun hex(value: String) = value.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 }

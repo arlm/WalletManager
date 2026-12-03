@@ -48,6 +48,7 @@ fun ScanQRCodeScreen(drawerState: DrawerState, onImported: () -> Unit = {}) {
     var cameraReady by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    var passphrase by remember { mutableStateOf("") }
     var candidate by remember { mutableStateOf<ScannedMnemonic?>(null) }
     val accept: (MnemonicQrPayload) -> Unit = { payload ->
         scanning = false
@@ -113,9 +114,18 @@ fun ScanQRCodeScreen(drawerState: DrawerState, onImported: () -> Unit = {}) {
                     TextButton(onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())) }) { Text("Open app settings") }
                 }
                 candidate?.let { scanned ->
-                    MnemonicQrReview(scanned, onCancel = { candidate = null }, onImport = {
+                    MnemonicQrReview(scanned, passphrase = passphrase, onPassphraseChange = { passphrase = it }, onCancel = { candidate = null; passphrase = "" }, onImport = {
                         if (!MainApp.memory.bip39.isValid) {
-                            MainApp.memory.unlock(scanned.data)
+                            val dictionary = when (scanned.language) {
+                                "Português" -> br.com.alexandremarcondes.walletmanager.wordlists.portugueseWordlist
+                                "Español" -> br.com.alexandremarcondes.walletmanager.wordlists.spanishWordlist
+                                else -> br.com.alexandremarcondes.walletmanager.wordlists.englishWordlist
+                            }
+                            val session = if (passphrase.isEmpty()) scanned.data else br.com.alexandremarcondes.walletmanager.data.Bip39Data(
+                                br.com.alexandremarcondes.walletmanager.bitcoin.Bip39(scanned.data.wordlist, dictionary, passphrase))
+                            if (session !== scanned.data) scanned.data.clear()
+                            MainApp.memory.unlock(session)
+                            passphrase = ""
                             candidate = null
                             onImported()
                         }
@@ -127,12 +137,15 @@ fun ScanQRCodeScreen(drawerState: DrawerState, onImported: () -> Unit = {}) {
 }
 
 @Composable
-fun MnemonicQrReview(candidate: ScannedMnemonic, onCancel: () -> Unit, onImport: () -> Unit) {
+fun MnemonicQrReview(candidate: ScannedMnemonic, passphrase: String = "", onPassphraseChange: (String) -> Unit = {}, onCancel: () -> Unit, onImport: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Valid mnemonic", style = MaterialTheme.typography.titleLarge)
             Text("${candidate.data.wordlist.size} words • ${candidate.language} • checksum verified")
 
+            OutlinedTextField(passphrase, onPassphraseChange, label = { Text("BIP39 passphrase (if used)") },
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), singleLine = true)
+            Text("The QR does not include a BIP39 passphrase. Leave blank only if none was used.")
             Text("Import only if you trust the source of this QR code.")
             Button(onClick = onImport) { Text("Import mnemonic") }
             TextButton(onClick = onCancel) { Text("Cancel") }

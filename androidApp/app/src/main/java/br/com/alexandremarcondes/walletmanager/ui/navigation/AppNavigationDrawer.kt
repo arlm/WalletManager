@@ -5,6 +5,8 @@ import androidx.compose.material3.DismissibleNavigationDrawer
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.getValue
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -34,12 +36,13 @@ fun AppNavigationDrawer(
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
     drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 ) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
     DismissibleNavigationDrawer(
         modifier = modifier,
         drawerState = drawerState,
         drawerContent = {
             DismissibleDrawerSheet {
-                DrawerContent(menus) { route ->
+                DrawerContent(menus, selectedRoute = backStackEntry?.destination?.route) { route ->
                     coroutineScope.launch {
                         drawerState.close()
                     }
@@ -75,6 +78,9 @@ fun AppNavigationDrawer(
                 BIP84Screen(drawerState = drawerState, onOpenWallet = {
                     navController.navigate(MainRoute.MnemonicInput.name) { launchSingleTop = true }
                 })
+            }
+            composable(MainRoute.AdvancedBIP84.name) {
+                br.com.alexandremarcondes.walletmanager.ui.screens.DerivationScreen(drawerState, 84)
             }
             composable(MainRoute.BIP85.name) {
                 BIP85Screen(drawerState = drawerState)

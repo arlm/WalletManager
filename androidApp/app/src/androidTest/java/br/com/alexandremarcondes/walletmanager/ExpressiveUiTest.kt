@@ -21,10 +21,10 @@ class ExpressiveUiTest {
     @Test fun drawerSelectsDestinationAndCloses() {
         compose.setContent { ApplicationTheme { AppNavigationDrawer() } }
         compose.onNodeWithContentDescription("Open navigation menu").performClick()
-        compose.onNode(hasText("HD Wallet") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasText("Derivation and legacy recovery") and hasClickAction()).performScrollTo().performClick()
         compose.onNodeWithContentDescription("Open navigation menu").assertIsDisplayed()
         compose.onNodeWithContentDescription("Open navigation menu").performClick()
-        compose.onNode(hasText("HD Wallet") and hasClickAction()).performScrollTo().assertIsSelected()
+        compose.onNode(hasText("Derivation and legacy recovery") and hasClickAction()).performScrollTo().assertIsSelected()
     }
 
     @Test fun cardExpandsAndCollapsesInDarkTheme() {

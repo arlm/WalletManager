@@ -11,31 +11,22 @@ import java.io.File
 /** Device-local metadata only; noBackupFilesDir is excluded from Android backup. */
 internal const val ACCOUNT_METADATA_DIRECTORY = "wallet_accounts_v1"
 internal class WalletAccountStore(context: Context, wallet: Bip32, network: BitcoinNetwork) {
+    private val walletId = wallet.walletId
+    private val networkName = network.name.lowercase(java.util.Locale.ROOT)
     private val directory = File(context.noBackupFilesDir, ACCOUNT_METADATA_DIRECTORY)
     private val base = File(directory, "${network.name}-${wallet.walletId}.json")
     private val file = AtomicFile(base)
 
     fun load(): List<WalletAccount> = synchronized(writeLock) {
-        (if (base.exists()) file.readFully().decodeToString() else null)?.let { raw ->
-            val array = JSONArray(raw)
-            List(array.length()) { i ->
-                val item = array.getJSONObject(i)
-                val addresses = item.getJSONArray("recent")
-                WalletAccount(
-                    index = item.getInt("index"),
-                    name = item.getString("name"),
-                    nextAddressIndex = item.getInt("nextAddressIndex"),
-                    recent = List(addresses.length()) { j ->
-                        val record = addresses.getJSONObject(j)
-                        ReceiveRecord(record.getInt("index"), record.getString("label"))
-                    },
-                )
-            }.also { require(it.distinctBy(WalletAccount::index).size == it.size) }
+        (if (base.exists() || File(base.path + ".bak").exists()) file.readFully().decodeToString() else null)?.let { raw ->
+            decodeAccounts(JSONArray(raw))
         } ?: emptyList()
     }
 
     fun save(expected: List<WalletAccount>, accounts: List<WalletAccount>): Boolean = synchronized(writeLock) {
         if (load() != expected) return false
+        require(accounts.map { it.index }.distinct().size == accounts.size)
+        require(expected.all { old -> accounts.any { it.index == old.index && it.nextAddressIndex >= old.nextAddressIndex && it.recent.containsAll(old.recent) } })
         val array = JSONArray()
         accounts.forEach { account ->
             val recent = JSONArray()
@@ -56,6 +47,14 @@ internal class WalletAccountStore(context: Context, wallet: Bip32, network: Bitc
         }
         // Never reveal an address before verifying the new index is committed.
         file.readFully().contentEquals(bytes)
+    }
+
+    fun exportMetadata(): String = AccountMetadata.encode(walletId, networkName, load())
+    fun importMetadata(raw: String): List<WalletAccount> = synchronized(writeLock) {
+        val current = load()
+        val merged = AccountMetadata.merge(current, AccountMetadata.decode(raw, walletId, networkName))
+        check(save(current, merged)) { "Metadata changed or could not be saved." }
+        merged
     }
 
     private companion object {

@@ -13,16 +13,16 @@ data class WalletAccount(
 ) {
     init {
         require(index >= 0 && name.isNotBlank() && name.length <= 60 && nextAddressIndex >= 0)
-        require(recent.size <= 10 && recent.zipWithNext().all { (a, b) -> a.index < b.index })
+        require(recent.size <= 100000 && recent.zipWithNext().all { (a, b) -> a.index < b.index })
         require(recent.all { it.index in 0 until nextAddressIndex && it.label.length <= 60 })
     }
 
     /** Derive before allocating, and have the caller commit before revealing the new address. */
     fun issue(wallet: Bip32, network: BitcoinNetwork, label: String): Pair<WalletAccount, String> {
-        require(nextAddressIndex < Int.MAX_VALUE) { "Address index exhausted" }
+        require(recent.size < 100000 && nextAddressIndex < Int.MAX_VALUE) { "Address index exhausted" }
         val address = wallet.receiveAddress(network, index, nextAddressIndex)
         val record = ReceiveRecord(nextAddressIndex, label.cleanLabel())
-        return copy(nextAddressIndex = nextAddressIndex + 1, recent = (recent + record).takeLast(10)) to address
+        return copy(nextAddressIndex = nextAddressIndex + 1, recent = recent + record) to address
     }
 }
 

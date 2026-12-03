@@ -1,0 +1,69 @@
+package br.com.alexandremarcondes.walletmanager.data
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Versioned public metadata. Unknown fields are rejected, never silently copied to disk. */
+internal object AccountMetadata {
+    fun encode(walletId: String, network: String, accounts: List<WalletAccount>): String = JSONObject()
+        .put("format", "walletmanager-accounts").put("version", 1).put("walletId", walletId)
+        .put("network", network).put("accounts", JSONArray().also { array -> accounts.forEach { account ->
+            array.put(JSONObject().put("index", account.index).put("name", account.name)
+                .put("nextAddressIndex", account.nextAddressIndex).put("recent", JSONArray().also { rows ->
+                    account.recent.forEach { rows.put(JSONObject().put("index", it.index).put("label", it.label)) }
+                }))
+        } }).toString()
+
+    fun decode(raw: String, walletId: String, network: String): List<WalletAccount> {
+        require(raw.toByteArray().size <= 8_000_000) { "Metadata file is too large." }
+        val doc = JSONObject(raw)
+        keys(doc, setOf("format", "version", "walletId", "network", "accounts"))
+        require(doc.getString("format") == "walletmanager-accounts" && number(doc, "version") == 1)
+        require(doc.getString("walletId") == walletId && doc.getString("network") == network) {
+            "Metadata belongs to a different wallet, passphrase or network."
+        }
+        return decodeAccounts(doc.getJSONArray("accounts"))
+    }
+
+    fun merge(current: List<WalletAccount>, incoming: List<WalletAccount>): List<WalletAccount> {
+        val result = current.associateBy { it.index }.toMutableMap()
+        incoming.forEach { item ->
+            val old = result[item.index]
+            result[item.index] = if (old == null) item else {
+                val records = old.recent.associateBy { it.index }.toMutableMap()
+                item.recent.forEach { record ->
+                    require(records[record.index] == null || records[record.index] == record) { "Conflicting address label." }
+                    records[record.index] = record
+                }
+                old.copy(nextAddressIndex = maxOf(old.nextAddressIndex, item.nextAddressIndex), recent = records.values.sortedBy { it.index })
+            }
+        }
+        require(result.size <= 1000)
+        return result.values.sortedBy { it.index }
+    }
+}
+
+private fun keys(obj: JSONObject, allowed: Set<String>) = require(obj.keys().asSequence().toSet() == allowed)
+private fun number(obj: JSONObject, name: String): Int {
+    val value = obj.get(name)
+    require(value is Number && value.toString().matches(Regex("0|[1-9][0-9]*")))
+    return value.toString().toInt().also { require(it >= 0) }
+}
+internal fun decodeAccounts(array: JSONArray): List<WalletAccount> {
+    require(array.length() <= 1000)
+    return List(array.length()) { i ->
+        val item = array.getJSONObject(i)
+        keys(item, setOf("index", "name", "nextAddressIndex", "recent"))
+        val recent = item.getJSONArray("recent")
+        require(recent.length() <= 100000)
+        val name = item.getString("name")
+        require(name == name.cleanLabel())
+        WalletAccount(number(item, "index"), name, number(item, "nextAddressIndex"), List(recent.length()) { j ->
+            val record = recent.getJSONObject(j)
+            keys(record, setOf("index", "label"))
+            val label = record.getString("label")
+            require(label == label.cleanLabel())
+            ReceiveRecord(number(record, "index"), label)
+        })
+    }.also { require(it.map { account -> account.index }.distinct().size == it.size) }
+}

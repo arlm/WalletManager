@@ -1,5 +1,8 @@
 package br.com.alexandremarcondes.walletmanager.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -94,6 +97,21 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
     var shownAddress by remember { mutableStateOf<String?>(null) }
     var showQr by remember { mutableStateOf(false) }
     var storageError by remember { mutableStateOf(false) }
+    var metadataMessage by remember { mutableStateOf("") }
+    val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) metadataMessage = runCatching {
+            requireNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(store.exportMetadata()) }
+            "Metadata exported. Keep it private; it does not replace your recovery words."
+        }.getOrElse { "Could not export metadata." }
+    }
+    val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) metadataMessage = runCatching {
+            val bytes = requireNotNull(context.contentResolver.openInputStream(uri)).use { input -> val out = java.io.ByteArrayOutputStream(); val buffer = ByteArray(8192); var size = input.read(buffer); while (size >= 0) { require(out.size() + size <= 8_000_000); out.write(buffer, 0, size); size = input.read(buffer) }; out.toByteArray() }
+            require(bytes.size <= 8_000_000)
+            accounts = store.importMetadata(bytes.decodeToString())
+            "Metadata restored. Receive indices never decrease."
+        }.getOrElse { "Could not restore metadata. Check wallet, network, format and labels." }
+    }
 
     fun save(items: List<WalletAccount>): Boolean {
         val ok = runCatching { store.save(accounts, items) }.getOrDefault(false)
@@ -119,6 +137,10 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
     Text("This app works offline. Restore the original account and next receive index if used elsewhere. Use only one app to issue addresses for an account at a time.")
     if (storageError) Text("Could not save changes. Nothing new was issued. Reopen this screen before trying again.", color = MaterialTheme.colorScheme.error)
 
+    TextButton(onClick = { exportFile.launch("walletmanager-${network.name.lowercase()}-metadata.json") }) { Text("Export account metadata") }
+    TextButton(onClick = { importFile.launch(arrayOf("application/json", "text/plain")) }) { Text("Restore account metadata") }
+    if (metadataMessage.isNotEmpty()) Text(metadataMessage)
+
     accounts.sortedBy(WalletAccount::index).forEach { account ->
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -128,7 +150,9 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
                     Text("New receive address")
                 }
                 TextButton(onClick = { recoveryFor = account }) { Text("Recovery card") }
-                account.recent.takeLast(3).asReversed().forEach { record ->
+                var showAll by remember(account.index) { mutableStateOf(false) }
+                if (account.recent.size > 3) TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Show recent addresses" else "Show all address labels") }
+                (if (showAll) account.recent else account.recent.takeLast(3)).asReversed().forEach { record ->
                     TextButton(onClick = {
                         shownAddress = wallet.receiveAddress(network, account.index, record.index)
                     }) { Text("#${record.index}  ${record.label.ifBlank { "Receive address" }}") }
@@ -275,6 +299,7 @@ private fun RecoveryDialog(
     usesPassphrase: Boolean,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val card = remember { recoveryCard(wallet, network, account, usesPassphrase) }
     val expected = remember { wallet.receiveAddress(network, account.index, 0) }
     var showCheck by remember { mutableStateOf(false) }
@@ -288,6 +313,11 @@ private fun RecoveryDialog(
             Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SelectionContainer { Text(card) }
+                TextButton(onClick = {
+                    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"; putExtra(Intent.EXTRA_TEXT, card)
+                    }, "Save recovery card"))
+                }) { Text("Export recovery card") }
                 TextButton(onClick = { showCheck = !showCheck }) {
                     Text(if (showCheck) "Hide recovery check" else "Check recovery")
                 }

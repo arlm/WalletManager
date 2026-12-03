@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun DerivationScreen(drawerState: DrawerState, purpose: Int) {
     val wallet = MainApp.memory.bip39
-    var standard by remember { mutableStateOf(false) }
+    var legacy by remember { mutableStateOf(false) }
     var passphrase by remember { mutableStateOf("") }
     var testnet by remember { mutableStateOf(false) }
     var account by remember { mutableStateOf("0") }
@@ -39,7 +39,7 @@ fun DerivationScreen(drawerState: DrawerState, purpose: Int) {
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // Never leave results from an old configuration under new field values.
-    LaunchedEffect(standard,passphrase,testnet,account,change,start,count,path,childIndex,childCount,language,showPrivate) { output = emptyList(); error = ""; qr = null }
+    LaunchedEffect(legacy,passphrase,testnet,account,change,start,count,path,childIndex,childCount,language,showPrivate) { output = emptyList(); error = ""; qr = null }
     qr?.let { (label, value) ->
         QrCodeDialog(data = value, visible = true, title = "$label QR", onDismiss = { qr = null })
     }
@@ -48,7 +48,8 @@ fun DerivationScreen(drawerState: DrawerState, purpose: Int) {
             if (!wallet.isValid) { Text("Import a valid mnemonic first."); return@Column }
             Text(if (purpose == 85) "Derive a child BIP39 mnemonic" else if (purpose == 141) "Inspect SegWit addresses and scripts" else "Derive Bitcoin account addresses", style = MaterialTheme.typography.titleLarge)
             Text("Offline derivation only. No balances, discovery or transaction signing.")
-            Text("Standard BIP39 seed from the current wallet session. Legacy recovery is a separate advanced action.")
+            Row { Switch(legacy, { legacy = it }, enabled = !busy, modifier = Modifier.semantics { contentDescription = "Legacy entropy recovery" }); Text("Legacy entropy recovery") }
+            Text(if (legacy) "Recovery only: uses raw mnemonic entropy and ignores the BIP39 passphrase. This is a different wallet. Never use for new accounts." else "Standard BIP39 seed from the current wallet session.")
             if (purpose != 85) Row { Switch(testnet, { testnet = it }, enabled = !busy, modifier = Modifier.semantics { contentDescription = "Testnet" }); Text("Testnet") }
             @Composable fun field(label: String, value: String, set: (String) -> Unit) {
                 OutlinedTextField(value, set, label = { Text(label) }, singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !busy)
@@ -71,7 +72,7 @@ fun DerivationScreen(drawerState: DrawerState, purpose: Int) {
                 busy = true; output = emptyList(); error = ""
                 scope.launch {
                     val result = withContext(Dispatchers.Default) { runCatching {
-                        val engine = requireNotNull(wallet.wallet).derivation
+                        val engine = if (legacy) WalletDerivation(wallet.entropy) else requireNotNull(wallet.wallet).derivation
                         fun number(value: String): Long { require(Regex("[0-9]+").matches(value)) { "Enter whole non-negative indices." }; return value.toLong() }
                         buildList {
                             when(purpose) {
