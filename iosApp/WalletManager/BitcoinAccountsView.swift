@@ -438,6 +438,7 @@ private struct WatchOnlyForm: View {
                     }
                 }.walletAction(prominent: true)
             }.disabled(!ready || busy)
+            if !status.isEmpty { Section { Text(status).accessibilityIdentifier("watchStatus") } }
             if let snapshot {
                 Section("Observed receipts") {
                     ForEach(snapshot.rows.filter { $0.used }, id: \.address) { row in
@@ -464,7 +465,6 @@ private struct WatchOnlyForm: View {
             Section("Public metadata") {
                 Button("Export watch metadata") { run { try save(); document = MetadataDocument(data: expected!); exporting = true } }
                 Button("Import watch metadata") { importing = true }
-                Text(status).accessibilityIdentifier("watchStatus")
             }.disabled(!ready || busy)
         }
         .task { run { expected = try repository.load(); if let expected { apply(try WatchAccountMetadata.decode(expected, testnet: testnet)) }; ready = true } }
