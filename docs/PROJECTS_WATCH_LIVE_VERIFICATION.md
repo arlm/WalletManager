@@ -184,3 +184,9 @@ use the same Xcode command with only
 `-only-testing:WalletManagerUITests/WalletManagerUITests/testBlueWalletPreparedPublicChildImport`.
 The script's `--fixtures-only` option validates all public reference addresses
 without making network requests.
+
+## Acceptance follow-up, 2026-12-04
+
+Subsequent implementation changes and fresh physical/live results are recorded in
+[ACCEPTANCE_CLOSURE.md](ACCEPTANCE_CLOSURE.md). Consumer results above remain
+scoped to the tested versions and fixtures; no new optical or spending claim is made.

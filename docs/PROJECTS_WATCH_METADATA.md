@@ -51,13 +51,14 @@ failed or cancelled queries leave payment status unknown.
 The account JSON remains the authoritative backup of invoice structure and cursors.
 BIP329 is a label interchange format, not a backup of this structure.
 
-## Public watch account v1
+## Public watch account v2 (reads v1)
 
 Separate `walletmanager-watch` envelopes contain exactly:
 
-- `format`, `version: 1`, `network: mainnet | testnet` (testnet3).
+- `format`, `version: 2`, `network: mainnet | testnet` (testnet3).
 - `receive`, `change`: checksummed public BIP84 account descriptors.
 - `through`: highest declared issued indices for receive and change, respectively.
+- `lookahead`: integer 1–100, default 20. A v1 import is previewed with lookahead 20; saving/exporting writes v2. Older readers reject v2 instead of silently ignoring discovery settings.
 - `budget`: null or a string of integer satoshis, for a voluntary travel allocation.
 - `endpoint`: empty or an explicit HTTPS Esplora base URL without credentials,
   query or fragment.
@@ -85,7 +86,7 @@ tip are checked. The selected server remains a trust dependency; this is not an
 SPV proof or an independently validated node connection.
 
 The scanner visits both branches from index 0 through the declared indices and
-continues until 20 consecutive unused addresses. An activity past an earlier gap
+continues until the configured lookahead of consecutive unused addresses. An activity past an earlier gap
 is included when its index is covered by the declaration. Declared indices are
 0…1979, with at most 2000 queried addresses per branch. Exhausting the cap, network
 failure, invalid response or changing tip rejects the entire snapshot. There is
@@ -94,19 +95,31 @@ history without transaction-list pagination. Individual transaction history and
 confirmation-depth policy are not implemented.
 
 Snapshots are session-local and include source, tip, height, time, balances and
-observed receive/change activity. Changing settings, importing metadata, leaving
+observed receive/change activity. Changing settings clears displayed balances, confirmation and backup attestations. Importing metadata, leaving
 the screen or cancelling a query invalidates/cancels the relevant work. Imported
 archive state never becomes current chain evidence. No background monitoring or
 future-payment alert is promised. Re-synchronizing an archived account highlights
 observed activity, including deposits received after archiving.
 
 Checked closure requires a snapshot younger than 60 seconds with zero confirmed
-and unconfirmed balances, no mempool activity, and explicit review of outstanding
-invoices/expected payments. The review is a user attestation across issuing apps,
+and unconfirmed balances, no mempool activity, explicit review of outstanding
+invoices/expected payments, successful metadata export and confirmation that the
+metadata and separate recovery card were saved. The review is a user attestation across issuing apps,
 not an automatic discovery of all external invoices. The UI says **checked declared
 range**: activity beyond the declaration and future deposits cannot be ruled out.
 Archiving without verification requires a reason. Archiving does not revoke keys;
 remaining funds are transferred using the external spending wallet.
+
+Funding is shown in two distinct fields: the planned allocation (`budget`) and
+server-observed receive-side historical receipts with source/height/time. Receipts
+can include self-transfers; they are not net external funding or current balance.
+An explicit funding-observation export records those values and its limitations;
+it cannot be imported as current chain evidence or as approval for closure.
+
+Account/fatura metadata import first validates and previews incoming account and
+invoice counts, then requires explicit confirmation before monotonic merge. Cancel
+does not write data. Recovery rehearsals require the actual destination and version
+and can export a public, session-local comparison record without words or keys.
 
 The travel template reuses guided BIP85 creation and rehearsal. The parent stays
 in its offline source environment; only the child goes to the travel phone.

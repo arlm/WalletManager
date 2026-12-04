@@ -3,6 +3,14 @@
 Date: 2026-12-04. Base: PR #2 source branch `codex/bip85-guided-recovery`,
 starting at `6ea9283bf5bb52222812bdbd650f3c738e61220e`. No default-branch merge.
 
+## Latest acceptance follow-up
+
+The earlier milestone counts below are historical. The 2026-12-04 closure adds
+watch metadata v2/configurable lookahead, confirmed account-import previews,
+versioned rehearsal records, funding observations, saved-backup closure gates and
+regressions for stale evidence/malformed heights. Current results and remaining
+manual reader checks are in [ACCEPTANCE_CLOSURE.md](ACCEPTANCE_CLOSURE.md).
+
 ## Delivered behavior
 
 Android, iOS and web now share project invoices backed by the existing BIP84
@@ -100,7 +108,7 @@ remains covered by the pre-existing regression suites.
   linked live report for exact scopes. No regtest node, funded wallet, transfer of
   remaining funds or full spending rehearsal was exercised. A server-reported
   snapshot is not independent chain validation.
-- A declared range and 20-address lookahead cannot rule out activity beyond the
+- A declared range and finite lookahead (default 20, configurable 1–100) cannot rule out activity beyond the
   declaration or future deposits. Exhausting the scan cap fails instead of approving
   closure. No background payment alerts, key revocation or cryptographic budget limit.
 

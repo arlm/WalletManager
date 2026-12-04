@@ -1,0 +1,44 @@
+<testsuites tests="12" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-04T12:56:27" hostname="localhost">
+  <testsuite name="br.com.alexandremarcondes.walletmanager.ChainAcceptanceTest" tests="2" failures="0" errors="0" skipped="0" time="2.443" timestamp="2026-12-04T12:56:27" hostname="localhost">
+    <properties>
+      <property name="device" value="physical Galaxy S22" />
+    </properties>
+    <testcase name="reorgCapAndLateCancellationFailClosed" classname="br.com.alexandremarcondes.walletmanager.ChainAcceptanceTest" time="2.397" />
+    <testcase name="sharedChainStatesMigrationAndLookahead" classname="br.com.alexandremarcondes.walletmanager.ChainAcceptanceTest" time="0.046" />
+  </testsuite>
+  <testsuite name="br.com.alexandremarcondes.walletmanager.WatchTravelFlowTest" tests="1" failures="0" errors="0" skipped="0" time="9.172" timestamp="2026-12-04T12:56:27" hostname="localhost">
+    <properties>
+      <property name="device" value="physical Galaxy S22" />
+    </properties>
+    <testcase name="publicMonitoringTravelRefusalsArchiveLateDepositAndInvalidation" classname="br.com.alexandremarcondes.walletmanager.WatchTravelFlowTest" time="9.172" />
+  </testsuite>
+  <testsuite name="br.com.alexandremarcondes.walletmanager.GuidedBip85FlowTest" tests="3" failures="0" errors="0" skipped="0" time="9.311" timestamp="2026-12-04T12:56:27" hostname="localhost">
+    <properties>
+      <property name="device" value="physical Galaxy S22" />
+    </properties>
+    <testcase name="createRevealCompareAndRecreate" classname="br.com.alexandremarcondes.walletmanager.GuidedBip85FlowTest" time="7.031" />
+    <testcase name="sharedPortableRegistryAndSchemaRejections" classname="br.com.alexandremarcondes.walletmanager.GuidedBip85FlowTest" time="1.171" />
+    <testcase name="persistenceStaleWritesAndMonotonicImport" classname="br.com.alexandremarcondes.walletmanager.GuidedBip85FlowTest" time="1.109" />
+  </testsuite>
+  <testsuite name="br.com.alexandremarcondes.walletmanager.ProjectInvoiceFlowTest" tests="1" failures="0" errors="0" skipped="0" time="3.363" timestamp="2026-12-04T12:56:27" hostname="localhost">
+    <properties>
+      <property name="device" value="physical Galaxy S22" />
+    </properties>
+    <testcase name="invoiceReservationAndCancellationKeepTheAddress" classname="br.com.alexandremarcondes.walletmanager.ProjectInvoiceFlowTest" time="3.363" />
+  </testsuite>
+  <testsuite name="br.com.alexandremarcondes.walletmanager.ProjectWorkflowTest" tests="2" failures="0" errors="0" skipped="0" time="0.127" timestamp="2026-12-04T12:56:27" hostname="localhost">
+    <properties>
+      <property name="device" value="physical Galaxy S22" />
+    </properties>
+    <testcase name="sharedInvoicesDescriptorsAndDurableMetadata" classname="br.com.alexandremarcondes.walletmanager.ProjectWorkflowTest" time="0.067" />
+    <testcase name="discoveryCrossesUnusedGapAndNeverApprovesMissingOrPendingData" classname="br.com.alexandremarcondes.walletmanager.ProjectWorkflowTest" time="0.060" />
+  </testsuite>
+  <testsuite name="br.com.alexandremarcondes.walletmanager.ExpressiveUiTest" tests="3" failures="0" errors="0" skipped="0" time="2.965" timestamp="2026-12-04T12:56:27" hostname="localhost">
+    <properties>
+      <property name="device" value="physical Galaxy S22" />
+    </properties>
+    <testcase name="drawerSelectsDestinationAndCloses" classname="br.com.alexandremarcondes.walletmanager.ExpressiveUiTest" time="1.224" />
+    <testcase name="cardExpandsAndCollapsesInDarkTheme" classname="br.com.alexandremarcondes.walletmanager.ExpressiveUiTest" time="0.933" />
+    <testcase name="disabledMnemonicChipCannotRemoveWords" classname="br.com.alexandremarcondes.walletmanager.ExpressiveUiTest" time="0.808" />
+  </testsuite>
+</testsuites>

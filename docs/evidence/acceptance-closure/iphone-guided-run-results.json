@@ -1,0 +1,27 @@
+{
+  "source": "xcodebuild log; earlier xcresult bundle pruned by Xcode retention",
+  "device": "physical iPhone 13 mini, iOS 27.2.1",
+  "tests": [
+    {
+      "test": "testGuidedDerivedWalletRecoveryAndRestart",
+      "result": "passed",
+      "seconds": 158.102
+    },
+    {
+      "test": "testPhysicalTravelClosureLiveProvider",
+      "result": "failed",
+      "seconds": 73.731
+    },
+    {
+      "test": "testPhysicalWatchOnlyLiveProviders",
+      "result": "failed",
+      "seconds": 73.431
+    },
+    {
+      "test": "testWatchAccessibilityAndStaleStatusAtLargestText",
+      "result": "failed",
+      "seconds": 7.422
+    }
+  ],
+  "note": "Individual results only. Mixed run is not an all-tests pass; later scoped reruns and evidence supersede failed scenarios."
+}
