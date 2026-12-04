@@ -49,7 +49,7 @@ final class WalletManagerUITests: XCTestCase {
         func click(_ title: String) { let button=app.buttons[title].firstMatch; reveal(button); button.tap() }
         func selectExport() {
             click("Restore account metadata")
-            let files=app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "walletmanager-metadata")).firstMatch
+            let files=app.cells.matching(NSPredicate(format:"label BEGINSWITH %@", "walletmanager-metadata-")).firstMatch
             if !files.waitForExistence(timeout:8) {
                 let recent=app.buttons["Recents"].firstMatch
                 if recent.exists { recent.tap() }
@@ -82,6 +82,26 @@ final class WalletManagerUITests: XCTestCase {
         selectExport();app.buttons["Confirm metadata import"].tap()
         reveal(retained);XCTAssertTrue(retained.exists)
         capture(app,name:"iphone-account-import-confirm-monotonic")
+        // A fresh isolated destination makes any premature import observable.
+        app.terminate()
+        app.launchEnvironment["WALLETMANAGER_TEST_METADATA_DIRECTORY"] = UUID().uuidString
+        func reopenFixtureWallet() {
+            app.launch();app.buttons["Enter Mnemonic"].firstMatch.tap()
+            enterWords(Array(repeating:"abandon",count:11).joined(separator:" ")+" about",app:app)
+            app.buttons["importMnemonic"].tap();app.buttons["Open Accounts"].tap()
+            XCTAssertTrue(app.buttons["New account"].waitForExistence(timeout:10))
+        }
+        reopenFixtureWallet();selectExport()
+        app.buttons["Cancel metadata import"].tap()
+        app.terminate();reopenFixtureWallet()
+        XCTAssertFalse(app.buttons["New invoice"].exists,"Cancel must not persist the incoming account")
+        capture(app,name:"iphone-account-import-cancel-empty-after-restart")
+        selectExport();app.buttons["Confirm metadata import"].tap()
+        let importedInvoice=app.buttons["New invoice"].firstMatch
+        reveal(importedInvoice);XCTAssertTrue(importedInvoice.exists)
+        app.terminate();reopenFixtureWallet()
+        reveal(importedInvoice);XCTAssertTrue(importedInvoice.exists)
+        capture(app,name:"iphone-account-import-confirm-persisted")
     }
     // Guided physical optical rehearsal. The operator opens Import wallet → Scan with an empty
     // field and aims the rear camera at bip85-optical-public.png before running this verification.
