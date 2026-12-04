@@ -51,7 +51,7 @@ or live-mempool transactions. No funds or real secrets are required.
 | iPhone travel | Actual Files export, backup attestation, fresh Blockstream scan, checked archive/reopen: passed 245.624 s | `iphone-closure-mixed-run-summary.json`, captures |
 | iPhone invoice/rootless screen | Passed 37.251 s in same physical run | `iphone-closure-mixed-run-summary.json` |
 | iPhone largest text/dark audit | Contrast, clipping and hit regions passed 39.138 s, no exclusions | `iphone-largest-text-summary.json` |
-| Spoken screen-reader operation | **Pending operator observations for TalkBack and VoiceOver** | Requests issued; no approval inferred |
+| Spoken screen-reader operation | **TalkBack and VoiceOver passed**, reported by the operator on physical devices | `manual-screen-readers.json`; scoped manual checks, no audio recording |
 
 Evidence files are under [evidence/acceptance-closure](evidence/acceptance-closure/).
 Failed setup/navigation/audit attempts remain failures. In particular, the mixed
@@ -66,7 +66,20 @@ Normal and enlarged S22 flows include positive balance, pending transactions,
 offline failure, zero closure, later deposit and changed-settings invalidation.
 The original S22 system font scale was restored to 1.0; the final debug app was
 installed/launched for the manual TalkBack check. The iPhone app remains installed.
-No device automation runs while operator reader observations are pending.
+The operator subsequently confirmed both TalkBack and VoiceOver without problems.
+These are manual observations, distinct from the automated audits; they do not
+constitute a comprehensive accessibility certification.
+
+### Physical account import follow-up
+
+Physical S22 on 2026-12-04: one selected instrumentation test passed, zero failures
+and zero ignored (TestRunner log included in `android-import-preview-result.json`).
+The test creates a uniquely named public JSON document in Downloads, chooses it
+through the real system picker, checks the preview and original durable data,
+cancels and checks no account was imported, then repeats the selection and confirms.
+The imported account has the expected next receive index 7. Cleanup only removes
+that public document and its unique fixture wallet metadata. The iPhone test is
+prepared but Xcode currently requires the physical device to be unlocked.
 
 ### Acceptance matrix
 
@@ -75,12 +88,12 @@ No device automation runs while operator reader observations are pending.
 | Recovery card without secrets; restart; wrong network/passphrase/path | Existing shared vectors and guided regressions retained. Rehearsal now requires destination/version and exports public results. |
 | Independent consumer rehearsal | Previous physical BlueWallet 8.0.4 fixtures on both phones and Sparrow 2.5.7 descriptor/BIP329 results retained in the linked live report; this follow-up does not claim another optical scan. |
 | Invoice allocation, cancellation and no index reuse | Core/transaction tests plus web and physical native invoice flows pass. |
-| Metadata import preview/confirm/cancel and conflicts | Implemented on all three platforms; web preview/cancel UI and core atomic/conflict tests pass. Native account-picker preview dialogs compile; a separate physical picker-driven preview/cancel scenario was not exercised. |
+| Metadata import preview/confirm/cancel and conflicts | Implemented on all three platforms; web preview/cancel UI and core atomic/conflict tests pass. Physical S22 `AccountImportPreviewFlowTest` passed using the actual OpenDocument picker: preview does not write, cancel preserves data, and explicit confirmation imports the account at index 7. The corresponding iPhone test is awaiting device unlock. |
 | Discovery configuration and bounds | Watch v1 migration/default20 and strict v2 lookahead1–100 tested in all cores. Both receive/change branches and cap failure tested. |
 | Partial/excess/reorg/change/late deposit | Shared deterministic cases pass in all three readers; web and S22 exercise travel transitions. No regtest node or funded transactions claimed. |
 | Checked closure blocks positive/pending/offline/incomplete | Scanner and closure regression tests pass. Actual metadata export and saved-backup/card attestation gate the action. |
 | Funding planned vs observed | Distinct UI and public export on all platforms; web download assertions pass. Observation is historical receive-side receipts, not net funding. |
-| Large text, contrast, keyboard and native navigation | Web desktop/mobile 200%, S22 scale2.0 and iPhone largest text audit pass. Spoken VoiceOver/TalkBack observations remain pending. |
+| Large text, contrast, keyboard and native navigation | Web desktop/mobile 200%, S22 scale2.0 and iPhone largest text audit pass. Spoken VoiceOver/TalkBack checks passed according to the operator; see the scoped manual record. |
 
 ### Captures
 

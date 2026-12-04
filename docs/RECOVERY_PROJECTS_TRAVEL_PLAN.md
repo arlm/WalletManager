@@ -1,8 +1,8 @@
 # Recuperação, recebimentos por projeto e carteira de viagem
 
 Status: implementações em Android, iOS e web, 2026-12-04.
-Correções finais, matriz de aceite e verificações ainda dependentes de observação
-manual: [ACCEPTANCE_CLOSURE.md](ACCEPTANCE_CLOSURE.md).
+Correções finais, matriz de aceite e verificações físicas e observações
+manuais: [ACCEPTANCE_CLOSURE.md](ACCEPTANCE_CLOSURE.md).
 Resultados, adaptações e estado das verificações externas estão documentados em
 [PROJECTS_WATCH_VERIFICATION.md](PROJECTS_WATCH_VERIFICATION.md). O contrato
 entregue está em [PROJECTS_WATCH_METADATA.md](PROJECTS_WATCH_METADATA.md).

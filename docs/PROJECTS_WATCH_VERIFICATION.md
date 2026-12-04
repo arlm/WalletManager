@@ -8,8 +8,8 @@ starting at `6ea9283bf5bb52222812bdbd650f3c738e61220e`. No default-branch merge.
 The earlier milestone counts below are historical. The 2026-12-04 closure adds
 watch metadata v2/configurable lookahead, confirmed account-import previews,
 versioned rehearsal records, funding observations, saved-backup closure gates and
-regressions for stale evidence/malformed heights. Current results and remaining
-manual reader checks are in [ACCEPTANCE_CLOSURE.md](ACCEPTANCE_CLOSURE.md).
+regressions for stale evidence/malformed heights. Current results and physical
+import/reader checks are in [ACCEPTANCE_CLOSURE.md](ACCEPTANCE_CLOSURE.md).
 
 ## Delivered behavior
 

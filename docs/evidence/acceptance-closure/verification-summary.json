@@ -26,10 +26,11 @@
     "latestAffectedCoreAndUI": "passed",
     "fontScale2UI": "passed; restored to 1.0",
     "contrastRoles": "onSurface/surface, onSurfaceVariant/surfaceContainerLow, onPrimary/primary >=4.5",
-    "semantics": "polite live region and reviewed/saved state descriptions"
+    "semantics": "polite live region and reviewed/saved state descriptions",
+    "physicalImportPreviewCancelConfirm": "passed; actual system OpenDocument picker; no durable change before confirmation"
   },
-  "manualTalkBack": "pending operator response",
-  "manualVoiceOver": "pending operator response",
+  "manualTalkBack": "passed; operator confirmation in chat, 2026-12-04",
+  "manualVoiceOver": "passed; operator reports no problems, 2026-12-04",
   "iPhone": {
     "model": "iPhone 13 mini",
     "os": "27.2.1",
