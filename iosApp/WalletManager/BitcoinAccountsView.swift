@@ -164,7 +164,7 @@ private struct AccountListView: View {
                 }.sheet(item: $qr) { QRSheet(payload: $0) }.toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showAddress = false }.accessibilityIdentifier("receiveAddressDone") } }
             }
         }
-        .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: "walletmanager-metadata") { result in
+        .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: "walletmanager-metadata-\(Int(Date().timeIntervalSince1970))") { result in
             if case .failure = result { error = "Could not export metadata." }
         }
         .alert("Review account metadata", isPresented: $showAccountImportPreview) {
