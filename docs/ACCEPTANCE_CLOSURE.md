@@ -78,8 +78,24 @@ The test creates a uniquely named public JSON document in Downloads, chooses it
 through the real system picker, checks the preview and original durable data,
 cancels and checks no account was imported, then repeats the selection and confirms.
 The imported account has the expected next receive index 7. Cleanup only removes
-that public document and its unique fixture wallet metadata. The iPhone test is
-prepared but Xcode currently requires the physical device to be unlocked.
+that public document and its unique fixture wallet metadata.
+
+Physical iPhone 13 mini, iOS 27.2.1: the corresponding XCTest passed with one test,
+zero failures and no skipped tests. It exports real public account metadata through
+Files, creates a newer invoice, selects the older exported document through the
+real Files picker, reviews the preview, cancels and restarts. The newer invoice is
+retained. Confirming the same older document also preserves that invoice. A second,
+empty isolated destination proves cancel does not persist the incoming account
+across restart; explicit confirmation persists it across another restart.
+
+See `iphone-import-preview-summary.json` and the five `iphone-account-import-*.png`
+captures. The final xcodebuild command exited 0; its session took 146.215 seconds
+including runner setup. The earlier stale runner lost its connection after waiting
+for unlock; the first fresh attempt failed only on a button-vs-cell picker query.
+That failure remains recorded in `iphone-import-picker-failed-attempt.json`, with
+private picker listings removed. After correcting the selector, the initial flow
+passed; the strengthened full scenario above then passed too. Only test selectors
+and assertions changed; production import behavior was unchanged.
 
 ### Acceptance matrix
 
@@ -88,7 +104,7 @@ prepared but Xcode currently requires the physical device to be unlocked.
 | Recovery card without secrets; restart; wrong network/passphrase/path | Existing shared vectors and guided regressions retained. Rehearsal now requires destination/version and exports public results. |
 | Independent consumer rehearsal | Previous physical BlueWallet 8.0.4 fixtures on both phones and Sparrow 2.5.7 descriptor/BIP329 results retained in the linked live report; this follow-up does not claim another optical scan. |
 | Invoice allocation, cancellation and no index reuse | Core/transaction tests plus web and physical native invoice flows pass. |
-| Metadata import preview/confirm/cancel and conflicts | Implemented on all three platforms; web preview/cancel UI and core atomic/conflict tests pass. Physical S22 `AccountImportPreviewFlowTest` passed using the actual OpenDocument picker: preview does not write, cancel preserves data, and explicit confirmation imports the account at index 7. The corresponding iPhone test is awaiting device unlock. |
+| Metadata import preview/confirm/cancel and conflicts | Implemented on all three platforms; web preview/cancel UI and core atomic/conflict tests pass. Physical S22 `AccountImportPreviewFlowTest` passed using the actual OpenDocument picker: preview does not write, cancel preserves data, and explicit confirmation imports the account at index 7. Physical iPhone XCTest also passed: real Files export/selection, cancel and confirm with restart, an empty destination and preservation of newer invoice records. |
 | Discovery configuration and bounds | Watch v1 migration/default20 and strict v2 lookahead1–100 tested in all cores. Both receive/change branches and cap failure tested. |
 | Partial/excess/reorg/change/late deposit | Shared deterministic cases pass in all three readers; web and S22 exercise travel transitions. No regtest node or funded transactions claimed. |
 | Checked closure blocks positive/pending/offline/incomplete | Scanner and closure regression tests pass. Actual metadata export and saved-backup/card attestation gate the action. |
@@ -96,6 +112,9 @@ prepared but Xcode currently requires the physical device to be unlocked.
 | Large text, contrast, keyboard and native navigation | Web desktop/mobile 200%, S22 scale2.0 and iPhone largest text audit pass. Spoken VoiceOver/TalkBack checks passed according to the operator; see the scoped manual record. |
 
 ### Captures
+
+- iPhone import: [preview](evidence/acceptance-closure/iphone-account-import-preview.png), [cancel/restart with empty destination](evidence/acceptance-closure/iphone-account-import-cancel-empty-after-restart.png), [confirmed import persisted](evidence/acceptance-closure/iphone-account-import-confirm-persisted.png), [newer invoice preserved](evidence/acceptance-closure/iphone-account-import-confirm-monotonic.png).
+
 
 - [Web mobile 200%](evidence/acceptance-closure/web-mobile-200-percent.png), [desktop 200%](evidence/acceptance-closure/web-desktop-200-percent.png).
 - [S22 checked archive](evidence/acceptance-closure/android-s22-archived.png), [scale2.0](evidence/acceptance-closure/android-s22-large-archived.png), [settings invalidated](evidence/acceptance-closure/android-s22-invalidated.png).

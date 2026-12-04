@@ -39,6 +39,7 @@
     "travelActualFileExportArchiveReopen": "passed, 245.624 seconds",
     "invoiceCancelRootless": "passed, 37.251 seconds",
     "largestTextDarkAudit": "passed, 39.138 seconds; contrast, clipped text, hit regions; no exclusions",
-    "priorMixedRun": "2 passed, 1 contrast failure; contrast fixed and scoped rerun passed"
+    "priorMixedRun": "2 passed, 1 contrast failure; contrast fixed and scoped rerun passed",
+    "physicalImportPreviewCancelConfirm": "passed; one XCTest, zero failures; actual Files export/picker, cancel/restart in empty destination, confirm/restart and monotonic older-file import"
   }
 }
