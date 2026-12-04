@@ -10,10 +10,12 @@ data class WalletAccount(
     val name: String,
     val nextAddressIndex: Int = 0,
     val recent: List<ReceiveRecord> = emptyList(),
+    val workflow: ProjectWorkflow? = null,
 ) {
     init {
         require(index >= 0 && name.isNotBlank() && name.codePointCount(0, name.length) <= 60 && nextAddressIndex >= 0)
         require(recent.size <= 100000 && recent.zipWithNext().all { (a, b) -> a.index < b.index })
+        workflow?.validate(this)
         require(recent.all { it.index in 0 until nextAddressIndex && it.label.codePointCount(0, it.label.length) <= 60 })
     }
 

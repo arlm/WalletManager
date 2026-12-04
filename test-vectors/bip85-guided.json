@@ -1,0 +1,246 @@
+{
+  "source": "Public BIP39 zero-entropy mnemonic; BIP85 application 39 and BIP84. Cross-checked by independent native implementations.",
+  "parentMnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "cases": [
+    {
+      "rootPassphrase": "",
+      "childPassphrase": "",
+      "index": 0,
+      "testnet": false,
+      "path": "m/83696968'/39'/0'/12'/0'",
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+      "seed": "de62a99a3628c116f47e2e07e44d7589cb54bf116a32a943b7327e72739c7d738a0cc51d41b708afe4ac18de55c50b5f9fa9cb21a5f29a11bb198bbe75c21b5f",
+      "fingerprint": "02e8bff2",
+      "references": [
+        "bc1qgt7wkrnz232usu755nn3e7g0glu7tje74cq42w",
+        "bc1q9cd5r8uutpdxwc9g9x2f58qy66e02020rrkdf6",
+        "bc1q6n7vyae7c7ymsc3l27medxauyk5cr38sqjrtxl"
+      ]
+    },
+    {
+      "rootPassphrase": "",
+      "childPassphrase": "",
+      "index": 0,
+      "testnet": true,
+      "path": "m/83696968'/39'/0'/12'/0'",
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+      "seed": "de62a99a3628c116f47e2e07e44d7589cb54bf116a32a943b7327e72739c7d738a0cc51d41b708afe4ac18de55c50b5f9fa9cb21a5f29a11bb198bbe75c21b5f",
+      "fingerprint": "02e8bff2",
+      "references": [
+        "tb1qgzq6kzth96agkxku454hw8yfjx7tt5nmxpl6qf",
+        "tb1qwcr8z48pt45ydxnfq2j0l804kedw86qzyfc08x",
+        "tb1qs4s289rpav66my6rrdyw0agq4fevjcfhftr59y"
+      ]
+    },
+    {
+      "rootPassphrase": "",
+      "childPassphrase": "",
+      "index": 1,
+      "testnet": false,
+      "path": "m/83696968'/39'/0'/12'/1'",
+      "mnemonic": "sing slogan bar group gauge sphere rescue fossil loyal vital model desert",
+      "seed": "46a86fa97e027751afb26826cc381bd0cea90ba02436b6e942e7e612c28a3c257e1ac987917bf5d43b17f20ea703e4789b4e1ecdae939ab830b872c9409bd300",
+      "fingerprint": "af9bc2fe",
+      "references": [
+        "bc1qv22f9afa7txs6tfqcp2vrjx8kl3l4jya3y8c89",
+        "bc1qf8ksdt9mpzt9qj6fg88474gnunqvslcf592495",
+        "bc1qqafsrdeedpj64k7e62945rl0ndehlf2k4xtd99"
+      ]
+    },
+    {
+      "rootPassphrase": "",
+      "childPassphrase": "",
+      "index": 1,
+      "testnet": true,
+      "path": "m/83696968'/39'/0'/12'/1'",
+      "mnemonic": "sing slogan bar group gauge sphere rescue fossil loyal vital model desert",
+      "seed": "46a86fa97e027751afb26826cc381bd0cea90ba02436b6e942e7e612c28a3c257e1ac987917bf5d43b17f20ea703e4789b4e1ecdae939ab830b872c9409bd300",
+      "fingerprint": "af9bc2fe",
+      "references": [
+        "tb1qgmzxq4462hka5su40r98zgkg6qlfljy7urfjvq",
+        "tb1qny5dkdphr739wc6vtx8q54m4v8xw33z0tgqp82",
+        "tb1qfnvxu35a4hk0sn6dk5tzp2zdn5jkmxh7cx5en3"
+      ]
+    },
+    {
+      "rootPassphrase": "",
+      "childPassphrase": "public-child-passphrase",
+      "index": 0,
+      "testnet": false,
+      "path": "m/83696968'/39'/0'/12'/0'",
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+      "seed": "0f2c20cba0fe46a6d269f0c766ea5a2f4c985a4fa85ca057811ab8544a4e043c5eef590acd19bdd6aba5165194b1e8b2aeb0cafa5559747aefd59f9c869ccd64",
+      "fingerprint": "7abdc3da",
+      "references": [
+        "bc1q90mt7l6swxv47ug2szk4z7nkmkc9pkar8euz43",
+        "bc1qrjkpwuk4sh5whdp6ywj60tl0xarxautuxzhjhn",
+        "bc1qu3m70k6l4j8kefdt25exhztmf6uxlze7v2ngca"
+      ]
+    },
+    {
+      "rootPassphrase": "",
+      "childPassphrase": "public-child-passphrase",
+      "index": 0,
+      "testnet": true,
+      "path": "m/83696968'/39'/0'/12'/0'",
+      "mnemonic": "prosper short ramp prepare exchange stove life snack client enough purpose fold",
+      "seed": "0f2c20cba0fe46a6d269f0c766ea5a2f4c985a4fa85ca057811ab8544a4e043c5eef590acd19bdd6aba5165194b1e8b2aeb0cafa5559747aefd59f9c869ccd64",
+      "fingerprint": "7abdc3da",
+      "references": [
+        "tb1ql6x8wmgz3mytaxu9yc6vyh92m7hyds3egvs339",
+        "tb1qkhvsf52ux50ad2c9uak6nm4mzh0ejqx68v3p29",
+        "tb1q245gvkzs9ughvawgjh25m63qa6falf3wk2nksh"
+      ]
+    },
+    {
+      "rootPassphrase": "",
+      "childPassphrase": "public-child-passphrase",
+      "index": 1,
+      "testnet": false,
+      "path": "m/83696968'/39'/0'/12'/1'",
+      "mnemonic": "sing slogan bar group gauge sphere rescue fossil loyal vital model desert",
+      "seed": "857f9a281dd4227780b0cc400dfcc0b83c8efdf381fe53a88a884d8e05bd4007aca404a88e4ccac66f801284cb43d1c8de89544366a3b3f52ef2214d6eb5df9b",
+      "fingerprint": "db28ce84",
+      "references": [
+        "bc1qnmuqnzwqelp2hmxxqznwgmcrhahrqpc07akefl",
+        "bc1qgc0pz54uycckuc38rckjf4fdfvz6rnuyxyhesj",
+        "bc1qh806lkp2208l0w09xwkqx7w3sa5cyskfjpex9u"
+      ]
+    },
+    {
+      "rootPassphrase": "",
+      "childPassphrase": "public-child-passphrase",
+      "index": 1,
+      "testnet": true,
+      "path": "m/83696968'/39'/0'/12'/1'",
+      "mnemonic": "sing slogan bar group gauge sphere rescue fossil loyal vital model desert",
+      "seed": "857f9a281dd4227780b0cc400dfcc0b83c8efdf381fe53a88a884d8e05bd4007aca404a88e4ccac66f801284cb43d1c8de89544366a3b3f52ef2214d6eb5df9b",
+      "fingerprint": "db28ce84",
+      "references": [
+        "tb1qpshfjmp8wwsgpkfus0nxy5rt3wnvqwzgfyvxzw",
+        "tb1qc4r76ufss2lfpxlf5qd5fmghxx5en4c535jhkp",
+        "tb1q2yqsx5jrr7qhd9nc920n38a2gpr70a4h7w5e70"
+      ]
+    },
+    {
+      "rootPassphrase": "TREZOR",
+      "childPassphrase": "",
+      "index": 0,
+      "testnet": false,
+      "path": "m/83696968'/39'/0'/12'/0'",
+      "mnemonic": "climb typical because giraffe beach wool fit ship common chapter hotel arm",
+      "seed": "dfd4a2de9717c636f4f1da10eeaaa292a0a3a4181345b5ebc8934c5a007f6e473430b7250b9d31fa788b95f00c4eb68ef91ad52e922fdd9597265d37fcd8feff",
+      "fingerprint": "47c88c48",
+      "references": [
+        "bc1qv2zytr9kmslreu8xsvasdce452v7w2g094elz2",
+        "bc1qu7anvjj2rx3gkzgmsgqjee0e6cpsknps73dwtp",
+        "bc1qmlnu8y2l95tw0www0sl0szvd2d8w6lsy5ffvdz"
+      ]
+    },
+    {
+      "rootPassphrase": "TREZOR",
+      "childPassphrase": "",
+      "index": 0,
+      "testnet": true,
+      "path": "m/83696968'/39'/0'/12'/0'",
+      "mnemonic": "climb typical because giraffe beach wool fit ship common chapter hotel arm",
+      "seed": "dfd4a2de9717c636f4f1da10eeaaa292a0a3a4181345b5ebc8934c5a007f6e473430b7250b9d31fa788b95f00c4eb68ef91ad52e922fdd9597265d37fcd8feff",
+      "fingerprint": "47c88c48",
+      "references": [
+        "tb1qpajk6gvzvzarkz3fg9gqgajpy80xmgp58va003",
+        "tb1qysw2wvxf580y9xtspu8ep090l4vmy9gp677xhd",
+        "tb1q9rw58s5u2lweas3mnw2h0h5t32l7zmnepxd424"
+      ]
+    },
+    {
+      "rootPassphrase": "TREZOR",
+      "childPassphrase": "",
+      "index": 1,
+      "testnet": false,
+      "path": "m/83696968'/39'/0'/12'/1'",
+      "mnemonic": "series square recipe tape reflect snake code arrow message model ensure fancy",
+      "seed": "d0779227e2c79e353b9353c934fe2ab6d21acbbb46ec4e23a57ae482a1dfc0a5eb3c68c95e8c50f1bfe0fd302f4779934a291d0daeba96e0fbbaf4850acd1795",
+      "fingerprint": "fd9daf2a",
+      "references": [
+        "bc1qymxketnf3hkf8n8k7q9t885242y9esj6ehyrdz",
+        "bc1q0rt0fugl6m8yr62qvy79g3pueu56wcz95xh40k",
+        "bc1q8dexfpswxmpjsql9750ff8k6jqtmzv0ljrmm3a"
+      ]
+    },
+    {
+      "rootPassphrase": "TREZOR",
+      "childPassphrase": "",
+      "index": 1,
+      "testnet": true,
+      "path": "m/83696968'/39'/0'/12'/1'",
+      "mnemonic": "series square recipe tape reflect snake code arrow message model ensure fancy",
+      "seed": "d0779227e2c79e353b9353c934fe2ab6d21acbbb46ec4e23a57ae482a1dfc0a5eb3c68c95e8c50f1bfe0fd302f4779934a291d0daeba96e0fbbaf4850acd1795",
+      "fingerprint": "fd9daf2a",
+      "references": [
+        "tb1qjd2gkpcu8ufhmm2nsyn58rqpv3g98lt34rwg49",
+        "tb1q86hau4nfc8wxpqtudwjpsk4lyzpk2j6hmlmyuq",
+        "tb1qhrnd9570wwkxmvvttfa7pa26y3mx0crucewyqd"
+      ]
+    },
+    {
+      "rootPassphrase": "TREZOR",
+      "childPassphrase": "public-child-passphrase",
+      "index": 0,
+      "testnet": false,
+      "path": "m/83696968'/39'/0'/12'/0'",
+      "mnemonic": "climb typical because giraffe beach wool fit ship common chapter hotel arm",
+      "seed": "98046fe7722696586a04f1470d98184b62b91744b709d19acbf44199dfc79fe21309d7c80267a182dcc6c7bbf0d5df1cab06a4e50c0a430cffa600f7b1a4a97b",
+      "fingerprint": "2c225dc8",
+      "references": [
+        "bc1qnjf4r7dyrvk36jy8gnel45gvpfd7syewxxahyh",
+        "bc1qjgsf2y243amxny6ldkf34p67kccj8xju4wc546",
+        "bc1qnvc9evlq30x79q0tjgjay7mrupj57rkte86l08"
+      ]
+    },
+    {
+      "rootPassphrase": "TREZOR",
+      "childPassphrase": "public-child-passphrase",
+      "index": 0,
+      "testnet": true,
+      "path": "m/83696968'/39'/0'/12'/0'",
+      "mnemonic": "climb typical because giraffe beach wool fit ship common chapter hotel arm",
+      "seed": "98046fe7722696586a04f1470d98184b62b91744b709d19acbf44199dfc79fe21309d7c80267a182dcc6c7bbf0d5df1cab06a4e50c0a430cffa600f7b1a4a97b",
+      "fingerprint": "2c225dc8",
+      "references": [
+        "tb1qjkum3crhzk7vh9h7cet96a8kxrwfm4u89hlghh",
+        "tb1q45a638y08lkuuzk73esn6fd7jjdzr2836kxdxh",
+        "tb1q6v88ghe7l2trx63wgjqgjvrpzj392cmkkxu9vp"
+      ]
+    },
+    {
+      "rootPassphrase": "TREZOR",
+      "childPassphrase": "public-child-passphrase",
+      "index": 1,
+      "testnet": false,
+      "path": "m/83696968'/39'/0'/12'/1'",
+      "mnemonic": "series square recipe tape reflect snake code arrow message model ensure fancy",
+      "seed": "f731c5befdf50316f2ce18d516f24d0bac4b9615be6d279d09e5f45e0a45d9bcfc33d5113e7886c27e47ab3c3fa363304e6da55de23fa53d4345411183cefc2f",
+      "fingerprint": "929ad1cb",
+      "references": [
+        "bc1qh9dh2g64yplptf35j4n03r8rw0nvcdtcga66pv",
+        "bc1qhh7g2jyyl7k4jkznvuum5n2knntl5szccs627z",
+        "bc1q8tnd7l0dq59826v65rk98muesvfvjurjt8cqzl"
+      ]
+    },
+    {
+      "rootPassphrase": "TREZOR",
+      "childPassphrase": "public-child-passphrase",
+      "index": 1,
+      "testnet": true,
+      "path": "m/83696968'/39'/0'/12'/1'",
+      "mnemonic": "series square recipe tape reflect snake code arrow message model ensure fancy",
+      "seed": "f731c5befdf50316f2ce18d516f24d0bac4b9615be6d279d09e5f45e0a45d9bcfc33d5113e7886c27e47ab3c3fa363304e6da55de23fa53d4345411183cefc2f",
+      "fingerprint": "929ad1cb",
+      "references": [
+        "tb1qcnkkuzz0s55n3qyc2k4yzgf6njuvqku38kkkmz",
+        "tb1qfeypu9cu6k6c88uunehl6u65c5xma6p980yad8",
+        "tb1q8h0tq26p84xhvfn2pnnn4ppdp50l9wru2w2rrd"
+      ]
+    }
+  ]
+}

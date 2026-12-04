@@ -1,0 +1,1618 @@
+{
+  "format": "walletmanager-live-provider-evidence",
+  "version": 1,
+  "startedAt": "2026-12-04T10:26:17.930Z",
+  "fixture": {
+    "parent": "BIP39 public zero-entropy 12-word vector",
+    "bip85Index": 31122026,
+    "network": "mainnet",
+    "descriptors": [
+      "wpkh([bebcd9eb/84'/0'/0']xpub6DQmn5qiDuN3cYvVLp1JMVJaSS9PVGY6B2SBUKKeNutc4gxng24hksmqTNnMgg5S6NLe4u3Gk8mwDgbrFtdcnh2wtEf6tjTxzf2Quk2dS5s/0/*)#dcqpaskw",
+      "wpkh([bebcd9eb/84'/0'/0']xpub6DQmn5qiDuN3cYvVLp1JMVJaSS9PVGY6B2SBUKKeNutc4gxng24hksmqTNnMgg5S6NLe4u3Gk8mwDgbrFtdcnh2wtEf6tjTxzf2Quk2dS5s/1/*)#uv9qq9xk"
+    ],
+    "referenceAddresses": [
+      [
+        "bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu",
+        "bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh",
+        "bc1qq0sheds4j97lkkclud5pv37n0js6m4dmkvmdt5"
+      ],
+      [
+        "bc1q77sa76y9yxqnzqkmp4l7vvwdppt3xvwm3jzpym",
+        "bc1q535r07sf9ykmupzdw7da7cksangq8ezkp7qc2l",
+        "bc1qllw6xk9gf00z8xxmtusha6c2rdsczstzyked9q"
+      ]
+    ]
+  },
+  "providers": [
+    {
+      "endpoint": "https://blockstream.info/api",
+      "startedAt": "2026-12-04T10:26:17.949Z",
+      "requests": [
+        {
+          "path": "/api/block-height/0",
+          "status": 200,
+          "elapsedMs": 760
+        },
+        {
+          "path": "/api/blocks/tip/hash",
+          "status": 200,
+          "elapsedMs": 224
+        },
+        {
+          "path": "/api/blocks/tip/height",
+          "status": 200,
+          "elapsedMs": 177
+        },
+        {
+          "path": "/api/address/bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu",
+          "status": 200,
+          "elapsedMs": 187
+        },
+        {
+          "path": "/api/address/bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh",
+          "status": 200,
+          "elapsedMs": 245
+        },
+        {
+          "path": "/api/address/bc1q75rjym8yxzvsgulumzdndk5ztsfvx8evt5pjsm",
+          "status": 200,
+          "elapsedMs": 185
+        },
+        {
+          "path": "/api/address/bc1qxruvcwsnjzrqr8ayvyvre6rsfhsf26ctat04j4",
+          "status": 200,
+          "elapsedMs": 180
+        },
+        {
+          "path": "/api/address/bc1q0l8cdhqp63j808sp88p0qnqmfxg3pdkcw0lwzw",
+          "status": 200,
+          "elapsedMs": 180
+        },
+        {
+          "path": "/api/address/bc1q4vdp9xru8rlhlqnmffl8drqwv8mpkuz8h3ncxu",
+          "status": 200,
+          "elapsedMs": 211
+        },
+        {
+          "path": "/api/address/bc1q0cpcnwp66wm3djgthe7j6k7clqkd09emusxu35",
+          "status": 200,
+          "elapsedMs": 189
+        },
+        {
+          "path": "/api/address/bc1qsg2aqvvnrl927j3xc7s5havt60a2gpl0hqn2gt",
+          "status": 200,
+          "elapsedMs": 177
+        },
+        {
+          "path": "/api/address/bc1qejuq9aw3xfayf0xmw66a7fu8yrs08vqt4he2j6",
+          "status": 200,
+          "elapsedMs": 178
+        },
+        {
+          "path": "/api/address/bc1qs66nk2cphlamqaapwwl3c7ss0808c7r3fu95m0",
+          "status": 200,
+          "elapsedMs": 194
+        },
+        {
+          "path": "/api/address/bc1qqp9hgn6wjhlekk9e6whxmk8xdaqkf875sjw0nq",
+          "status": 200,
+          "elapsedMs": 183
+        },
+        {
+          "path": "/api/address/bc1qfjzww33e3rmtjav48uehph9qq3ruvu8e3ula2w",
+          "status": 200,
+          "elapsedMs": 183
+        },
+        {
+          "path": "/api/address/bc1qdcl8xk8sv9v6we7mmwt3gsanwuju8zf4v72hu8",
+          "status": 200,
+          "elapsedMs": 185
+        },
+        {
+          "path": "/api/address/bc1q2vakje33lz5yur2shmh8n9hj5vpc77y5eye5j7",
+          "status": 200,
+          "elapsedMs": 203
+        },
+        {
+          "path": "/api/address/bc1qf97jm5ytlve4akf8vlnl2jvarxs50e2f9tx72v",
+          "status": 200,
+          "elapsedMs": 177
+        },
+        {
+          "path": "/api/address/bc1q02ms5u8xad72nxr6rh2jgscv52sgpvpfm5vw9u",
+          "status": 200,
+          "elapsedMs": 182
+        },
+        {
+          "path": "/api/address/bc1qpz99ynv7usal2zk6s9srwfe22ee4sr7dmfvxp9",
+          "status": 200,
+          "elapsedMs": 182
+        },
+        {
+          "path": "/api/address/bc1qc5qjm6qxy6hsc3g55vsh77dd95sp69w8h6ysw5",
+          "status": 200,
+          "elapsedMs": 210
+        },
+        {
+          "path": "/api/address/bc1qngkt82jezvpekhh8zz747yase779s7jfxukegz",
+          "status": 200,
+          "elapsedMs": 177
+        },
+        {
+          "path": "/api/address/bc1qxvdku6n4qsagugvsluerjal4nlg48hzqlnt8p5",
+          "status": 200,
+          "elapsedMs": 178
+        },
+        {
+          "path": "/api/address/bc1qle6346w55jfrlmkz88aed9aj97ym7er0vntus6",
+          "status": 200,
+          "elapsedMs": 179
+        },
+        {
+          "path": "/api/address/bc1qw0962836y82pmrm4knjztyhyk65p8thvz2ztl7",
+          "status": 200,
+          "elapsedMs": 221
+        },
+        {
+          "path": "/api/address/bc1q5a85t8xuyggjfpgjyms24kr32nwde5ktuxacxg",
+          "status": 200,
+          "elapsedMs": 182
+        },
+        {
+          "path": "/api/address/bc1q5qp6caz7fth2njw0karhjmgydeeu0gc8g024yj",
+          "status": 200,
+          "elapsedMs": 271
+        },
+        {
+          "path": "/api/address/bc1q6v7x09cxgyya2w6xnlu368fu4uar5898n3a5hc",
+          "status": 200,
+          "elapsedMs": 189
+        },
+        {
+          "path": "/api/address/bc1qq0sheds4j97lkkclud5pv37n0js6m4dmkvmdt5",
+          "status": 200,
+          "elapsedMs": 177
+        },
+        {
+          "path": "/api/address/bc1q77sa76y9yxqnzqkmp4l7vvwdppt3xvwm3jzpym",
+          "status": 200,
+          "elapsedMs": 244
+        },
+        {
+          "path": "/api/address/bc1q535r07sf9ykmupzdw7da7cksangq8ezkp7qc2l",
+          "status": 200,
+          "elapsedMs": 177
+        },
+        {
+          "path": "/api/address/bc1qzayf25czakq2cxxnd827tftl6sz9knaw3mk9d4",
+          "status": 200,
+          "elapsedMs": 181
+        },
+        {
+          "path": "/api/address/bc1q4lp57yem5w97xpwm9z3rc8wuyp3eraxy84t2q9",
+          "status": 200,
+          "elapsedMs": 175
+        },
+        {
+          "path": "/api/address/bc1qlh57gvswknzmdevhkj5hw0tglk9uhj733llzu9",
+          "status": 200,
+          "elapsedMs": 217
+        },
+        {
+          "path": "/api/address/bc1q7w8c7fzvmpxc5zclavxa6m2vpt3uejrkfn49q2",
+          "status": 200,
+          "elapsedMs": 179
+        },
+        {
+          "path": "/api/address/bc1qha37gndc7w626k22rj9kjmm475kt20hceu3wau",
+          "status": 200,
+          "elapsedMs": 181
+        },
+        {
+          "path": "/api/address/bc1q23gcvn4axrsrrcaekg7vm7qm4avqnuw9fwwcd8",
+          "status": 200,
+          "elapsedMs": 182
+        },
+        {
+          "path": "/api/address/bc1qfp7lm3dq7wa3zpsy8sv7g3q7gjudgtpmddq8wh",
+          "status": 200,
+          "elapsedMs": 204
+        },
+        {
+          "path": "/api/address/bc1qj6nnh9sp80t9kumugp3qllmydszqudrellx5lf",
+          "status": 200,
+          "elapsedMs": 179
+        },
+        {
+          "path": "/api/address/bc1qla7qjmv9nz2g5t9vwfpre3emyy2u88qfmy5kvu",
+          "status": 200,
+          "elapsedMs": 179
+        },
+        {
+          "path": "/api/address/bc1qg5vq7vu5n3j3vhvqrsfjsskgky8nn6nwa53k2l",
+          "status": 200,
+          "elapsedMs": 174
+        },
+        {
+          "path": "/api/address/bc1q5l3u56ycs4h4vtltaz7xmv94fptq0nshaeyxre",
+          "status": 200,
+          "elapsedMs": 211
+        },
+        {
+          "path": "/api/address/bc1qtxkwjsedyj0xjael4n34gc98qaqd2mwmtv73rr",
+          "status": 200,
+          "elapsedMs": 177
+        },
+        {
+          "path": "/api/address/bc1qu8tfq8pdyxltycugeujpdwup39anxrk30gqf5c",
+          "status": 200,
+          "elapsedMs": 179
+        },
+        {
+          "path": "/api/address/bc1qcvdlhw0pclr8cqsv44g92sh2rludj7vd94lv35",
+          "status": 200,
+          "elapsedMs": 179
+        },
+        {
+          "path": "/api/address/bc1qhchfkkshf0djftmthe46nxt2z7nhzzv42ymlv6",
+          "status": 200,
+          "elapsedMs": 225
+        },
+        {
+          "path": "/api/address/bc1q9ftvzuu6ekf0kxyu98rqh9vynjrzedqjyhvkhu",
+          "status": 200,
+          "elapsedMs": 177
+        },
+        {
+          "path": "/api/address/bc1qp5ysscll6a9w2cww56pxnn6xyp733grjrx42v4",
+          "status": 200,
+          "elapsedMs": 182
+        },
+        {
+          "path": "/api/address/bc1qn29zqpwflwk8ex54yj3j22838mv95pmt6w6d90",
+          "status": 200,
+          "elapsedMs": 177
+        },
+        {
+          "path": "/api/blocks/tip/hash",
+          "status": 200,
+          "elapsedMs": 214
+        },
+        {
+          "path": "/api/address/bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+          "status": 200,
+          "elapsedMs": 181
+        }
+      ],
+      "attempts": [],
+      "snapshot": {
+        "endpoint": "https://blockstream.info/api",
+        "height": 978739,
+        "tip": "000000000000000000005007d17619c525eb8f7d9b3554dab21bc297e416fc6d",
+        "checkedAt": 1796380050830,
+        "confirmed": 0,
+        "unconfirmed": 0,
+        "pending": false,
+        "rows": [
+          {
+            "address": "bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 0
+          },
+          {
+            "address": "bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 1
+          },
+          {
+            "address": "bc1q75rjym8yxzvsgulumzdndk5ztsfvx8evt5pjsm",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 2
+          },
+          {
+            "address": "bc1qxruvcwsnjzrqr8ayvyvre6rsfhsf26ctat04j4",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 3
+          },
+          {
+            "address": "bc1q0l8cdhqp63j808sp88p0qnqmfxg3pdkcw0lwzw",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 4
+          },
+          {
+            "address": "bc1q4vdp9xru8rlhlqnmffl8drqwv8mpkuz8h3ncxu",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 5
+          },
+          {
+            "address": "bc1q0cpcnwp66wm3djgthe7j6k7clqkd09emusxu35",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 6
+          },
+          {
+            "address": "bc1qsg2aqvvnrl927j3xc7s5havt60a2gpl0hqn2gt",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 7
+          },
+          {
+            "address": "bc1qejuq9aw3xfayf0xmw66a7fu8yrs08vqt4he2j6",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 8
+          },
+          {
+            "address": "bc1qs66nk2cphlamqaapwwl3c7ss0808c7r3fu95m0",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 9
+          },
+          {
+            "address": "bc1qqp9hgn6wjhlekk9e6whxmk8xdaqkf875sjw0nq",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 10
+          },
+          {
+            "address": "bc1qfjzww33e3rmtjav48uehph9qq3ruvu8e3ula2w",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 11
+          },
+          {
+            "address": "bc1qdcl8xk8sv9v6we7mmwt3gsanwuju8zf4v72hu8",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 12
+          },
+          {
+            "address": "bc1q2vakje33lz5yur2shmh8n9hj5vpc77y5eye5j7",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 13
+          },
+          {
+            "address": "bc1qf97jm5ytlve4akf8vlnl2jvarxs50e2f9tx72v",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 14
+          },
+          {
+            "address": "bc1q02ms5u8xad72nxr6rh2jgscv52sgpvpfm5vw9u",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 15
+          },
+          {
+            "address": "bc1qpz99ynv7usal2zk6s9srwfe22ee4sr7dmfvxp9",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 16
+          },
+          {
+            "address": "bc1qc5qjm6qxy6hsc3g55vsh77dd95sp69w8h6ysw5",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 17
+          },
+          {
+            "address": "bc1qngkt82jezvpekhh8zz747yase779s7jfxukegz",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 18
+          },
+          {
+            "address": "bc1qxvdku6n4qsagugvsluerjal4nlg48hzqlnt8p5",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 19
+          },
+          {
+            "address": "bc1qle6346w55jfrlmkz88aed9aj97ym7er0vntus6",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 20
+          },
+          {
+            "address": "bc1qw0962836y82pmrm4knjztyhyk65p8thvz2ztl7",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 21
+          },
+          {
+            "address": "bc1q5a85t8xuyggjfpgjyms24kr32nwde5ktuxacxg",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 22
+          },
+          {
+            "address": "bc1q5qp6caz7fth2njw0karhjmgydeeu0gc8g024yj",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 23
+          },
+          {
+            "address": "bc1q6v7x09cxgyya2w6xnlu368fu4uar5898n3a5hc",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 24
+          },
+          {
+            "address": "bc1qq0sheds4j97lkkclud5pv37n0js6m4dmkvmdt5",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 25
+          },
+          {
+            "address": "bc1q77sa76y9yxqnzqkmp4l7vvwdppt3xvwm3jzpym",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 0
+          },
+          {
+            "address": "bc1q535r07sf9ykmupzdw7da7cksangq8ezkp7qc2l",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 1
+          },
+          {
+            "address": "bc1qzayf25czakq2cxxnd827tftl6sz9knaw3mk9d4",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 2
+          },
+          {
+            "address": "bc1q4lp57yem5w97xpwm9z3rc8wuyp3eraxy84t2q9",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 3
+          },
+          {
+            "address": "bc1qlh57gvswknzmdevhkj5hw0tglk9uhj733llzu9",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 4
+          },
+          {
+            "address": "bc1q7w8c7fzvmpxc5zclavxa6m2vpt3uejrkfn49q2",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 5
+          },
+          {
+            "address": "bc1qha37gndc7w626k22rj9kjmm475kt20hceu3wau",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 6
+          },
+          {
+            "address": "bc1q23gcvn4axrsrrcaekg7vm7qm4avqnuw9fwwcd8",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 7
+          },
+          {
+            "address": "bc1qfp7lm3dq7wa3zpsy8sv7g3q7gjudgtpmddq8wh",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 8
+          },
+          {
+            "address": "bc1qj6nnh9sp80t9kumugp3qllmydszqudrellx5lf",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 9
+          },
+          {
+            "address": "bc1qla7qjmv9nz2g5t9vwfpre3emyy2u88qfmy5kvu",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 10
+          },
+          {
+            "address": "bc1qg5vq7vu5n3j3vhvqrsfjsskgky8nn6nwa53k2l",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 11
+          },
+          {
+            "address": "bc1q5l3u56ycs4h4vtltaz7xmv94fptq0nshaeyxre",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 12
+          },
+          {
+            "address": "bc1qtxkwjsedyj0xjael4n34gc98qaqd2mwmtv73rr",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 13
+          },
+          {
+            "address": "bc1qu8tfq8pdyxltycugeujpdwup39anxrk30gqf5c",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 14
+          },
+          {
+            "address": "bc1qcvdlhw0pclr8cqsv44g92sh2rludj7vd94lv35",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 15
+          },
+          {
+            "address": "bc1qhchfkkshf0djftmthe46nxt2z7nhzzv42ymlv6",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 16
+          },
+          {
+            "address": "bc1q9ftvzuu6ekf0kxyu98rqh9vynjrzedqjyhvkhu",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 17
+          },
+          {
+            "address": "bc1qp5ysscll6a9w2cww56pxnn6xyp733grjrx42v4",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 18
+          },
+          {
+            "address": "bc1qn29zqpwflwk8ex54yj3j22838mv95pmt6w6d90",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 19
+          }
+        ],
+        "complete": true
+      },
+      "checkedClosureEligible": true,
+      "publicUsedAddress": {
+        "address": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+        "confirmed": 0,
+        "unconfirmed": 0,
+        "received": 4084249,
+        "pendingReceived": 0,
+        "pending": false,
+        "used": true
+      },
+      "passed": true,
+      "finishedAt": "2026-12-04T10:27:32.265Z"
+    },
+    {
+      "endpoint": "https://mempool.space/api",
+      "startedAt": "2026-12-04T10:27:32.279Z",
+      "requests": [
+        {
+          "path": "/api/block-height/0",
+          "status": 200,
+          "elapsedMs": 153
+        },
+        {
+          "path": "/api/blocks/tip/hash",
+          "status": 200,
+          "elapsedMs": 33
+        },
+        {
+          "path": "/api/blocks/tip/height",
+          "status": 200,
+          "elapsedMs": 33
+        },
+        {
+          "path": "/api/address/bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu",
+          "status": 200,
+          "elapsedMs": 49
+        },
+        {
+          "path": "/api/address/bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh",
+          "status": 200,
+          "elapsedMs": 35
+        },
+        {
+          "path": "/api/address/bc1q75rjym8yxzvsgulumzdndk5ztsfvx8evt5pjsm",
+          "status": 200,
+          "elapsedMs": 42
+        },
+        {
+          "path": "/api/address/bc1qxruvcwsnjzrqr8ayvyvre6rsfhsf26ctat04j4",
+          "status": 200,
+          "elapsedMs": 36
+        },
+        {
+          "path": "/api/address/bc1q0l8cdhqp63j808sp88p0qnqmfxg3pdkcw0lwzw",
+          "status": 200,
+          "elapsedMs": 53
+        },
+        {
+          "path": "/api/address/bc1q4vdp9xru8rlhlqnmffl8drqwv8mpkuz8h3ncxu",
+          "status": 200,
+          "elapsedMs": 114
+        },
+        {
+          "path": "/api/address/bc1q0cpcnwp66wm3djgthe7j6k7clqkd09emusxu35",
+          "status": 200,
+          "elapsedMs": 33
+        },
+        {
+          "path": "/api/address/bc1qsg2aqvvnrl927j3xc7s5havt60a2gpl0hqn2gt",
+          "status": 200,
+          "elapsedMs": 34
+        },
+        {
+          "path": "/api/address/bc1qejuq9aw3xfayf0xmw66a7fu8yrs08vqt4he2j6",
+          "status": 200,
+          "elapsedMs": 42
+        },
+        {
+          "path": "/api/address/bc1qs66nk2cphlamqaapwwl3c7ss0808c7r3fu95m0",
+          "status": 200,
+          "elapsedMs": 34
+        },
+        {
+          "path": "/api/address/bc1qqp9hgn6wjhlekk9e6whxmk8xdaqkf875sjw0nq",
+          "status": 200,
+          "elapsedMs": 95
+        },
+        {
+          "path": "/api/address/bc1qfjzww33e3rmtjav48uehph9qq3ruvu8e3ula2w",
+          "status": 200,
+          "elapsedMs": 37
+        },
+        {
+          "path": "/api/address/bc1qdcl8xk8sv9v6we7mmwt3gsanwuju8zf4v72hu8",
+          "status": 200,
+          "elapsedMs": 65
+        },
+        {
+          "path": "/api/address/bc1q2vakje33lz5yur2shmh8n9hj5vpc77y5eye5j7",
+          "status": 200,
+          "elapsedMs": 35
+        },
+        {
+          "path": "/api/address/bc1qf97jm5ytlve4akf8vlnl2jvarxs50e2f9tx72v",
+          "status": 200,
+          "elapsedMs": 83
+        },
+        {
+          "path": "/api/address/bc1q02ms5u8xad72nxr6rh2jgscv52sgpvpfm5vw9u",
+          "status": 200,
+          "elapsedMs": 33
+        },
+        {
+          "path": "/api/address/bc1qpz99ynv7usal2zk6s9srwfe22ee4sr7dmfvxp9",
+          "status": 200,
+          "elapsedMs": 83
+        },
+        {
+          "path": "/api/address/bc1qc5qjm6qxy6hsc3g55vsh77dd95sp69w8h6ysw5",
+          "status": 200,
+          "elapsedMs": 35
+        },
+        {
+          "path": "/api/address/bc1qngkt82jezvpekhh8zz747yase779s7jfxukegz",
+          "status": 200,
+          "elapsedMs": 82
+        },
+        {
+          "path": "/api/address/bc1qxvdku6n4qsagugvsluerjal4nlg48hzqlnt8p5",
+          "status": 200,
+          "elapsedMs": 37
+        },
+        {
+          "path": "/api/address/bc1qle6346w55jfrlmkz88aed9aj97ym7er0vntus6",
+          "status": 200,
+          "elapsedMs": 71
+        },
+        {
+          "path": "/api/address/bc1qw0962836y82pmrm4knjztyhyk65p8thvz2ztl7",
+          "status": 200,
+          "elapsedMs": 34
+        },
+        {
+          "path": "/api/address/bc1q5a85t8xuyggjfpgjyms24kr32nwde5ktuxacxg",
+          "status": 200,
+          "elapsedMs": 79
+        },
+        {
+          "path": "/api/address/bc1q5qp6caz7fth2njw0karhjmgydeeu0gc8g024yj",
+          "status": 200,
+          "elapsedMs": 35
+        },
+        {
+          "path": "/api/address/bc1q6v7x09cxgyya2w6xnlu368fu4uar5898n3a5hc",
+          "status": 200,
+          "elapsedMs": 76
+        },
+        {
+          "path": "/api/address/bc1qq0sheds4j97lkkclud5pv37n0js6m4dmkvmdt5",
+          "status": 200,
+          "elapsedMs": 34
+        },
+        {
+          "path": "/api/address/bc1q77sa76y9yxqnzqkmp4l7vvwdppt3xvwm3jzpym",
+          "status": 200,
+          "elapsedMs": 86
+        },
+        {
+          "path": "/api/address/bc1q535r07sf9ykmupzdw7da7cksangq8ezkp7qc2l",
+          "status": 200,
+          "elapsedMs": 34
+        },
+        {
+          "path": "/api/address/bc1qzayf25czakq2cxxnd827tftl6sz9knaw3mk9d4",
+          "status": 200,
+          "elapsedMs": 90
+        },
+        {
+          "path": "/api/address/bc1q4lp57yem5w97xpwm9z3rc8wuyp3eraxy84t2q9",
+          "status": 200,
+          "elapsedMs": 34
+        },
+        {
+          "path": "/api/address/bc1qlh57gvswknzmdevhkj5hw0tglk9uhj733llzu9",
+          "status": 200,
+          "elapsedMs": 67
+        },
+        {
+          "path": "/api/address/bc1q7w8c7fzvmpxc5zclavxa6m2vpt3uejrkfn49q2",
+          "status": 200,
+          "elapsedMs": 34
+        },
+        {
+          "path": "/api/address/bc1qha37gndc7w626k22rj9kjmm475kt20hceu3wau",
+          "status": 200,
+          "elapsedMs": 96
+        },
+        {
+          "path": "/api/address/bc1q23gcvn4axrsrrcaekg7vm7qm4avqnuw9fwwcd8",
+          "status": 200,
+          "elapsedMs": 34
+        },
+        {
+          "path": "/api/address/bc1qfp7lm3dq7wa3zpsy8sv7g3q7gjudgtpmddq8wh",
+          "status": 200,
+          "elapsedMs": 74
+        },
+        {
+          "path": "/api/address/bc1qj6nnh9sp80t9kumugp3qllmydszqudrellx5lf",
+          "status": 200,
+          "elapsedMs": 32
+        },
+        {
+          "path": "/api/address/bc1qla7qjmv9nz2g5t9vwfpre3emyy2u88qfmy5kvu",
+          "status": 429,
+          "elapsedMs": 80
+        },
+        {
+          "path": "/api/address/bc1qla7qjmv9nz2g5t9vwfpre3emyy2u88qfmy5kvu",
+          "status": 200,
+          "elapsedMs": 246
+        },
+        {
+          "path": "/api/address/bc1qg5vq7vu5n3j3vhvqrsfjsskgky8nn6nwa53k2l",
+          "status": 200,
+          "elapsedMs": 37
+        },
+        {
+          "path": "/api/address/bc1q5l3u56ycs4h4vtltaz7xmv94fptq0nshaeyxre",
+          "status": 200,
+          "elapsedMs": 39
+        },
+        {
+          "path": "/api/address/bc1qtxkwjsedyj0xjael4n34gc98qaqd2mwmtv73rr",
+          "status": 200,
+          "elapsedMs": 35
+        },
+        {
+          "path": "/api/address/bc1qu8tfq8pdyxltycugeujpdwup39anxrk30gqf5c",
+          "status": 200,
+          "elapsedMs": 91
+        },
+        {
+          "path": "/api/address/bc1qcvdlhw0pclr8cqsv44g92sh2rludj7vd94lv35",
+          "status": 200,
+          "elapsedMs": 34
+        },
+        {
+          "path": "/api/address/bc1qhchfkkshf0djftmthe46nxt2z7nhzzv42ymlv6",
+          "status": 200,
+          "elapsedMs": 61
+        },
+        {
+          "path": "/api/address/bc1q9ftvzuu6ekf0kxyu98rqh9vynjrzedqjyhvkhu",
+          "status": 200,
+          "elapsedMs": 39
+        },
+        {
+          "path": "/api/address/bc1qp5ysscll6a9w2cww56pxnn6xyp733grjrx42v4",
+          "status": 200,
+          "elapsedMs": 78
+        },
+        {
+          "path": "/api/address/bc1qn29zqpwflwk8ex54yj3j22838mv95pmt6w6d90",
+          "status": 200,
+          "elapsedMs": 147
+        },
+        {
+          "path": "/api/blocks/tip/hash",
+          "status": 200,
+          "elapsedMs": 32
+        },
+        {
+          "path": "/api/address/bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+          "status": 200,
+          "elapsedMs": 33
+        }
+      ],
+      "attempts": [],
+      "snapshot": {
+        "endpoint": "https://mempool.space/api",
+        "height": 978739,
+        "tip": "000000000000000000005007d17619c525eb8f7d9b3554dab21bc297e416fc6d",
+        "checkedAt": 1796380149307,
+        "confirmed": 0,
+        "unconfirmed": 0,
+        "pending": false,
+        "rows": [
+          {
+            "address": "bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 0
+          },
+          {
+            "address": "bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 1
+          },
+          {
+            "address": "bc1q75rjym8yxzvsgulumzdndk5ztsfvx8evt5pjsm",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 2
+          },
+          {
+            "address": "bc1qxruvcwsnjzrqr8ayvyvre6rsfhsf26ctat04j4",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 3
+          },
+          {
+            "address": "bc1q0l8cdhqp63j808sp88p0qnqmfxg3pdkcw0lwzw",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 4
+          },
+          {
+            "address": "bc1q4vdp9xru8rlhlqnmffl8drqwv8mpkuz8h3ncxu",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 5
+          },
+          {
+            "address": "bc1q0cpcnwp66wm3djgthe7j6k7clqkd09emusxu35",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 6
+          },
+          {
+            "address": "bc1qsg2aqvvnrl927j3xc7s5havt60a2gpl0hqn2gt",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 7
+          },
+          {
+            "address": "bc1qejuq9aw3xfayf0xmw66a7fu8yrs08vqt4he2j6",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 8
+          },
+          {
+            "address": "bc1qs66nk2cphlamqaapwwl3c7ss0808c7r3fu95m0",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 9
+          },
+          {
+            "address": "bc1qqp9hgn6wjhlekk9e6whxmk8xdaqkf875sjw0nq",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 10
+          },
+          {
+            "address": "bc1qfjzww33e3rmtjav48uehph9qq3ruvu8e3ula2w",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 11
+          },
+          {
+            "address": "bc1qdcl8xk8sv9v6we7mmwt3gsanwuju8zf4v72hu8",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 12
+          },
+          {
+            "address": "bc1q2vakje33lz5yur2shmh8n9hj5vpc77y5eye5j7",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 13
+          },
+          {
+            "address": "bc1qf97jm5ytlve4akf8vlnl2jvarxs50e2f9tx72v",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 14
+          },
+          {
+            "address": "bc1q02ms5u8xad72nxr6rh2jgscv52sgpvpfm5vw9u",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 15
+          },
+          {
+            "address": "bc1qpz99ynv7usal2zk6s9srwfe22ee4sr7dmfvxp9",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 16
+          },
+          {
+            "address": "bc1qc5qjm6qxy6hsc3g55vsh77dd95sp69w8h6ysw5",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 17
+          },
+          {
+            "address": "bc1qngkt82jezvpekhh8zz747yase779s7jfxukegz",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 18
+          },
+          {
+            "address": "bc1qxvdku6n4qsagugvsluerjal4nlg48hzqlnt8p5",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 19
+          },
+          {
+            "address": "bc1qle6346w55jfrlmkz88aed9aj97ym7er0vntus6",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 20
+          },
+          {
+            "address": "bc1qw0962836y82pmrm4knjztyhyk65p8thvz2ztl7",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 21
+          },
+          {
+            "address": "bc1q5a85t8xuyggjfpgjyms24kr32nwde5ktuxacxg",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 22
+          },
+          {
+            "address": "bc1q5qp6caz7fth2njw0karhjmgydeeu0gc8g024yj",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 23
+          },
+          {
+            "address": "bc1q6v7x09cxgyya2w6xnlu368fu4uar5898n3a5hc",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 24
+          },
+          {
+            "address": "bc1qq0sheds4j97lkkclud5pv37n0js6m4dmkvmdt5",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 0,
+            "index": 25
+          },
+          {
+            "address": "bc1q77sa76y9yxqnzqkmp4l7vvwdppt3xvwm3jzpym",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 0
+          },
+          {
+            "address": "bc1q535r07sf9ykmupzdw7da7cksangq8ezkp7qc2l",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 1
+          },
+          {
+            "address": "bc1qzayf25czakq2cxxnd827tftl6sz9knaw3mk9d4",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 2
+          },
+          {
+            "address": "bc1q4lp57yem5w97xpwm9z3rc8wuyp3eraxy84t2q9",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 3
+          },
+          {
+            "address": "bc1qlh57gvswknzmdevhkj5hw0tglk9uhj733llzu9",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 4
+          },
+          {
+            "address": "bc1q7w8c7fzvmpxc5zclavxa6m2vpt3uejrkfn49q2",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 5
+          },
+          {
+            "address": "bc1qha37gndc7w626k22rj9kjmm475kt20hceu3wau",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 6
+          },
+          {
+            "address": "bc1q23gcvn4axrsrrcaekg7vm7qm4avqnuw9fwwcd8",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 7
+          },
+          {
+            "address": "bc1qfp7lm3dq7wa3zpsy8sv7g3q7gjudgtpmddq8wh",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 8
+          },
+          {
+            "address": "bc1qj6nnh9sp80t9kumugp3qllmydszqudrellx5lf",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 9
+          },
+          {
+            "address": "bc1qla7qjmv9nz2g5t9vwfpre3emyy2u88qfmy5kvu",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 10
+          },
+          {
+            "address": "bc1qg5vq7vu5n3j3vhvqrsfjsskgky8nn6nwa53k2l",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 11
+          },
+          {
+            "address": "bc1q5l3u56ycs4h4vtltaz7xmv94fptq0nshaeyxre",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 12
+          },
+          {
+            "address": "bc1qtxkwjsedyj0xjael4n34gc98qaqd2mwmtv73rr",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 13
+          },
+          {
+            "address": "bc1qu8tfq8pdyxltycugeujpdwup39anxrk30gqf5c",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 14
+          },
+          {
+            "address": "bc1qcvdlhw0pclr8cqsv44g92sh2rludj7vd94lv35",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 15
+          },
+          {
+            "address": "bc1qhchfkkshf0djftmthe46nxt2z7nhzzv42ymlv6",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 16
+          },
+          {
+            "address": "bc1q9ftvzuu6ekf0kxyu98rqh9vynjrzedqjyhvkhu",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 17
+          },
+          {
+            "address": "bc1qp5ysscll6a9w2cww56pxnn6xyp733grjrx42v4",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 18
+          },
+          {
+            "address": "bc1qn29zqpwflwk8ex54yj3j22838mv95pmt6w6d90",
+            "confirmed": 0,
+            "unconfirmed": 0,
+            "received": 0,
+            "pendingReceived": 0,
+            "pending": false,
+            "used": false,
+            "branch": 1,
+            "index": 19
+          }
+        ],
+        "complete": true
+      },
+      "checkedClosureEligible": true,
+      "publicUsedAddress": {
+        "address": "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+        "confirmed": 0,
+        "unconfirmed": 0,
+        "received": 4084249,
+        "pendingReceived": 0,
+        "pending": false,
+        "used": true
+      },
+      "passed": true,
+      "finishedAt": "2026-12-04T10:29:10.590Z"
+    }
+  ],
+  "finishedAt": "2026-12-04T10:29:10.590Z"
+}

@@ -50,6 +50,7 @@ for (const theme of ['light', 'dark']) test(`Freelas recovery, public QR, reload
   await page.reload(); await open(page);
   await expect(page.getByRole('heading', { name: 'Freelas', exact: true })).toHaveCount(0);
   await page.getByLabel('Restore account metadata', { exact: true }).setInputFiles(path);
+  await page.getByRole('button',{name:'Confirm metadata import',exact:true}).click();
   await expect(page.getByRole('heading', { name: 'Freelas', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Recovery card', exact: true }).click();
   await expect(page.locator('.recovery-card')).toContainText('Next receive index: 3');

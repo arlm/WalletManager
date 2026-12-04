@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-04",
+  "device": "physical iPhone 13 mini, iOS 27.2.1",
+  "test": "WalletManagerUITests.testPhysicalAccountMetadataPreviewCancelAndConfirm",
+  "result": "passed",
+  "commandExitCode": 0,
+  "passedTests": 1,
+  "failedTests": 0,
+  "skippedTests": 0,
+  "xcodebuildSessionSeconds": 146.215,
+  "scope": [
+    "Real fileExporter and Files picker",
+    "Preview then cancel; newer invoice survives restart",
+    "Confirmed older-file import retains newer invoice",
+    "Fresh isolated destination: canceled account stays absent after restart",
+    "Confirmed import remains present after another restart"
+  ],
+  "fixture": "Public abandon/about BIP39 vector; UUID-scoped app metadata directories; no real keys/funds",
+  "precedingAttempts": [
+    "Stale runner connection lost after waiting for device unlock",
+    "Fresh run failed querying Files document as button instead of cell; corrected selector, rerun passed"
+  ],
+  "limits": "No signing, spending, funded recovery or new optical scan. Only public app screenshots published, not system picker listings."
+}

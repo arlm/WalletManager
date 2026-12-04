@@ -1,0 +1,23 @@
+{
+  "description": "PUBLIC TEST ONLY - NEVER FUND",
+  "parentMnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "parentPassphrase": "",
+  "childPassphrase": "",
+  "index": 2,
+  "language": "English",
+  "count": 12,
+  "testnet": false,
+  "path": "m/83696968'/39'/0'/12'/2'",
+  "mnemonic": "comfort onion auto dizzy upgrade mutual banner announce section poet point pudding",
+  "references": [
+    "bc1q2fpngdcn744uujydh7dsjp4k6qav0vx6gy4jt9",
+    "bc1qdll5wzf6fvq264f90nncf7hx7d2vj4tttx5cjl",
+    "bc1qfh685nceh08repjmcstf4pmymvzw578ruxkq0l"
+  ],
+  "qr": {
+    "encoding": "BIP39 words separated by ASCII spaces",
+    "errorCorrectionLevel": "M",
+    "margin": 4,
+    "width": 1000
+  }
+}

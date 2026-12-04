@@ -1,3 +1,4 @@
+import { validateWorkflow, mergeWorkflow, preservesWorkflow } from './workflows.js';
 import { HDKey } from '@scure/bip32';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
@@ -19,7 +20,8 @@ export function validateAccounts(accounts) {
   if (!Array.isArray(accounts) || accounts.length > 1000) throw new Error('Invalid accounts.');
   const indices = new Set();
   for (const account of accounts) {
-    keys(account, ['index', 'name', 'nextAddressIndex', 'recent']);
+    keys(account, ['index', 'name', 'nextAddressIndex', 'recent', ...(account.workflow ? ['workflow'] : [])]);
+    if (account.workflow) validateWorkflow(account.workflow, account);
     for (const key of ['index', 'nextAddressIndex']) if (!Number.isInteger(account[key]) || account[key] < 0 || account[key] > 0x7fffffff) throw new Error('Invalid account index.');
     if (indices.has(account.index) || typeof account.name !== 'string' || !account.name || account.name !== cleanLabel(account.name)) throw new Error('Invalid account name or duplicate index.');
     indices.add(account.index);
@@ -34,7 +36,7 @@ export function validateAccounts(accounts) {
   return accounts;
 }
 export function metadata(wallet, testnet, accounts) {
-  const raw = JSON.stringify({ format: 'walletmanager-accounts', version: 1, walletId: identity(wallet).walletId, network: testnet ? 'testnet' : 'mainnet', accounts: validateAccounts(accounts) });
+  const raw = JSON.stringify({ format: 'walletmanager-accounts', version: accounts.some(a => a.workflow) ? 2 : 1, walletId: identity(wallet).walletId, network: testnet ? 'testnet' : 'mainnet', accounts: validateAccounts(accounts) });
   if (new TextEncoder().encode(raw).length > 8_000_000) throw new Error('Metadata file is too large.');
   return raw;
 }
@@ -42,7 +44,8 @@ export function parseMetadata(raw, wallet, testnet) {
   if (new TextEncoder().encode(raw).length > 8_000_000) throw new Error('Metadata file is too large.');
   const doc = JSON.parse(raw);
   keys(doc, ['format', 'version', 'walletId', 'network', 'accounts']);
-  if (doc.format !== 'walletmanager-accounts' || doc.version !== 1 || doc.walletId !== identity(wallet).walletId || doc.network !== (testnet ? 'testnet' : 'mainnet')) throw new Error('Metadata belongs to a different wallet, passphrase or network, or has an unsupported format.');
+  if (doc.format !== 'walletmanager-accounts' || ![1, 2].includes(doc.version) || doc.walletId !== identity(wallet).walletId || doc.network !== (testnet ? 'testnet' : 'mainnet')) throw new Error('Metadata belongs to a different wallet, passphrase or network, or has an unsupported format.');
+  if ((doc.version === 2) !== doc.accounts.some(a => a.workflow)) throw new Error('Invalid metadata version.');
   return validateAccounts(doc.accounts);
 }
 export function mergeAccounts(current, incoming) {
@@ -56,6 +59,7 @@ export function mergeAccounts(current, incoming) {
       if (records.has(record.index) && records.get(record.index).label !== record.label) throw new Error('Conflicting address label.');
       records.set(record.index, record);
     }
+    if (old.workflow || account.workflow) old.workflow = mergeWorkflow(old.workflow, account.workflow);
     old.nextAddressIndex = Math.max(old.nextAddressIndex, account.nextAddressIndex);
     old.recent = [...records.values()].sort((a, b) => a.index - b.index);
   }
@@ -84,7 +88,7 @@ export class AccountStore {
     validateAccounts(accounts);
     for (const old of expected) {
       const next = accounts.find(item => item.index === old.index);
-      if (!next || next.nextAddressIndex < old.nextAddressIndex || old.recent.some(record => !next.recent.some(item => item.index === record.index && item.label === record.label))) throw new Error('Receive indices or labels cannot be removed.');
+      if (!next || !preservesWorkflow(old.workflow, next.workflow) || next.nextAddressIndex < old.nextAddressIndex || old.recent.some(record => !next.recent.some(item => item.index === record.index && item.label === record.label))) throw new Error('Receive indices or labels cannot be removed.');
     }
     const raw = metadata(this.wallet, this.testnet, accounts);
     this.storage.setItem(this.key, raw);

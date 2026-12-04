@@ -43,3 +43,39 @@ See [the Liquid Glass gap review](docs/swiftui-liquid-glass.md) for the adaptive
 Latest presentation update: Simulator and signed device builds passed, and the update was installed and launched on the iPhone 13 mini (iOS 27.2.1). UI automation did not initialize on Simulator or the physical device; the new UI tests and accessibility audit remain unverified. See the [verification details](docs/swiftui-liquid-glass.md#verification-on-2026-12-01). The linked QR screenshot predates this presentation update.
 
 SeedQR creation now matches web Standard and Compact outputs; see [formats and verification](../docs/SEEDQR.md). Native CompactSeedQR camera/photo import is supported through the full-screen camera scanner and image picker.
+
+## Guided derived wallets
+
+**Derived wallets** creates and recreates English 12-word BIP85 children using a
+persistent parent-wide reservation registry. The normal flow exports only public
+recovery context; revealing child words/QR requires an explicit action. Optional
+child passphrases are independent of the parent passphrase and are never saved.
+Compare indices 0–2 of the child's BIP84 account 0 in another app, then reopen the
+parent and recreate from the saved reservation. Imported checks are session-local.
+The BlueWallet qualified profile is mainnet without child passphrase; other guided
+network/passphrase combinations are marked generic BIP39. Advanced manual tools keep
+the other languages and word counts and do not allocate reservation indices.
+
+See [plan](../docs/BIP85_GUIDED_PLAN.md) and
+[verification](../docs/BIP85_GUIDED_VERIFICATION.md). The optional
+`testBlueWalletPublicChildRehearsal` UI test requires BlueWallet from the App Store
+on the physical iPhone and skips Simulator. It uses public fixtures only.
+
+The guided `testBlueWalletPhysicalChildQRCode` verifies the result of a physical
+BlueWallet scan of `docs/fixtures/bip85-optical-public.png` (public child index 2).
+Manually open Import wallet → Scan with the field empty, confirm the live rear-camera
+preview and aim at the QR on another physical screen before running the scoped test.
+The test activates the existing BlueWallet session and compares three receive addresses;
+it does not launch/reset the consumer or inject text, images, camera frames or scan results.
+See the verification report for the manual/automated boundary and physical-device evidence.
+
+## Projects, watch-only and travel
+
+Bitcoin accounts now issue project invoices with optional integer satoshi amounts,
+public payment QRs and cancellation that never releases the address index. Export
+labels using BIP329 text and preserve invoice state using account metadata v2.
+The **Watch-only / Travel** link is accessible without opening a mnemonic. It imports
+public receive/change descriptors, previews public metadata, optionally queries a
+configured HTTPS Esplora server and guides reversible travel archiving. Queries and
+snapshots never require or persist a parent mnemonic. See the [common contract](../docs/PROJECTS_WATCH_METADATA.md)
+and [verification](../docs/PROJECTS_WATCH_VERIFICATION.md).

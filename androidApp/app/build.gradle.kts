@@ -47,6 +47,7 @@ android {
     }
 
     sourceSets.getByName("test").resources.directories.add("../../test-vectors")
+    sourceSets.getByName("androidTest").assets.srcDir("../../test-vectors")
 
     packaging {
         resources {

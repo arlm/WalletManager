@@ -1,0 +1,19 @@
+12-03 23:55:09 : DISCONNECT device 0 client for package io.bluewallet.bluewallet (PID 20518)
+12-03 23:55:06 : CONNECT device 0 client for package io.bluewallet.bluewallet (PID 20518, priority 0)
+
+== Camera HAL device device@3.5/legacy/0 (v3.5) static information: ==
+  Resource cost: 100
+  Conflicting devices:
+    2
+    20
+    21
+    23
+    50
+    52
+    58
+    56
+    4
+  API1 info:
+    Has a flash unit: true
+    Facing: Back
+    Orientation: 90

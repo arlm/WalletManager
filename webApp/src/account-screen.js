@@ -1,3 +1,6 @@
+import { projectPayments } from './project-payments.js';
+import { exportDescriptors } from './descriptors.js';
+import { createInvoice, invoiceURI, exportLabels } from './workflows.js';
 import { AccountStore, accountPath, cleanLabel, issueAddress, mergeAccounts, metadata, parseMetadata, recoveryCard, matchesReferenceAddress } from './accounts.js';
 import { deriveKey, integer } from './wallet.js';
 
@@ -10,12 +13,13 @@ const button = (text, parent, click) => { const node = element('md-outlined-butt
 const field = (label, parent, value = '') => { const node = element('md-outlined-text-field', null, parent); node.label = label; node.value = value; return node; };
 export function accountScreen({ main, wallet, testnet, showQR, refresh, bindNetwork, networkControl, isCurrent }) {
   main.innerHTML += `<section><h2>Separate purposes, not recovery phrases</h2><p>Accounts share your recovery words. Each account contains many receiving addresses.</p><p>${testnet ? 'Testnet' : 'Mainnet'} · Native SegWit</p><details><summary>Advanced network settings</summary>${networkControl()}</details><p>Offline: next free indices are local only. Restore original indices if used elsewhere. Use one app to issue addresses at a time.</p><p id="error" role="alert"></p><div id="account-actions" class="actions"></div><div id="account-editor"></div></section><div id="account-list"></div><section id="metadata"><h2>Recovery metadata</h2><p>Labels and indices are saved on this browser. Export them before clearing site data or reinstalling. The file exposes account relationships; keep it private.</p></section>`;
+  const cleanups = [];
   bindNetwork(refresh);
   const error = main.querySelector('#error');
   const report = e => { error.textContent = e?.message || String(e); };
   let store, accounts;
   try { store = new AccountStore(wallet, testnet); accounts = store.load(); }
-  catch (e) { report(e); return; }
+  catch (e) { report(e); return () => {}; }
   let busy = false;
   const update = async (operation, then) => {
     if (busy) return;
@@ -31,10 +35,17 @@ export function accountScreen({ main, wallet, testnet, showQR, refresh, bindNetw
     const name = field('Account name', editor); name.maxLength = 120;
     if (!restore) { const templates = element('div', null, editor); templates.className = 'actions'; for (const value of ['Personal', 'Work', 'Savings']) button(value, templates, () => { name.value = value; }); }
     element('p', 'Native SegWit (BIP84). Other wallets may stop at the first unused account; keep the recovery card.', editor);
+    let allowExtra = null;
+    if (!restore && accounts.length) {
+      element('p', 'Activity unknown offline. Reuse an existing account when possible; another wallet may stop at an unused account.', editor);
+      allowExtra = element('input', null, editor); allowExtra.type = 'checkbox'; allowExtra.id = 'allow-extra-account';
+      const warning = element('label', 'Create another account despite unknown activity', editor); warning.htmlFor = allowExtra.id;
+    }
     const index = restore ? field('Account index', editor, '0') : null;
     const next = restore ? field('Next receive index', editor, '0') : null;
     if (restore) element('p', 'Use the highest previously issued index plus one. Zero only if none were issued.', editor);
     button(restore ? 'Restore account' : 'Create account', editor, () => update(current => {
+      if (!restore && current.length && !allowExtra?.checked) throw new Error('Reuse an existing account or acknowledge unknown activity.');
       const accountIndex = restore ? integer(index.value, 'Account') : Math.max(-1, ...current.map(item => item.index)) + 1;
       if (current.length >= 1000 || current.some(item => item.index === accountIndex)) throw new Error('Account index already exists or limit reached.');
       const account = { index: accountIndex, name: cleanLabel(name.value), nextAddressIndex: restore ? integer(next.value, 'Next receive index') : 0, recent: [] };
@@ -64,6 +75,39 @@ export function accountScreen({ main, wallet, testnet, showQR, refresh, bindNetw
       }));
       button('Cancel', editor, () => editor.replaceChildren()); label.focus();
     });
+    button('New invoice', section, () => {
+      editor.replaceChildren(); element('h3', `Project · ${account.name}`, editor);
+      element('p', 'Activity unknown offline. One address per invoice. Use one issuing app per account; keep metadata for discovery across unused addresses.', editor);
+      const label = field('Invoice label', editor); const amount = field('Amount in satoshis (optional)', editor);
+      button('Create invoice', editor, () => update(current => {
+        const saved = current.find(a => a.index === account.index);
+        if (!saved) throw new Error('Account changed.');
+        const issued = createInvoice(wallet, testnet, saved, label.value, amount.value);
+        return { accounts: current.map(a => a.index === saved.index ? issued.account : a), result: { address: issued.address, invoice: issued.invoice } };
+      }, ({address, invoice}) => {
+        const output = document.querySelector('#account-editor'); element('code', address, output);
+        button('Invoice QR', output, () => showQR(invoiceURI(address, invoice), 'Public invoice payment request'));
+      }));
+    });
+    button('Export labels (BIP329)', section, () => {
+      try { download(exportLabels(wallet, testnet, account), 'walletmanager-labels.jsonl', 'application/x-ndjson'); } catch (e) { report(e); }
+    });
+    for (const invoice of account.workflow?.invoices || []) {
+      const row = element('div', null, section);
+      element('p', `Invoice #${invoice.index} · ${invoice.label} · ${invoice.amountSats ?? 'Any amount'} sats · ${invoice.state} · Payment unknown`, row);
+      const address = deriveKey(wallet, `${accountPath(account.index, testnet)}/0/${invoice.index}`, testnet).native;
+      button('Invoice QR', row, () => showQR(invoiceURI(address, invoice), 'Public invoice payment request'));
+      if (invoice.state === 'open') for (const [title,state] of [['Cancel invoice','cancelled'],['Expire invoice','expired'],['Archive invoice','archived']]) button(title, row, () => update(current => ({
+        accounts: current.map(a => a.index !== account.index ? a : {...a, workflow: {...a.workflow, invoices: a.workflow.invoices.map(i => i.index === invoice.index ? {...i, state} : i)}}), result: null
+      })));
+    }
+    if (account.workflow) cleanups.push(projectPayments(section,wallet,testnet,account,isCurrent));
+    button('Public account descriptors', section, () => {
+      try {
+        editor.replaceChildren(); element('p', 'Sharing these descriptors exposes account addresses and history. Import receive and change in Watch-only / Travel; no spending keys are included.', editor);
+        for (const descriptor of exportDescriptors(wallet, testnet, account.index)) element('pre', descriptor, editor).className = 'recovery-card';
+      } catch (e) { report(e); }
+    });
     button('Recovery card', section, () => {
       editor.replaceChildren(); const card = recoveryCard(wallet, testnet, account);
       element('h3', 'Recovery card', editor); element('pre', card, editor).className = 'recovery-card';
@@ -90,7 +134,12 @@ export function accountScreen({ main, wallet, testnet, showQR, refresh, bindNetw
     try {
       if (file.size > 8_000_000) throw new Error('Metadata file is too large.');
       const incoming = parseMetadata(await file.text(), wallet, testnet);
-      await update(current => ({ accounts: mergeAccounts(current, incoming), result: null }));
+      const preview = mergeAccounts(store.load(), incoming);
+      editor.replaceChildren(); element('h3', 'Review account metadata', editor);
+      element('p', `${incoming.length} incoming accounts · ${incoming.reduce((n,a)=>n+(a.workflow?.invoices.length||0),0)} invoices · ${preview.length} accounts after merge. Existing indices will not decrease. Nothing is saved until confirmation.`, editor);
+      button('Confirm metadata import', editor, () => update(current => ({ accounts: mergeAccounts(current, incoming), result: null })));
+      button('Cancel metadata import', editor, () => editor.replaceChildren());
     } catch (e) { report(e); }
   };
+  return () => cleanups.forEach(cleanup => cleanup());
 }

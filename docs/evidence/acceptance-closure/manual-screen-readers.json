@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-04",
+  "method": "Operator-performed physical-device checks, self-reported in this chat; no audio recording or automated speech assertion",
+  "TalkBack": {
+    "device": "Galaxy S22",
+    "result": "passed",
+    "report": "Confirmei o TalckBack no Android"
+  },
+  "VoiceOver": {
+    "device": "iPhone 13 mini",
+    "result": "passed",
+    "report": "O VoiceOver passou sem problemas.",
+    "guidedScope": [
+      "Bitcoin accounts → Watch-only / Travel",
+      "Field names and focus order",
+      "Button operation and native back navigation",
+      "Archive after checking without synchronization: refusal and understandable announced requirements"
+    ]
+  },
+  "limits": "Scoped operator checks, not a comprehensive accessibility certification."
+}

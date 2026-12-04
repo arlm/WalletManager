@@ -1,0 +1,1 @@
+wpkh([bebcd9eb/84'/0'/0']xpub6DQmn5qiDuN3cYvVLp1JMVJaSS9PVGY6B2SBUKKeNutc4gxng24hksmqTNnMgg5S6NLe4u3Gk8mwDgbrFtdcnh2wtEf6tjTxzf2Quk2dS5s/0/*)#dcqpaskw

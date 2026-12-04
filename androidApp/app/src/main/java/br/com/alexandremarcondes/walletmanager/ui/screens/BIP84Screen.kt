@@ -45,6 +45,8 @@ import br.com.alexandremarcondes.walletmanager.MainApp
 import br.com.alexandremarcondes.walletmanager.bitcoin.Bip32
 import br.com.alexandremarcondes.walletmanager.bitcoin.BitcoinNetwork
 import br.com.alexandremarcondes.walletmanager.bitcoin.receiveQr
+import br.com.alexandremarcondes.walletmanager.data.invoice
+import br.com.alexandremarcondes.walletmanager.data.exportLabels
 import br.com.alexandremarcondes.walletmanager.data.WalletAccount
 import br.com.alexandremarcondes.walletmanager.data.WalletAccountStore
 import br.com.alexandremarcondes.walletmanager.data.cleanLabel
@@ -75,6 +77,11 @@ fun BIP84Screen(drawerState: DrawerState, onOpenWallet: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (wallet == null) {
+                Text("Public account network")
+                NetworkChoices(network) { network = it }
+            }
+            key(network) { WatchOnlyPanel(network == BitcoinNetwork.TESTNET) }
+            if (wallet == null) {
                 Text("Open a wallet to create or restore an account.")
                 Button(onClick = onOpenWallet) { Text("Open wallet") }
             } else {
@@ -95,12 +102,15 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
     val store = remember { WalletAccountStore(context, wallet, network) }
     val loaded = remember { runCatching { store.load() } }
     var accounts by remember { mutableStateOf(loaded.getOrDefault(emptyList())) }
+    var invoiceFor by remember { mutableStateOf<WalletAccount?>(null) }
     var issueFor by remember { mutableStateOf<WalletAccount?>(null) }
     var recoveryFor by remember { mutableStateOf<WalletAccount?>(null) }
     var createMode by remember { mutableStateOf<Boolean?>(null) }
     var shownAddress by remember { mutableStateOf<String?>(null) }
     var showQr by remember { mutableStateOf(false) }
     var storageError by remember { mutableStateOf(false) }
+    var pendingImport by remember { mutableStateOf<String?>(null) }
+    var importSummary by remember { mutableStateOf("") }
     var metadataMessage by remember { mutableStateOf("") }
     val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) metadataMessage = runCatching {
@@ -112,10 +122,18 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
         if (uri != null) metadataMessage = runCatching {
             val bytes = requireNotNull(context.contentResolver.openInputStream(uri)).use { input -> val out = java.io.ByteArrayOutputStream(); val buffer = ByteArray(8192); var size = input.read(buffer); while (size >= 0) { require(out.size() + size <= 8_000_000); out.write(buffer, 0, size); size = input.read(buffer) }; out.toByteArray() }
             require(bytes.size <= 8_000_000)
-            accounts = store.importMetadata(bytes.decodeToString())
-            "Metadata restored. Receive indices never decrease."
+            val text = bytes.decodeToString()
+            val incoming = br.com.alexandremarcondes.walletmanager.data.AccountMetadata.decode(text, wallet.walletId, if (network == BitcoinNetwork.TESTNET) "testnet" else "mainnet")
+            br.com.alexandremarcondes.walletmanager.data.AccountMetadata.merge(accounts, incoming)
+            pendingImport = text
+            importSummary = "${incoming.size} incoming accounts · ${incoming.sumOf { it.workflow?.invoices?.size ?: 0 }} invoices. Existing indices will not decrease. Nothing is saved until confirmation."
+            "Import preview ready."
         }.getOrElse { "Could not restore metadata. Check wallet, network, format and labels." }
     }
+
+    if (pendingImport != null) AlertDialog(onDismissRequest = { pendingImport = null }, title = { Text("Review account metadata") }, text = { Text(importSummary) },
+        confirmButton = { TextButton(onClick = { metadataMessage = runCatching { accounts = store.importMetadata(requireNotNull(pendingImport)); pendingImport = null; "Metadata restored. Receive indices never decrease." }.getOrElse { "Could not restore metadata. Reopen this screen." } }) { Text("Confirm metadata import") } },
+        dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel metadata import") } })
 
     fun save(items: List<WalletAccount>): Boolean {
         val ok = runCatching { store.save(accounts, items) }.getOrDefault(false)
@@ -153,6 +171,32 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
                 Button(onClick = { issueFor = account }, enabled = account.nextAddressIndex < Int.MAX_VALUE) {
                     Text("New receive address")
                 }
+                Button(onClick = { invoiceFor = account }) { Text("New invoice") }
+                Text("Project: ${account.name} · Activity unknown offline")
+                TextButton(onClick = {
+                    runCatching { account.exportLabels(wallet, network) }.onSuccess { labels ->
+                        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"; putExtra(Intent.EXTRA_TEXT, labels)
+                        }, "Export labels (BIP329)"))
+                    }.onFailure { metadataMessage = "Could not export labels." }
+                }) { Text("Export labels (BIP329)") }
+                account.workflow?.invoices?.forEach { invoice ->
+                    Text("Invoice #${invoice.index} · ${invoice.label} · ${invoice.amountSats ?: "Any amount"} sats · ${invoice.state} · Payment unknown")
+                    TextButton(onClick = { shownAddress = invoice.uri(wallet.receiveAddress(network, account.index, invoice.index)) }) { Text("Invoice QR") }
+                    if (invoice.state == "open") listOf("Cancel invoice" to "cancelled", "Expire invoice" to "expired", "Archive invoice" to "archived").forEach { (title, state) -> TextButton(onClick = {
+                        val changed = account.copy(workflow = account.workflow.copy(invoices = account.workflow.invoices.map {
+                            if (it.index == invoice.index) it.copy(state = state) else it
+                        }))
+                        save(accounts.map { if (it.index == account.index) changed else it })
+                    }) { Text(title) } }
+                }
+                if (account.workflow != null) ProjectPayments(wallet,network,account)
+                var descriptors by remember { mutableStateOf<List<String>?>(null) }
+                TextButton(onClick = { descriptors = br.com.alexandremarcondes.walletmanager.bitcoin.WatchDescriptor.export(wallet, network, account.index) }) { Text("Public account descriptors") }
+                descriptors?.let { values ->
+                    Text("Sharing these exposes account addresses and history. Import receive and change in Watch-only / Travel.")
+                    values.forEach { value -> SelectionContainer { Text(value) } }
+                }
                 TextButton(onClick = { recoveryFor = account }) { Text("Recovery card") }
                 var showAll by remember(account.index) { mutableStateOf(false) }
                 if (account.recent.size > 3) TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Show recent addresses" else "Show all address labels") }
@@ -169,6 +213,26 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
         AccountDialog(wallet, network, accounts, restore, onDismiss = { createMode = null }) { account ->
             if (save(accounts + account)) createMode = null
         }
+    }
+
+    invoiceFor?.let { account ->
+        var label by remember { mutableStateOf("") }
+        var amount by remember { mutableStateOf("") }
+        var error by remember { mutableStateOf("") }
+        AlertDialog(onDismissRequest = { invoiceFor = null }, title = { Text("New invoice · ${account.name}") }, text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("One address per invoice. Use one issuing app per account. Payment remains unknown offline; preserve metadata for recovery across unused addresses.")
+                OutlinedTextField(label, { label = it.limitLabelInput() }, label = { Text("Invoice label") })
+                OutlinedTextField(amount, { amount = it.take(16) }, label = { Text("Amount in satoshis (optional)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
+            }
+        }, confirmButton = { TextButton(onClick = {
+            runCatching {
+                val (changed, address) = account.invoice(wallet, network, label, amount)
+                check(save(accounts.map { if (it.index == account.index) changed else it })) { "Could not save invoice." }
+                invoiceFor = null; shownAddress = changed.workflow!!.invoices.last().uri(address)
+            }.onFailure { error = it.message ?: "Could not create invoice." }
+        }) { Text("Create invoice") } }, dismissButton = { TextButton(onClick = { invoiceFor = null }) { Text("Cancel") } })
     }
 
     issueFor?.let { account ->
@@ -235,6 +299,7 @@ private fun AccountDialog(
     onDismiss: () -> Unit,
     onSave: (WalletAccount) -> Unit,
 ) {
+    var allowExtraAccount by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var index by remember { mutableStateOf("") }
     var nextAddress by remember { mutableStateOf("") }
@@ -260,6 +325,10 @@ private fun AccountDialog(
                 if (!restore && (accountIndex ?: 0) > 0) {
                     Text("Some wallets stop discovery at the first unused account. Keep the recovery card to restore this account by index.")
                 }
+                if (!restore && accounts.isNotEmpty()) {
+                    Text("Activity unknown offline. Reuse an existing account when possible; another wallet may stop at an unused account.")
+                    Row { androidx.compose.material3.Checkbox(checked = allowExtraAccount, onCheckedChange = { allowExtraAccount = it }); Text("Create another account despite unknown activity") }
+                }
                 if (restore) {
                     OutlinedTextField(index, { index = it.filter(Char::isDigit).take(10) }, label = { Text("Account index") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
@@ -274,7 +343,7 @@ private fun AccountDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = name.cleanLabel().isNotBlank(),
+                enabled = name.cleanLabel().isNotBlank() && (restore || accounts.isEmpty() || allowExtraAccount),
                 onClick = {
                     val next = if (restore) nextAddress.toIntOrNull() else 0
                     error = when {
@@ -343,7 +412,7 @@ private fun RecoveryDialog(
 }
 
 @Composable
-private fun ReceiveQrView(address: String) {
+internal fun ReceiveQrView(address: String) {
     val matrix = remember(address) { receiveQr(address) }
     Canvas(Modifier.size(224.dp).background(Color.White)
         .semantics { contentDescription = "Public receive address QR code" }) {

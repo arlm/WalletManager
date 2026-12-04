@@ -1,0 +1,8 @@
+<testsuites tests="1" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-04T13:10:41" hostname="localhost">
+  <testsuite name="br.com.alexandremarcondes.walletmanager.WatchTravelFlowTest" tests="1" failures="0" errors="0" skipped="0" time="9.686" timestamp="2026-12-04T13:10:41" hostname="localhost">
+    <properties>
+      <property name="device" value="physical Galaxy S22" />
+    </properties>
+    <testcase name="publicMonitoringTravelRefusalsArchiveLateDepositAndInvalidation" classname="br.com.alexandremarcondes.walletmanager.WatchTravelFlowTest" time="9.686" />
+  </testsuite>
+</testsuites>

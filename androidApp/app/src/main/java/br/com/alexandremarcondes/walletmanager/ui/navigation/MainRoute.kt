@@ -4,6 +4,7 @@ enum class MainRoute(value: String) {
     SeedQRCreation("seedQRCreation"),
     ScanQRCode("scanQRCode"),
     MnemonicInput("mnemonicInput"),
+    GuidedBIP85("guidedBip85"),
     BIP85("bip85"),
     BIP32("bip32"),
     BIP44("bip44"),
