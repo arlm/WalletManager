@@ -113,6 +113,7 @@ private func mac(_ key: Data, _ data: Data) -> Data { Data(HMAC<SHA512>.authenti
 private func binary(_ data: Data) -> String { data.map { String(repeating: "0", count: 8 - String($0,radix: 2).count) + String($0,radix: 2) }.joined() }
 private extension Data { var hex: String { map { String(format: "%02x", $0) }.joined() } }
 private func hash160(_ data: Data) -> Data { RIPEMD160.hash(Data(SHA256.hash(data: data))) }
+func publicWitnessAddress(_ hash: Data, _ testnet: Bool) -> String { bech32(hash, testnet) }
 private func bech32(_ hash: Data, _ testnet: Bool) -> String {
     let hrp = testnet ? "tb" : "bc", ascii = Array(hrp.utf8)
     var values: [UInt32] = [0], acc: UInt32 = 0, bits = 0

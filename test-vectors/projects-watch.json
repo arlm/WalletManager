@@ -1,0 +1,65 @@
+{
+  "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "metadata": {
+    "format": "walletmanager-accounts",
+    "version": 2,
+    "walletId": "93401f55c5bc17629140344a2098ebdeb204dfdf1576e87605fbc7b655c86f08",
+    "network": "mainnet",
+    "accounts": [
+      {
+        "index": 0,
+        "name": "Freelas",
+        "nextAddressIndex": 1,
+        "recent": [
+          {
+            "index": 0,
+            "label": "Invoice 1"
+          }
+        ],
+        "workflow": {
+          "project": true,
+          "invoices": [
+            {
+              "index": 0,
+              "label": "Invoice 1",
+              "amountSats": 123456789,
+              "createdAt": 1700000000000,
+              "state": "open"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "descriptors": [
+    "wpkh([73c5da0a/84'/0'/0']xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/0/*)#wc3n3van",
+    "wpkh([73c5da0a/84'/0'/0']xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/1/*)#lv5jvedt"
+  ],
+  "addresses": [
+    [
+      "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+      "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g",
+      "bc1qerhm9gq6e8gfespketn85mynlp5hzdsuqqal0d"
+    ],
+    [
+      "bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el",
+      "bc1qggnasd834t54yulsep6fta8lpjekv4zj6gv5rf",
+      "bc1qm699p7779t7xwgxresey2ge2z3t7muvwjmxssc"
+    ]
+  ],
+  "watch": {
+    "format": "walletmanager-watch",
+    "version": 1,
+    "network": "mainnet",
+    "receive": "wpkh([73c5da0a/84'/0'/0']xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/0/*)#wc3n3van",
+    "change": "wpkh([73c5da0a/84'/0'/0']xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/1/*)#lv5jvedt",
+    "through": [
+      25,
+      0
+    ],
+    "budget": "123456789",
+    "endpoint": "https://example.com/api",
+    "archived": false,
+    "archiveReason": ""
+  }
+}

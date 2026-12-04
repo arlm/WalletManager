@@ -10,12 +10,14 @@ public struct WalletAccount: Codable, Equatable, Identifiable, Sendable {
     public var name: String
     public var nextAddressIndex: Int
     public var recent: [ReceiveRecord]
+    public var workflow: ProjectWorkflow?
     public var id: Int { index }
-    public init(index: Int, name: String, nextAddressIndex: Int = 0, recent: [ReceiveRecord] = []) throws {
-        self.index = index; self.name = name; self.nextAddressIndex = nextAddressIndex; self.recent = recent
+    public init(index: Int, name: String, nextAddressIndex: Int = 0, recent: [ReceiveRecord] = [], workflow: ProjectWorkflow? = nil) throws {
+        self.index = index; self.name = name; self.nextAddressIndex = nextAddressIndex; self.recent = recent; self.workflow = workflow
         try validate()
     }
     public func validate() throws {
+        try workflow?.validate(account: self)
         guard (0...0x7fffffff).contains(index), (0...0x7fffffff).contains(nextAddressIndex),
               !name.isEmpty, name == cleanLabel(name), name.count <= 60, recent.count <= 100000,
               recent.allSatisfy({ (0..<nextAddressIndex).contains($0.index) && $0.label == cleanLabel($0.label) }),
@@ -63,7 +65,7 @@ public struct AccountMetadata: Codable, Sendable {
     public let network: String
     public let accounts: [WalletAccount]
     public init(walletId: String, testnet: Bool, accounts: [WalletAccount]) {
-        format = "walletmanager-accounts"; version = 1; self.walletId = walletId
+        format = "walletmanager-accounts"; version = accounts.contains { $0.workflow != nil } ? 2 : 1; self.walletId = walletId
         network = testnet ? "testnet" : "mainnet"; self.accounts = accounts
     }
     public func encoded() throws -> Data { try JSONEncoder().encode(self) }
@@ -73,12 +75,18 @@ public struct AccountMetadata: Codable, Sendable {
               Set(object.keys) == Set(["format", "version", "walletId", "network", "accounts"]),
               let rows = object["accounts"] as? [[String: Any]] else { throw DerivationError.invalid("Invalid metadata format.") }
         for row in rows {
-            guard Set(row.keys) == Set(["index", "name", "nextAddressIndex", "recent"]),
+            guard Set(row.keys) == Set(["index", "name", "nextAddressIndex", "recent"] + (row["workflow"] == nil ? [] : ["workflow"])),
                   let records = row["recent"] as? [[String: Any]],
                   records.allSatisfy({ Set($0.keys) == Set(["index", "label"]) }) else { throw DerivationError.invalid("Unexpected metadata fields.") }
         }
+        for row in rows {
+            if let workflow = row["workflow"] as? [String: Any] {
+                guard Set(workflow.keys) == Set(["project", "invoices"]), let invoices = workflow["invoices"] as? [[String: Any]],
+                      invoices.allSatisfy({ Set($0.keys) == Set(["index", "label", "amountSats", "createdAt", "state"]) }) else { throw DerivationError.invalid("Unexpected workflow fields.") }
+            }
+        }
         let doc = try JSONDecoder().decode(Self.self, from: data)
-        guard doc.format == "walletmanager-accounts", doc.version == 1, doc.walletId == walletId,
+        guard doc.format == "walletmanager-accounts", (1...2).contains(doc.version), (doc.version == 2) == doc.accounts.contains(where: { $0.workflow != nil }), doc.walletId == walletId,
               doc.network == (testnet ? "testnet" : "mainnet"), doc.accounts.count <= 1000,
               Set(doc.accounts.map(\.index)).count == doc.accounts.count else {
             throw DerivationError.invalid("Metadata belongs to another wallet, passphrase or network, or has an unsupported format.")
@@ -100,6 +108,7 @@ public struct AccountMetadata: Codable, Sendable {
                     guard records[record.index] == nil || records[record.index] == record else { throw DerivationError.invalid("Conflicting address label.") }
                     records[record.index] = record
                 }
+                old.workflow = try old.workflow?.merging(item.workflow) ?? item.workflow
                 old.nextAddressIndex = max(old.nextAddressIndex, item.nextAddressIndex)
                 old.recent = records.values.sorted { $0.index < $1.index }
                 try old.validate(); result[item.index] = old
@@ -126,7 +135,7 @@ public final class AccountFileStore {
     public func save(expected: [WalletAccount], accounts: [WalletAccount]) throws {
         Self.lock.lock(); defer { Self.lock.unlock() }
         guard try load() == expected else { throw DerivationError.invalid("Metadata changed. Reopen this screen.") }
-        guard expected.allSatisfy({ old in accounts.contains { $0.index == old.index && $0.nextAddressIndex >= old.nextAddressIndex && old.recent.allSatisfy($0.recent.contains) } }) else { throw DerivationError.invalid("Receive indices cannot decrease.") }
+        guard expected.allSatisfy({ old in accounts.contains { $0.index == old.index && $0.nextAddressIndex >= old.nextAddressIndex && old.recent.allSatisfy($0.recent.contains) && (old.workflow == nil || $0.workflow?.preserves(old.workflow) == true) } }) else { throw DerivationError.invalid("Receive indices cannot decrease.") }
         let data = try AccountMetadata(walletId: walletId, testnet: testnet, accounts: accounts).encoded()
         _ = try AccountMetadata.decode(data, walletId: walletId, testnet: testnet)
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)

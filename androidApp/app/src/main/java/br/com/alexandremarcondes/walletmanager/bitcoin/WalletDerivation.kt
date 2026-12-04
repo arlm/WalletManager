@@ -110,6 +110,7 @@ class WalletDerivation(seed: ByteArray) {
             return ByteArray(20).also { out -> RIPEMD160Digest().apply { update(hash,0,hash.size); doFinal(out,0) } }
         }
         private fun ByteArray.hex() = joinToString("") { "%02x".format(it.toInt() and 255) }
+        internal fun publicWitnessAddress(hash: ByteArray, testnet: Boolean): String = bech32(hash, testnet)
         private fun bech32(hash: ByteArray, testnet: Boolean): String {
             val hrp = if (testnet) "tb" else "bc"
             val data = mutableListOf(0)

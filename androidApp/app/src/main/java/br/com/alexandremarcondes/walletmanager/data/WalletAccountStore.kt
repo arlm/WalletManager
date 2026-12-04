@@ -27,16 +27,9 @@ internal class WalletAccountStore(context: Context, wallet: Bip32, network: Bitc
         if (load() != expected) return false
         require(accounts.size <= 1000)
         require(accounts.map { it.index }.distinct().size == accounts.size)
-        require(expected.all { old -> accounts.any { it.index == old.index && it.nextAddressIndex >= old.nextAddressIndex && it.recent.containsAll(old.recent) } })
+        require(expected.all { old -> accounts.any { it.index == old.index && it.nextAddressIndex >= old.nextAddressIndex && it.recent.containsAll(old.recent) && (old.workflow == null || it.workflow?.preserves(old.workflow) == true) } })
         AccountMetadata.encode(walletId, networkName, accounts) // Keep every saved state portable within the import size limit.
-        val array = JSONArray()
-        accounts.forEach { account ->
-            val recent = JSONArray()
-            account.recent.forEach { recent.put(JSONObject().put("index", it.index).put("label", it.label)) }
-            array.put(JSONObject().put("index", account.index).put("name", account.name)
-                .put("nextAddressIndex", account.nextAddressIndex).put("recent", recent))
-        }
-        val bytes = array.toString().encodeToByteArray()
+        val bytes = JSONObject(AccountMetadata.encode(walletId, networkName, accounts)).getJSONArray("accounts").toString().encodeToByteArray()
         if (!directory.exists() && !directory.mkdirs()) return false
         val stream = file.startWrite()
         try {
