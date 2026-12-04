@@ -1,5 +1,21 @@
 # Repository Guidelines
 
+## Token Efficiency & Model Usage
+
+- **Response Style:** Be concise. Output unified diffs or targeted edits; never rewrite whole files unless creating a new one. Skip conversational preambles and trailing summaries.
+- **Scope Isolation:** Only read or modify files in the target platform (`androidApp/`, `iosApp/`, or `webApp/`) unless cross-platform parity is explicitly requested.
+- **Ignore Paths (Do Not Scan or Read):** Never read or grep `**/wordlists/**`, `**/node_modules/**`, `**/.gradle/**`, `**/build/**`, `**/DerivedData/**`, `**/playwright-report/**`, `**/test-results/**`, `local.properties`, or lockfiles unless explicitly tagged with `@`.
+
+### Recommended Model Routing (Switch via `/model` or Subagents)
+- **GPT-6.2 Astra (`high`):** BIP32/BIP39 derivation logic, cryptographic edge cases, cross-platform parity audits, and security reviews.
+- **GPT-6.2 Sol (`medium` — default):** Standard feature development, Compose/SwiftUI/Web UI implementation, and writing unit or Playwright tests.
+- **GPT-6 Luna (`low`):** Porting finalized logic across platforms, UI boilerplate, resource/CSS token updates, and subagent test runners.
+
+### Quiet Verification Overrides (Prefer Over Full Builds)
+- **Android (`androidApp/`):** Run targeted tests with `./gradlew :app:testDebugUnitTest --tests "<ClassName>" --quiet`. Avoid `assembleDebug` or `lintDebug` unless verifying a final release or build config change.
+- **iOS (`iosApp/`):** Run targeted `xcodebuild test` commands with `-quiet` (or pipe through `xcbeautify --quieter` if installed).
+- **Web (`webApp/`):** Run `npx vitest run <file>` for unit tests and `npx playwright test <spec> --reporter=line` for browser checks.
+
 ## Native Platform Requirements
 
 Develop WalletManager as paired native Android and iOS apps, keeping wallet features, validation rules, and derivation results consistent across platforms. Implement each feature on both platforms; document any temporary parity gaps explicitly.
