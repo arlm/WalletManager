@@ -163,6 +163,118 @@ final class WalletManagerUITests: XCTestCase {
         reach(reveal);reveal.tap();reach(mnemonic)
         XCTAssertEqual(mnemonic.label,"prosper short ramp prepare exchange stove life snack client enough purpose fold")
     }
+    func testBlueWalletPreparedPublicChildImport() throws {
+        #if targetEnvironment(simulator)
+        throw XCTSkip("Requires the physical iPhone and the installed external BlueWallet app.")
+        #else
+        let blue = XCUIApplication(bundleIdentifier: "io.bluewallet.bluewallet")
+        // Operator opens Add wallet → Import wallet with an empty input. No camera step.
+        blue.activate()
+        func element(_ id: String) -> XCUIElement { blue.descendants(matching: .any).matching(identifier: id).firstMatch }
+        let list = element("WalletsList")
+        let input = element("MnemonicInput")
+        XCTAssertTrue(input.waitForExistence(timeout: 10))
+        let initialValue = input.value as? String ?? ""
+        XCTAssertTrue(initialValue.isEmpty || initialValue == input.placeholderValue, "Prepare an empty public-fixture import field.")
+        input.tap()
+        // BIP85 index 31122026 from the public zero-entropy parent. NEVER FUND.
+        input.typeText("menu initial balance guide enjoy kiss surround mouse caught spot bonus robust")
+        element("DoImport").tap()
+        let ok = blue.alerts.buttons["OK"]
+        XCTAssertTrue(ok.waitForExistence(timeout: 150)); ok.tap()
+        let cards = blue.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Latest Transaction"))
+        let width = blue.frame.width
+        func visibleWidth(_ e: XCUIElement) -> CGFloat { max(0, min(e.frame.maxX, width) - max(e.frame.minX, 0)) }
+        var selected = cards.allElementsBoundByIndex.max { visibleWidth($0) < visibleWidth($1) }
+        for _ in 0..<4 {
+            if let selected, selected.isHittable && visibleWidth(selected) > 100 { break }
+            list.swipeRight()
+            selected = cards.allElementsBoundByIndex.max { visibleWidth($0) < visibleWidth($1) }
+        }
+        XCTAssertNotNil(selected); selected?.tap()
+        let details = element("WalletDetails")
+        XCTAssertTrue(details.waitForExistence(timeout: 15)); details.tap()
+        let addresses = blue.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Show addresses")).firstMatch
+        XCTAssertTrue(addresses.waitForExistence(timeout: 10)); addresses.tap()
+        let expected = ["bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu", "bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh", "bc1q75rjym8yxzvsgulumzdndk5ztsfvx8evt5pjsm"]
+        var observed = [String]()
+        for address in expected {
+            let row = blue.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", address)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 15), "Public BIP84 reference missing")
+            observed.append(row.label)
+        }
+        let result = XCTAttachment(data: try JSONSerialization.data(withJSONObject: ["consumer": "BlueWallet 8.0.4", "physicalDevice": "iPhone 13 mini", "fixture": "test-vectors/live-public-watch.json", "publicBip85Index": 31122026, "branches": [0], "indices": [0,1,2], "expected": expected, "observedPublicRows": observed, "allThreeMatched": true, "opticalScan": false, "operatorOpenedEmptyImportScreen": true], options: [.prettyPrinted, .sortedKeys]), uniformTypeIdentifier: "public.json")
+        result.name = "bluewallet-iphone-fresh-public-import"; result.lifetime = .keepAlways; add(result)
+        // Keep BlueWallet's screenshot protection; evidence is its public accessibility rows.
+        #endif
+    }
+    func testPhysicalWatchOnlyLiveProviders() throws {
+        try physicalWatchProviders(["https://blockstream.info/api", "https://mempool.space/api"], travel: false)
+    }
+    func testPhysicalTravelClosureLiveProvider() throws {
+        try physicalWatchProviders(["https://blockstream.info/api"], travel: true)
+    }
+    private func physicalWatchProviders(_ sources: [String], travel: Bool) throws {
+        #if targetEnvironment(simulator)
+        throw XCTSkip("Live-provider qualification is requested on the physical iPhone.")
+        #else
+        var observations = [[String: String]]()
+        for source in sources {
+            let app = startApp()
+            openRoute("Bitcoin accounts", app: app)
+            app.buttons["Watch-only / Travel"].firstMatch.tap()
+            func reach(_ element: XCUIElement) {
+                for _ in 0..<18 {
+                    if element.isHittable && element.frame.minY > 110 && element.frame.maxY < app.frame.height - 70 { return }
+                    app.swipeUp()
+                }
+            }
+            let descriptors = ["wpkh([bebcd9eb/84'/0'/0']xpub6DQmn5qiDuN3cYvVLp1JMVJaSS9PVGY6B2SBUKKeNutc4gxng24hksmqTNnMgg5S6NLe4u3Gk8mwDgbrFtdcnh2wtEf6tjTxzf2Quk2dS5s/0/*)#dcqpaskw", "wpkh([bebcd9eb/84'/0'/0']xpub6DQmn5qiDuN3cYvVLp1JMVJaSS9PVGY6B2SBUKKeNutc4gxng24hksmqTNnMgg5S6NLe4u3Gk8mwDgbrFtdcnh2wtEf6tjTxzf2Quk2dS5s/1/*)#uv9qq9xk"]
+            for (label, value) in zip(["Receive descriptor", "Change descriptor"], descriptors) {
+                let input = app.textFields[label]; reach(input); input.tap(); input.typeText(value); XCTAssertEqual(input.value as? String, value)
+            }
+            let endpoint = app.textFields["HTTPS Esplora endpoint (optional)"]
+            let status = app.descendants(matching:.any).matching(identifier:"watchStatus").firstMatch
+            reach(endpoint); endpoint.tap(); endpoint.typeText(source)
+            XCTAssertEqual(endpoint.value as? String, source)
+            let synchronize = app.buttons["Synchronize declared range"]; reach(synchronize); synchronize.tap()
+            reach(status)
+            let diagnostic = XCTAttachment(string: app.debugDescription); diagnostic.name="public-watch-visible-state"; diagnostic.lifetime = .keepAlways; add(diagnostic)
+            let completed = NSPredicate { _,_ in
+                guard status.exists else { return false }
+                let value = status.label
+                print("PUBLIC LIVE WATCH STATUS: \(value)")
+                return value.contains("height") || (!value.isEmpty && !value.contains("Synchronizing"))
+            }
+            expectation(for: completed, evaluatedWith: status)
+            waitForExpectations(timeout: 300)
+            XCTAssertTrue(status.label.contains("height"), status.label)
+            observations.append(["endpoint":source,"observedStatus":status.label])
+            capture(app,name:source.contains("blockstream") ? "iphone-live-blockstream" : "iphone-live-mempool")
+            if travel {
+                let scroll = app.collectionViews.firstMatch
+                func reveal(_ element: XCUIElement) {
+                    for _ in 0..<8 { if element.exists && element.isHittable && element.frame.minY > 190 && element.frame.maxY < app.frame.height - 70 { return }; scroll.swipeUp() }
+                    for _ in 0..<10 { if element.exists && element.isHittable && element.frame.minY > 190 && element.frame.maxY < app.frame.height - 70 { return }; scroll.swipeDown() }
+                    XCTAssertTrue(element.exists && element.isHittable && element.frame.minY > 190 && element.frame.maxY < app.frame.height - 70)
+                }
+                let review = app.switches["I reviewed all outstanding invoices and expect no further payments"]
+                reveal(review)
+                // The SwiftUI accessibility switch includes the multiline label; tap its trailing thumb.
+                review.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+                XCTAssertEqual(review.value as? String, "1")
+                let archive = app.buttons["Archive after checking"]; reveal(archive); archive.tap()
+                reveal(status); XCTAssertTrue(status.label.contains("Archived after checking declared range"),status.label)
+                capture(app,name:"iphone-travel-checked-archive")
+                let reopen = app.buttons["Reopen account"]; reveal(reopen); reopen.tap()
+                reveal(status); XCTAssertEqual(status.label,"Reopened. Synchronize again.")
+                capture(app,name:"iphone-travel-reopened")
+            }
+        }
+        let attachment = XCTAttachment(data:try JSONSerialization.data(withJSONObject:["fixture":"test-vectors/live-public-watch.json","rootOpened":false,"mockedHTTP":false,"observations":observations],options:[.prettyPrinted,.sortedKeys]),uniformTypeIdentifier:"public.json")
+        attachment.name="iphone-live-provider-observations"; attachment.lifetime = .keepAlways; add(attachment)
+        #endif
+    }
     func testProjectInvoicePersistsCancellationAndWatchOnlyNeedsNoRoot() {
         let app = startApp()
         app.buttons["Enter Mnemonic"].firstMatch.tap()
@@ -204,7 +316,14 @@ final class WalletManagerUITests: XCTestCase {
         app.textFields["Account name"].tap(); app.textFields["Account name"].typeText("Freelas")
         app.buttons["Create account"].tap()
         XCTAssertTrue(app.buttons["New receive address"].waitForExistence(timeout: 5))
+        func reveal(_ element: XCUIElement) {
+            let scroll = app.collectionViews.firstMatch.exists ? app.collectionViews.firstMatch : (app.tables.firstMatch.exists ? app.tables.firstMatch : app.scrollViews.firstMatch)
+            for _ in 0..<14 { if element.exists && element.isHittable { return }; scroll.swipeUp() }
+            for _ in 0..<18 { if element.exists && element.isHittable { return }; scroll.swipeDown() }
+            XCTAssertTrue(element.exists && element.isHittable)
+        }
         func issue(_ label: String) -> String {
+            reveal(app.buttons["New receive address"])
             app.buttons["New receive address"].tap()
             app.textFields["Label (optional)"].tap(); app.textFields["Label (optional)"].typeText(label)
             app.buttons["Generate address"].tap()
@@ -226,8 +345,11 @@ final class WalletManagerUITests: XCTestCase {
         app.buttons["Enter Mnemonic"].firstMatch.tap()
         enterWords(Array(repeating: "abandon", count: 11).joined(separator: " ") + " about", app: app)
         app.buttons["importMnemonic"].tap(); app.buttons["Open Accounts"].tap()
+        reveal(app.buttons["Recovery card"])
         XCTAssertTrue(app.buttons["Recovery card"].waitForExistence(timeout: 10))
+        reveal(app.buttons["New receive address"])
         XCTAssertEqual(issue("Invoice 3"), "bc1qp59yckz4ae5c4efgw2s5wfyvrz0ala7rgvuz8z")
+        reveal(app.buttons["Recovery card"])
         app.buttons["Recovery card"].tap()
         let text = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Next receive index: 3'")).firstMatch
         XCTAssertTrue(text.waitForExistence(timeout: 5))
