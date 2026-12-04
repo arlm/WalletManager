@@ -124,6 +124,7 @@ final class WalletManagerUITests: XCTestCase {
         let name = app.textFields["Wallet name"]
         for _ in 0..<8 { if name.isHittable { break }; app.swipeUp() }
         name.tap();name.typeText("Public BlueWallet recovery")
+        let version = app.textFields["Recovery destination version"]; for _ in 0..<8 { if version.isHittable { break }; app.swipeUp() }; version.tap(); version.typeText("8.0.4")
         let review=app.buttons["Review recovery"];for _ in 0..<8 { if review.isHittable { break };app.swipeUp() };review.tap()
         let reserve=app.buttons["Reserve derived wallet"];for _ in 0..<8 { if reserve.isHittable { break };app.swipeUp() };reserve.tap()
         let reveal=app.buttons["Reveal child phrase"];for _ in 0..<12 { if reveal.isHittable { break };app.swipeUp() };reveal.tap()
@@ -143,10 +144,15 @@ final class WalletManagerUITests: XCTestCase {
             openRoute("Derived wallets",app:app)
         }
         func reach(_ element: XCUIElement) {
-            for _ in 0..<18 { if element.isHittable && element.frame.maxY < app.frame.height - 100 && element.frame.minY > 160 { return }; app.swipeUp() }
+            let scroll = app.collectionViews.firstMatch
+            func visible() -> Bool { element.exists && element.isHittable && element.frame.maxY < app.frame.height - 35 && element.frame.minY > 140 }
+            for _ in 0..<14 { if visible() { return }; scroll.swipeUp() }
+            for _ in 0..<14 { if visible() { return }; scroll.swipeDown() }
+            XCTAssertTrue(visible(), "Cannot reach recovery control")
         }
         openParent()
         let name = app.textFields["Wallet name"]; reach(name); name.tap();name.typeText("Viagem")
+        let version = app.textFields["Recovery destination version"];reach(version);version.tap();version.typeText("8.0.4")
         let review = app.buttons["Review recovery"];reach(review);review.tap()
         let reserve = app.buttons["Reserve derived wallet"];reach(reserve);reserve.tap()
         let reveal = app.buttons["Reveal child phrase"];reach(reveal);reveal.tap()
@@ -160,6 +166,7 @@ final class WalletManagerUITests: XCTestCase {
         capture(app,name:"bip85-guided-recovery")
         app.terminate();app.launch();openParent()
         let recreate = app.buttons["Recreate · Viagem · #0"];reach(recreate);recreate.tap()
+        if !reveal.exists && recreate.exists { recreate.tap() }
         reach(reveal);reveal.tap();reach(mnemonic)
         XCTAssertEqual(mnemonic.label,"prosper short ramp prepare exchange stove life snack client enough purpose fold")
     }

@@ -60,6 +60,9 @@ export function derivedScreen({ main, wallet, showQR, isCurrent }) {
     error.textContent = `Creation blocked: ${e.message}`;
     return () => {};
   }
+  const destination = input("Recovery destination"); destination.value = "BlueWallet";
+  const destinationVersion = input("Recovery destination version");
+  node("p", "Record the app and version actually used. This does not certify untested profiles or consumers.");
   const name = input("Wallet name");
   button("Travel wallet", () => { name.value = "Travel"; });
   node("p", 'Create and rehearse this derived wallet in the offline parent environment. Import only the child into the travel phone; never transfer the parent there. If the parent was already on that phone, clearing the session cannot prove that no copies remain. In the child wallet, export public account descriptors to Watch-only / Travel. Fund only the intended budget; it is not a key-enforced limit. On return, review balance and pending invoices before archiving.');
@@ -151,6 +154,7 @@ export function derivedScreen({ main, wallet, showQR, isCurrent }) {
     );
     const status = node("p", null, detail);
     status.role = "status";
+    destination.oninput = destinationVersion.oninput = () => { status.textContent = ""; };
     candidates.forEach(
       (e) =>
         (e.oninput = () => {
@@ -160,17 +164,23 @@ export function derivedScreen({ main, wallet, showQR, isCurrent }) {
     button(
       "Compare three addresses",
       () => {
-        status.textContent = !verified
+        status.textContent = !destination.value.trim() || !destinationVersion.value.trim()
+          ? "Enter the recovery destination and version used in this rehearsal."
+          : !verified
           ? "Recreate and verify this child before comparing."
           : compareReferences(
                 r,
                 candidates.map((e) => e.value),
               )
-            ? `References checked in this session (${new Date().toISOString()}). Record the BlueWallet version in your rehearsal report.`
+            ? `References checked in this session (${new Date().toISOString()}) · ${destination.value.trim().slice(0,120)} ${destinationVersion.value.trim().slice(0,120)}. Record this result with the recovery card.`
             : "Does not match. Check parent, child passphrase, index, network and path.";
       },
       detail,
     );
+    button("Export rehearsal result", () => {
+      if(!status.textContent.startsWith("References checked")) { error.textContent="Compare references for this destination and version first."; return; }
+      download(JSON.stringify({format:"walletmanager-rehearsal",version:1,destination:destination.value.trim().slice(0,120),consumerVersion:destinationVersion.value.trim().slice(0,120),index:r.index,network:r.testnet?"testnet":"mainnet",references:r.references,checkedAt:new Date().toISOString(),notice:"Local address comparison; not proof of spending or complete recovery."},null,2),"walletmanager-rehearsal.json","application/json");
+    }, detail);
   }
   function refresh() {
     list.replaceChildren();

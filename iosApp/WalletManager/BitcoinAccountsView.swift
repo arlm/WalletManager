@@ -276,6 +276,8 @@ struct GuidedDerivedWalletsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var registry: DerivedRegistry?
     @State private var error = ""
+    @State private var destination = "BlueWallet"
+    @State private var destinationVersion = ""
     @State private var name = ""
     @State private var testnet = false
     @State private var passphrase = ""
@@ -308,6 +310,9 @@ struct GuidedDerivedWalletsView: View {
                     Section("New derived wallet") {
                         Button("Travel wallet") { name = "Travel" }
                         Text("Create and rehearse this derived wallet in the offline parent environment. Import only the child into the travel phone; never transfer the parent there. If the parent was already on that phone, clearing the session cannot prove that no copies remain. In the child wallet, export public account descriptors to Watch-only / Travel. Fund only the intended budget; it is not a key-enforced limit. On return, review balance and pending invoices before archiving.").font(.footnote)
+                        TextField("Recovery destination", text: $destination).onChange(of: destination) { _,_ in checked = nil }
+                        TextField("Recovery destination version", text: $destinationVersion).onChange(of: destinationVersion) { _,_ in checked = nil }
+                        Text("Record the app and version actually used. This does not certify untested profiles or consumers.").font(.footnote)
                         TextField("Wallet name",text:$name).focused($focusedField,equals:"name").onChange(of:name) { _,v in name = cleanDerivedName(v) }
                         Toggle("Use testnet",isOn:$testnet)
                         SecureField("Child passphrase (optional, independent)",text:$passphrase).focused($focusedField,equals:"passphrase").textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -360,8 +365,9 @@ struct GuidedDerivedWalletsView: View {
                             ForEach(0..<3,id:\.self) { i in
                                 TextField("BlueWallet receive address \(i)",text:$candidates[i]).focused($focusedField,equals:"candidate-\(i)").textInputAutocapitalization(.never).autocorrectionDisabled().onChange(of:candidates[i]) { _,_ in checked = nil }
                             }
-                            Button("Compare three addresses") { focusedField = nil; checked = r.references.indices.allSatisfy { matchesReferenceAddress(r.references[$0],candidates[$0]) } }.disabled(!verifiedChild)
-                            if let checked { Text(checked ? "References checked in this session. Record the BlueWallet version in your report." : "Does not match. Check parent, child passphrase, index, network and path.").accessibilityIdentifier("childReferenceStatus") }
+                            Button("Compare three addresses") { focusedField = nil; checked = r.references.indices.allSatisfy { matchesReferenceAddress(r.references[$0],candidates[$0]) } }.disabled(!verifiedChild || destination.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || destinationVersion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            if let checked { Text(checked ? "References checked in this session · \(String(destination.prefix(120))) \(String(destinationVersion.prefix(120))). Record this result with the recovery card." : "Does not match. Check parent, child passphrase, index, network and path.").accessibilityIdentifier("childReferenceStatus") }
+                            if checked == true { ShareLink("Export rehearsal result", item:"Recovery rehearsal · \(String(destination.prefix(120))) \(String(destinationVersion.prefix(120))) · \(Date().formatted()) · BIP85 index \(r.index) · \(r.references.joined(separator:" · ")). Local address comparison; not proof of spending or complete recovery.") }
                         }
                     }
                 } else { Section { Text("Metadata could not be read. Creation blocked to prevent index reuse.") } }

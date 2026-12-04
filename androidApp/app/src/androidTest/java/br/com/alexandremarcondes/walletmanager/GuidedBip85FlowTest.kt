@@ -27,6 +27,7 @@ class GuidedBip85FlowTest {
     @After fun cleanup() { MainApp.memory.lock();clearFixture() }
     @Test fun createRevealCompareAndRecreate() {
         compose.onNodeWithText("Wallet name").performScrollTo().performTextInput("Viagem")
+        compose.onNodeWithText("Recovery destination version").performScrollTo().performTextInput("8.0.4")
         compose.onNodeWithText("Review recovery").performScrollTo().performClick()
         compose.onNodeWithText("Reserve derived wallet").performScrollTo().performClick()
         compose.onNodeWithText("Reveal child phrase").performScrollTo().performClick()
@@ -35,7 +36,7 @@ class GuidedBip85FlowTest {
         val refs=listOf("bc1qgt7wkrnz232usu755nn3e7g0glu7tje74cq42w","bc1q9cd5r8uutpdxwc9g9x2f58qy66e02020rrkdf6","bc1q6n7vyae7c7ymsc3l27medxauyk5cr38sqjrtxl")
         refs.forEachIndexed { i,a -> compose.onNodeWithText("BlueWallet receive address $i").performScrollTo().performTextInput(a) }
         compose.onNodeWithText("Compare three addresses").performScrollTo().performClick()
-        compose.onNodeWithText("References checked in this session. Record the BlueWallet version in your report.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("References checked in this session · BlueWallet 8.0.4. Record this result with the recovery card.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Recreate · Viagem · #0").performScrollTo().performClick()
         compose.onNodeWithText("Reveal child phrase").performScrollTo().performClick()
         compose.onNodeWithText("prosper short ramp prepare exchange stove life snack client enough purpose fold").performScrollTo().assertIsDisplayed()

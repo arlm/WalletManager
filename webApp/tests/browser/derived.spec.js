@@ -20,6 +20,7 @@ async function open(page) {
 }
 async function reserve(page, name) {
   await page.getByLabel("Wallet name", { exact: true }).fill(name);
+  await page.getByLabel("Recovery destination version", { exact: true }).fill("8.0.4");
   await page
     .getByRole("button", { name: "Review recovery", exact: true })
     .click();
@@ -57,6 +58,10 @@ for (const theme of ["light", "dark"])
     await expect(page.getByRole("status").last()).toContainText(
       "References checked",
     );
+    const resultDownload = page.waitForEvent("download");
+    await page.getByRole("button", {name:"Export rehearsal result",exact:true}).click();
+    const result = JSON.parse(readFileSync(await(await resultDownload).path()));
+    expect(result.destination).toBe("BlueWallet");expect(result.consumerVersion).toBe("8.0.4");expect(result.references).toEqual(fixtures.cases[0].references);
     const d = page.waitForEvent("download");
     await page
       .getByRole("button", {
