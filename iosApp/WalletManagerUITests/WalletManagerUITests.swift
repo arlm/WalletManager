@@ -163,6 +163,36 @@ final class WalletManagerUITests: XCTestCase {
         reach(reveal);reveal.tap();reach(mnemonic)
         XCTAssertEqual(mnemonic.label,"prosper short ramp prepare exchange stove life snack client enough purpose fold")
     }
+    func testProjectInvoicePersistsCancellationAndWatchOnlyNeedsNoRoot() {
+        let app = startApp()
+        app.buttons["Enter Mnemonic"].firstMatch.tap()
+        enterWords(Array(repeating: "abandon", count: 11).joined(separator: " ") + " about", app: app)
+        app.buttons["importMnemonic"].tap(); app.buttons["Open Accounts"].tap()
+        app.buttons["New account"].tap(); app.textFields["Account name"].tap(); app.textFields["Account name"].typeText("Freelas")
+        app.buttons["Create account"].tap()
+        let invoice = app.buttons["New invoice"]
+        for _ in 0..<8 { if invoice.isHittable { break }; app.swipeUp() }
+        invoice.tap(); app.textFields["Invoice label"].tap(); app.textFields["Invoice label"].typeText("Invoice fixture")
+        app.textFields["Amount in satoshis (optional)"].tap(); app.textFields["Amount in satoshis (optional)"].typeText("1000")
+        app.buttons["Create invoice"].tap()
+        XCTAssertTrue(app.staticTexts["receiveAddress"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["receiveAddress"].label.contains("?amount=0.00001000"))
+        app.buttons["receiveAddressDone"].tap()
+        let cancel = app.buttons["Cancel invoice"]
+        for _ in 0..<12 { if cancel.isHittable { break }; app.swipeUp() }
+        cancel.tap()
+        let cancelled = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'cancelled'")).firstMatch
+        XCTAssertTrue(cancelled.waitForExistence(timeout: 5))
+        capture(app,name:"project-invoice-cancelled")
+        app.terminate(); app.launch()
+        openRoute("Bitcoin accounts",app:app)
+        let watch = app.buttons["Watch-only / Travel"].firstMatch
+        XCTAssertTrue(watch.waitForExistence(timeout:5)); watch.tap()
+        XCTAssertTrue(app.textFields["Receive descriptor"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.staticTexts["Highest issued receive index"].exists)
+        XCTAssertTrue(app.staticTexts["Highest issued change index"].exists)
+        capture(app,name:"watch-only-without-root")
+    }
     func testFreelasAccountsAddressesRecoveryAndRestart() {
         let app = startApp()
         app.buttons["Enter Mnemonic"].firstMatch.tap()
