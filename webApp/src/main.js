@@ -1,3 +1,4 @@
+import { watchScreen } from './watch-screen.js';
 import { derivedScreen } from './derived-screen.js';
 import { accountScreen } from './account-screen.js';
 import QRCode from 'qrcode';
@@ -22,6 +23,7 @@ const routes = [
   ['Input', 'mnemonic', 'Enter Mnemonic'], ['Input', 'scan', 'Scan QR-Code'],
   ['Accounts', 'wallet-accounts', 'Bitcoin accounts'],
   ['Accounts', 'derived', 'Derived wallets'],
+  ['Accounts', 'watch', 'Watch-only / Travel'],
   ['Advanced', 'seedqr', 'SeedQR Creation'], ['Advanced', 'child', 'Derived wallet (BIP85)'],
   ['Advanced', 'hd', 'HD Wallet'], ['Advanced', 'accounts', 'Accounts'],
   ['Advanced', 'segwit', 'SegWit Keys'], ['Advanced', 'native', 'P2WPKH Accounts'],
@@ -39,6 +41,7 @@ const icons = {
   mnemonic: 'M4 5h16v14H4z M8 9h8 M8 13h5',
   scan: 'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5 M7 12h10',
   seedqr: 'M3 3h6v6H3z M15 3h6v6h-6z M3 15h6v6H3z M15 15h2v2h-2z M19 19h2v2h-2z M19 13h2v4 M13 19h4v2',
+  watch: 'M3 6h18v14H3z M15 11h6v5h-6z',
   derived: 'M14 4a5 5 0 1 1-3 9L4 20H1v-3l7-7a5 5 0 0 1 6-6z',
   child: 'M14 4a5 5 0 1 1-3 9L4 20H1v-3l7-7a5 5 0 0 1 6-6z M16 7h.01',
   hd: 'M10 3h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z M12 7v5 M5 17v-5h14v5 M12 12v5',
@@ -160,7 +163,12 @@ function render() {
   if (route === 'mnemonic') mnemonicScreen();
   else if (route === 'wallet-accounts') {
     heading('BITCOIN ACCOUNTS', 'Bitcoin accounts', 'Create accounts and public receiving addresses with a recovery card.');
-    if (requireWallet()) { const version = renderVersion; accountScreen({ main, wallet, testnet, showQR, refresh: render, bindNetwork, networkControl, isCurrent: () => version === renderVersion }); }
+    if (requireWallet()) { const version = renderVersion; disposeScreen = accountScreen({ main, wallet, testnet, showQR, refresh: render, bindNetwork, networkControl, isCurrent: () => version === renderVersion }); }
+  }
+  else if (route === 'watch') {
+    heading('PUBLIC ACCOUNT', 'Watch-only / Travel', 'Follow addresses and close a travel wallet without spending keys.');
+    main.innerHTML += networkControl(); bindNetwork(render);
+    const version = renderVersion; disposeScreen = watchScreen(main, testnet, () => version === renderVersion);
   }
   else if (route === 'hd') hdScreen();
   else if (route === 'scan') scanScreen();
@@ -180,6 +188,7 @@ function requireWallet() {
   return false;
 }
 function networkControl() {
+  if (!wallet) return `<div class="network-row"><span>Bitcoin network</span><label class="switch-label">Mainnet<md-switch id="network" aria-label="Use testnet" ${testnet ? 'selected' : ''}></md-switch>Testnet3</label></div><p>Public account · ${testnet ? 'Testnet3' : 'Mainnet'}. No mnemonic needed.</p>`;
   return `<div class="network-row"><span>Bitcoin network</span><label class="switch-label">Mainnet<md-switch id="network" aria-label="Use testnet" ${testnet ? 'selected' : ''}></md-switch>Testnet</label></div><p class="notice">${wallet.mode === 'bip39' ? 'Standard BIP39 seed' : 'Android compatible entropy'} · ${testnet ? 'Testnet' : 'Mainnet'}. ${wallet.mode === 'bip39' ? 'BIP39 passphrase is applied when importing.' : 'Produces different keys from standard BIP39 wallets.'}</p>`;
 }
 function bindNetwork(refresh) {

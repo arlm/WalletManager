@@ -61,6 +61,8 @@ export function derivedScreen({ main, wallet, showQR, isCurrent }) {
     return () => {};
   }
   const name = input("Wallet name");
+  button("Travel wallet", () => { name.value = "Travel"; });
+  node("p", 'Create and rehearse this derived wallet in the offline parent environment. Import only the child into the travel phone; never transfer the parent there. If the parent was already on that phone, clearing the session cannot prove that no copies remain. In the child wallet, export public account descriptors to Watch-only / Travel. Fund only the intended budget; it is not a key-enforced limit. On return, review balance and pending invoices before archiving.');
   const network = input("Use testnet", "checkbox");
   const pass = input(
     "Child passphrase (optional, independent from parent)",

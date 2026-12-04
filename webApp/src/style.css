@@ -157,3 +157,12 @@ dialog::backdrop { background: #0006; }
 #account-editor:not(:empty) { border-top: 1px solid var(--md-sys-color-outline-variant); margin-top: 24px; padding-top: 24px; }
 #account-editor md-outlined-text-field { display: block; margin-block: 16px; width: 100%; }
 #account-list section > md-outlined-button { margin: 8px 8px 8px 0; }
+
+/* Public account fields use the same spacing and focus tokens as account forms. */
+.watch-panel { --wm-field-gap: 16px; --wm-checkbox-size: 24px; }
+.watch-panel > md-outlined-text-field { display: block; margin-block: var(--wm-field-gap); }
+.watch-panel > md-outlined-button { margin: 8px 8px 0 0; }
+.watch-review { display: flex; align-items: flex-start; gap: 12px; margin-block: var(--wm-field-gap); }
+.watch-review input[type=checkbox] { width: var(--wm-checkbox-size); min-width: var(--wm-checkbox-size); height: var(--wm-checkbox-size); min-height: var(--wm-checkbox-size); padding: 0; margin: 0; accent-color: var(--md-sys-color-primary); }
+.watch-review label { margin: 0; font-size: 14px; line-height: 24px; }
+.skip-link:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; }
