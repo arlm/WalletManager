@@ -511,7 +511,7 @@ private struct WatchOnlyForm: View {
     }
     private func field(_ title: String, text: Binding<String>) -> some View {
         VStack(alignment:.leading,spacing:4) {
-            Text(title).font(.caption).foregroundStyle(.primary).accessibilityHidden(true)
+            Text(title).font(.caption).foregroundStyle(.primary)
             TextField("",text:text).accessibilityLabel(title).frame(minHeight:44)
         }
     }
