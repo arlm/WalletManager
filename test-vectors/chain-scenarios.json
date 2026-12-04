@@ -14,7 +14,8 @@
       "confirmed": 0,
       "unconfirmed": 0,
       "payment": "not observed",
-      "canClose": true
+      "canClose": true,
+      "branch": 0
     },
     {
       "name": "partial",
@@ -27,7 +28,8 @@
       "confirmed": 1000,
       "unconfirmed": 0,
       "payment": "partial",
-      "canClose": false
+      "canClose": false,
+      "branch": 0
     },
     {
       "name": "excess",
@@ -40,7 +42,8 @@
       "confirmed": 3000,
       "unconfirmed": 0,
       "payment": "excess",
-      "canClose": false
+      "canClose": false,
+      "branch": 0
     },
     {
       "name": "pending",
@@ -53,7 +56,8 @@
       "confirmed": 0,
       "unconfirmed": 2000,
       "payment": "unconfirmed",
-      "canClose": false
+      "canClose": false,
+      "branch": 0
     },
     {
       "name": "spent",
@@ -66,7 +70,8 @@
       "confirmed": 0,
       "unconfirmed": 0,
       "payment": "confirmed",
-      "canClose": true
+      "canClose": true,
+      "branch": 0
     },
     {
       "name": "reorg_removed",
@@ -79,7 +84,8 @@
       "confirmed": 0,
       "unconfirmed": 0,
       "payment": "not observed",
-      "canClose": true
+      "canClose": true,
+      "branch": 0
     },
     {
       "name": "deposit_after_archive",
@@ -92,6 +98,21 @@
       "confirmed": 2000,
       "unconfirmed": 0,
       "payment": "confirmed",
+      "canClose": false,
+      "branch": 0
+    },
+    {
+      "name": "change_balance",
+      "branch": 1,
+      "funded": 1000,
+      "spent": 0,
+      "pendingFunded": 0,
+      "pendingSpent": 0,
+      "transactions": 1,
+      "pendingTransactions": 0,
+      "confirmed": 1000,
+      "unconfirmed": 0,
+      "payment": "not observed",
       "canClose": false
     }
   ]

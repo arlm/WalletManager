@@ -39,7 +39,8 @@ object ChainReader {
         fun fetch(path: String): String { check(!Thread.currentThread().isInterrupted); return get("$base/$path").also { check(!Thread.currentThread().isInterrupted); require(it.length <= 100000) } }
         require(fetch("block-height/0").trim() == genesis[if (pair[0].testnet) 1 else 0]) { "Server belongs to a different network." }
         val tip = fetch("blocks/tip/hash").trim(); require(tip.matches(Regex("[0-9a-f]{64}")))
-        val height = requireNotNull(fetch("blocks/tip/height").trim().toIntOrNull()); require(height >= 0)
+        val heightText = fetch("blocks/tip/height").trim(); require(heightText.matches(Regex("0|[1-9][0-9]*")))
+        val height = requireNotNull(heightText.toIntOrNull()); require(height >= 0)
         val rows = mutableListOf<AddressActivity>()
         for (branch in 0..1) {
             var gap = 0; var index = 0

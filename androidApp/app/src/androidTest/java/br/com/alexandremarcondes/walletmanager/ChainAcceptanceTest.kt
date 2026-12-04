@@ -23,8 +23,8 @@ class ChainAcceptanceTest {
     }
     @Test fun sharedChainStatesMigrationAndLookahead() {
         val f=fixture("chain-scenarios");val pair=pair();val address=pair[0].address(0);val cases=f.getJSONArray("cases")
-        repeat(cases.length()) { n -> val c=cases.getJSONObject(n)
-            val result=ChainReader.scan(pair,"https://example.com/api",listOf(0,0),2) { reply(c,it,address) }
+        repeat(cases.length()) { n -> val c=cases.getJSONObject(n); val active=pair[c.getInt("branch")].address(0)
+            val result=ChainReader.scan(pair,"https://example.com/api",listOf(0,0),2) { reply(c,it,active) }
             assertEquals(c.getLong("confirmed"),result.confirmed);assertEquals(c.getLong("unconfirmed"),result.unconfirmed);assertEquals(c.getBoolean("canClose"),result.canClose(0))
             assertEquals(c.getString("payment"),ProjectInvoice(0,"Fixture",f.getLong("expectedSats"),0).paymentState(result.rows.first { it.address==address }))
         }

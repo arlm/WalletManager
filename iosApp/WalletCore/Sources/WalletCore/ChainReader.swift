@@ -61,8 +61,9 @@ public enum ChainReader {
         func string(_ path: String) async throws -> String { String(decoding: try await fetch(path), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
         guard try await string("block-height/0") == genesis[pair[0].testnet ? 1 : 0] else { throw DerivationError.invalid("Server belongs to a different network.") }
         let tip = try await string("blocks/tip/hash")
-        guard tip.range(of: #"^[a-f0-9]{64}$"#, options: .regularExpression) != nil,
-              let height = Int(try await string("blocks/tip/height")), height >= 0 else { throw DerivationError.invalid("Invalid chain tip.") }
+        let heightText = try await string("blocks/tip/height")
+        guard heightText.range(of: #"^(0|[1-9][0-9]*)$"#, options: .regularExpression) != nil, tip.range(of: #"^[a-f0-9]{64}$"#, options: .regularExpression) != nil,
+              let height = Int(heightText), height >= 0 else { throw DerivationError.invalid("Invalid chain tip.") }
         var rows: [AddressActivity] = []
         for branch in 0...1 {
             var gap = 0, index = 0

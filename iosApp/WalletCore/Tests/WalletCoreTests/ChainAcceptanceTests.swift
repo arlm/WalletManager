@@ -3,6 +3,7 @@ import XCTest
 
 private struct ChainCase: Decodable, Sendable {
     let name: String
+    let branch: Int
     let funded, spent, pendingFunded, pendingSpent, confirmed, unconfirmed: Int64
     let transactions, pendingTransactions: Int
     let payment: String
@@ -33,7 +34,8 @@ final class ChainAcceptanceTests: XCTestCase {
     func testSharedChainStatesAndMetadataMigration() async throws {
         let f = try JSONDecoder().decode(ChainCases.self,from:data("chain-scenarios")), pair = try pair(), address = try self.pair()[0].address(0)
         for c in f.cases {
-            let result = try await ChainReader.scan(pair:pair,endpoint:"https://example.com/api",through:[0,0],lookahead:2,get:{ url in try Self.reply(c,url,address) })
+            let active = try pair[c.branch].address(0)
+            let result = try await ChainReader.scan(pair:pair,endpoint:"https://example.com/api",through:[0,0],lookahead:2,get:{ url in try Self.reply(c,url,active) })
             XCTAssertEqual(result.confirmed,c.confirmed,c.name); XCTAssertEqual(result.unconfirmed,c.unconfirmed,c.name)
             XCTAssertEqual(result.canClose(openInvoices:0),c.canClose,c.name)
             let invoice = ProjectInvoice(index:0,label:"Fixture",amountSats:f.expectedSats,createdAt:0,state:"open")
@@ -42,6 +44,9 @@ final class ChainAcceptanceTests: XCTestCase {
         let raw = try JSONSerialization.jsonObject(with:data("projects-watch")) as! [String:Any]
         let migrated = try WatchAccountMetadata.decode(JSONSerialization.data(withJSONObject:raw["watch"]!),testnet:false)
         XCTAssertEqual(migrated.version,2); XCTAssertEqual(migrated.lookahead,20)
+        var malformed = try JSONSerialization.jsonObject(with:migrated.encoded()) as! [String:Any]
+        malformed["version"] = true
+        XCTAssertThrowsError(try WatchAccountMetadata.decode(JSONSerialization.data(withJSONObject:malformed),testnet:false))
         var custom=migrated;custom.lookahead=40
         XCTAssertEqual(try WatchAccountMetadata.decode(custom.encoded(),testnet:false).lookahead,40)
         custom.lookahead=101;XCTAssertThrowsError(try custom.validate(testnet:false))

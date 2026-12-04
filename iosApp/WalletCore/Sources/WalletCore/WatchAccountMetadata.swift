@@ -33,7 +33,8 @@ public struct WatchAccountMetadata: Codable, Equatable, Sendable {
     }
     public static func decode(_ data: Data, testnet: Bool) throws -> Self {
         guard data.count <= 10000, var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw DerivationError.invalid("Invalid watch metadata fields.") }
-        let version = object["version"] as? Int
+        guard let number = object["version"] as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(), number.doubleValue == Double(number.intValue) else { throw DerivationError.invalid("Invalid watch metadata version.") }
+        let version = number.intValue
         let fields = Set(["format","version","network","receive","change","through","budget","endpoint","archived","archiveReason"])
         guard (version == 1 && Set(object.keys) == fields) || (version == 2 && Set(object.keys) == fields.union(["lookahead"])) else { throw DerivationError.invalid("Invalid watch metadata fields.") }
         if version == 1 { object["version"] = 2; object["lookahead"] = 20 }
