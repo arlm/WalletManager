@@ -45,6 +45,9 @@ test('watch-only works without root, closure requires a fresh complete zero scan
   await page.getByRole('button',{name:'Synchronize declared range',exact:true}).click();
   await expect(page.getByRole('status').last()).toContainText('0 confirmed sats');
   await page.getByLabel('I reviewed all outstanding invoices and expect no further payments.',{exact:true}).check();
+  const exported=page.waitForEvent('download');await page.getByRole('button',{name:'Export watch metadata',exact:true}).click();
+  const watch=JSON.parse(readFileSync(await(await exported).path()));expect(watch.version).toBe(2);expect(watch.lookahead).toBe(20);
+  await page.getByLabel('I saved the exported watch metadata and separate recovery card.',{exact:true}).check();
   await page.getByRole('button',{name:'Archive after checking',exact:true}).click();await expect(page.getByRole('status').last()).toContainText('Archived after checking declared range');
   await page.reload();await expect(page.getByRole('status').last()).toContainText('Archived.');
   await page.getByRole('button',{name:'Archive after checking',exact:true}).click();await expect(page.getByRole('status').last()).toContainText('Synchronize again');
@@ -78,4 +81,29 @@ test('account import preview is cancellable and only confirmation mutates storag
  await page.getByRole('button',{name:'Cancel metadata import',exact:true}).click();
  await input.setInputFiles([]);await input.setInputFiles(file);await page.getByRole('button',{name:'Confirm metadata import',exact:true}).click();
  await expect(page.getByText('Invoice #0 · Invoice 1 · 123456789 sats · open · Payment unknown',{exact:true})).toBeVisible();
+});
+test('archived account detects a late deposit and rescan after reorg changes payment state',async({page})=>{
+ let phase='empty';const first=fixture.addresses[0][0];
+ await page.route('https://late-fixture.example/**',async route=>{const path=new URL(route.request().url()).pathname;const address=path.split('/').at(-1);const funded=address===first&&phase==='paid'?2000:0;
+ const body=path.endsWith('block-height/0')?'000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f':path.endsWith('blocks/tip/hash')?(phase==='paid'?'b':'a').repeat(64):path.endsWith('blocks/tip/height')?'800001':JSON.stringify({address,chain_stats:{funded_txo_sum:funded,spent_txo_sum:0,tx_count:funded?1:0},mempool_stats:{funded_txo_sum:0,spent_txo_sum:0,tx_count:0}});await route.fulfill({status:200,body});});
+ await page.goto('/#watch');for(const [i,label] of ['Receive descriptor','Change descriptor'].entries())await page.getByLabel(label,{exact:true}).fill(fixture.descriptors[i]);
+ await page.getByLabel('Discovery lookahead (1–100)',{exact:true}).fill('2');await page.getByLabel('HTTPS Esplora endpoint (optional)',{exact:true}).fill('https://late-fixture.example/api');
+ await page.getByLabel('Travel budget in satoshis (optional)',{exact:true}).fill('5000');
+ const sync=async()=>{await page.getByRole('button',{name:'Synchronize declared range',exact:true}).click();await expect(page.getByRole('status').last()).toContainText('height 800001');};
+ await sync();await page.getByLabel('I reviewed all outstanding invoices and expect no further payments.',{exact:true}).check();
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export watch metadata',exact:true}).click();await download;
+ await page.getByLabel('I saved the exported watch metadata and separate recovery card.',{exact:true}).check();await page.getByRole('button',{name:'Archive after checking',exact:true}).click();await expect(page.getByRole('status').last()).toContainText('Archived after checking');
+ phase='paid';await sync();await expect(page.getByRole('status').last()).toContainText('2000 confirmed sats');await expect(page.getByRole('status').last()).toContainText('Archived account has activity');
+ const observation=page.waitForEvent('download');await page.getByRole('button',{name:'Export funding observation',exact:true}).click();const receipt=JSON.parse(readFileSync(await(await observation).path()));expect(receipt.plannedSats).toBe('5000');expect(receipt.observedReceiveSats).toBe(2000);expect(receipt.height).toBe(800001);
+ await page.getByLabel('I reviewed all outstanding invoices and expect no further payments.',{exact:true}).check();await page.getByRole('button',{name:'Archive after checking',exact:true}).click();await expect(page.getByRole('status').last()).toContainText('Synchronize again');
+ phase='reorg';await sync();await expect(page.getByRole('status').last()).toContainText('0 confirmed sats');await expect(page.getByText(/Observed receive-side receipts: 0 sats/)).toBeVisible();
+ await page.getByLabel('HTTPS Esplora endpoint (optional)',{exact:true}).fill('https://other.example/api');await expect(page.getByRole('status').last()).toContainText('Changed settings');await expect(page.getByText(/Observed receive-side receipts:/)).toHaveCount(0);
+});
+
+test('watch keyboard navigation and 200 percent text retain labels and responsive layout',async({page},info)=>{
+ await page.goto('/#watch');await page.addStyleTag({content:'html {font-size:200% !important;}'});
+ const receive=page.getByLabel('Receive descriptor',{exact:true});await receive.focus();await expect(receive).toBeFocused();
+ await page.keyboard.press('Tab');await expect(page.getByLabel('Change descriptor',{exact:true})).toBeFocused();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path:`screenshots/${info.project.name}-watch-large-text.png`,fullPage:true});
 });

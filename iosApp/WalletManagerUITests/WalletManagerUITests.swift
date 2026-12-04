@@ -7,7 +7,7 @@ final class WalletManagerUITests: XCTestCase {
     private func startApp(dark: Bool = false, largeText: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         if dark { app.launchArguments += ["-AppleInterfaceStyle", "Dark"] }
-        if largeText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", largeText ? "UICTContentSizeCategoryAccessibilityXXXL" : "UICTContentSizeCategoryL"]
         app.launchEnvironment["WALLETMANAGER_TEST_METADATA_DIRECTORY"] = UUID().uuidString
         app.launch()
         return app
@@ -26,12 +26,16 @@ final class WalletManagerUITests: XCTestCase {
         app.buttons["Add Words"].tap()
     }
     private func openRoute(_ name: String, app: XCUIApplication) {
-        if !app.buttons[name].firstMatch.isHittable {
-            let sidebar = app.buttons["Show Sidebar"]
-            if sidebar.exists { sidebar.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tap() }
-        }
         let item = app.buttons[name].firstMatch
-        for _ in 0..<8 { if item.isHittable { break }; app.swipeUp() }
+        if !item.isHittable {
+            let sidebar = app.buttons["Show Sidebar"]
+            if sidebar.exists && sidebar.isHittable { sidebar.tap() }
+            else { let back=app.navigationBars.buttons.firstMatch; if back.exists && back.isHittable { back.tap() } }
+        }
+        let scroll = app.collectionViews.firstMatch
+        for _ in 0..<14 { if item.exists && item.isHittable { break }; if scroll.exists { scroll.swipeUp() } else { app.swipeUp() } }
+        if !item.isHittable { for _ in 0..<14 { if item.exists && item.isHittable { break }; if scroll.exists { scroll.swipeDown() } else { app.swipeDown() } } }
+        XCTAssertTrue(item.exists && item.isHittable,"Cannot open native route: \(name)")
         item.tap()
     }
     // Guided physical optical rehearsal. The operator opens Import wallet → Scan with an empty
@@ -231,10 +235,11 @@ final class WalletManagerUITests: XCTestCase {
             openRoute("Bitcoin accounts", app: app)
             app.buttons["Watch-only / Travel"].firstMatch.tap()
             func reach(_ element: XCUIElement) {
-                for _ in 0..<18 {
-                    if element.isHittable && element.frame.minY > 110 && element.frame.maxY < app.frame.height - 70 { return }
-                    app.swipeUp()
-                }
+                let scroll = app.collectionViews.firstMatch
+                func visible() -> Bool { element.exists && element.isHittable && element.frame.minY > 190 && element.frame.maxY < app.frame.height - 70 }
+                for _ in 0..<24 { if visible() { return }; scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.45)).press(forDuration:0.05,thenDragTo:scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.10))) }
+                for _ in 0..<24 { if visible() { return }; scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.20)).press(forDuration:0.05,thenDragTo:scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.55))) }
+                XCTAssertTrue(visible(), "Cannot reach watch control")
             }
             let descriptors = ["wpkh([bebcd9eb/84'/0'/0']xpub6DQmn5qiDuN3cYvVLp1JMVJaSS9PVGY6B2SBUKKeNutc4gxng24hksmqTNnMgg5S6NLe4u3Gk8mwDgbrFtdcnh2wtEf6tjTxzf2Quk2dS5s/0/*)#dcqpaskw", "wpkh([bebcd9eb/84'/0'/0']xpub6DQmn5qiDuN3cYvVLp1JMVJaSS9PVGY6B2SBUKKeNutc4gxng24hksmqTNnMgg5S6NLe4u3Gk8mwDgbrFtdcnh2wtEf6tjTxzf2Quk2dS5s/1/*)#uv9qq9xk"]
             for (label, value) in zip(["Receive descriptor", "Change descriptor"], descriptors) {
@@ -258,13 +263,43 @@ final class WalletManagerUITests: XCTestCase {
             XCTAssertTrue(status.label.contains("height"), status.label)
             observations.append(["endpoint":source,"observedStatus":status.label])
             capture(app,name:source.contains("blockstream") ? "iphone-live-blockstream" : "iphone-live-mempool")
+            if !travel {
+                reach(endpoint); endpoint.tap(); endpoint.typeText("/changed")
+                reach(status)
+                expectation(for:NSPredicate(format:"label CONTAINS 'Balance unknown'"),evaluatedWith:status);waitForExpectations(timeout:5)
+                XCTAssertFalse(status.label.contains("0 confirmed sats"))
+                capture(app,name:"iphone-stale-balance-invalidated")
+            }
             if travel {
                 let scroll = app.collectionViews.firstMatch
                 func reveal(_ element: XCUIElement) {
-                    for _ in 0..<8 { if element.exists && element.isHittable && element.frame.minY > 190 && element.frame.maxY < app.frame.height - 70 { return }; scroll.swipeUp() }
-                    for _ in 0..<10 { if element.exists && element.isHittable && element.frame.minY > 190 && element.frame.maxY < app.frame.height - 70 { return }; scroll.swipeDown() }
+                    for _ in 0..<24 { if element.exists && element.isHittable && element.frame.minY > 190 && element.frame.maxY < app.frame.height - 70 { return }; scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.45)).press(forDuration:0.05,thenDragTo:scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.10))) }
+                    for _ in 0..<24 { if element.exists && element.isHittable && element.frame.minY > 190 && element.frame.maxY < app.frame.height - 70 { return }; scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.20)).press(forDuration:0.05,thenDragTo:scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.55))) }
+                    capture(app,name:"public-watch-unreachable-control")
+                    let diagnostic=XCTAttachment(string:app.debugDescription);diagnostic.name="public-watch-unreachable-tree";diagnostic.lifetime = .keepAlways;add(diagnostic)
                     XCTAssertTrue(element.exists && element.isHittable && element.frame.minY > 190 && element.frame.maxY < app.frame.height - 70)
                 }
+                let export = app.buttons["Export watch metadata"]; reveal(export); export.tap()
+                let exportAction = app.buttons["Export"].firstMatch
+                let saveAction = app.buttons["Save"].firstMatch
+                if exportAction.waitForExistence(timeout: 5) { exportAction.tap() }
+                else { XCTAssertTrue(saveAction.waitForExistence(timeout: 10)); saveAction.tap() }
+                let backup = app.switches["I saved the exported watch metadata and separate recovery card"]
+                reveal(backup); XCTAssertTrue(backup.isEnabled)
+                backup.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+                XCTAssertEqual(backup.value as? String,"1")
+                reveal(synchronize); synchronize.tap(); reveal(status)
+                let refreshed = NSPredicate { _,_ in
+                    guard status.exists else {
+                        scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.20)).press(forDuration:0.05,thenDragTo:scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.55)))
+                        return false
+                    }
+                    let value=status.label
+                    print("PUBLIC REFRESHED WATCH STATUS: \(value)")
+                    return !value.isEmpty && !value.contains("Synchronizing")
+                }
+                expectation(for:refreshed,evaluatedWith:status);waitForExpectations(timeout:180)
+                XCTAssertTrue(status.label.contains("height"),status.label)
                 let review = app.switches["I reviewed all outstanding invoices and expect no further payments"]
                 reveal(review)
                 // The SwiftUI accessibility switch includes the multiline label; tap its trailing thumb.
@@ -281,6 +316,19 @@ final class WalletManagerUITests: XCTestCase {
         let attachment = XCTAttachment(data:try JSONSerialization.data(withJSONObject:["fixture":"test-vectors/live-public-watch.json","rootOpened":false,"mockedHTTP":false,"observations":observations],options:[.prettyPrinted,.sortedKeys]),uniformTypeIdentifier:"public.json")
         attachment.name="iphone-live-provider-observations"; attachment.lifetime = .keepAlways; add(attachment)
         #endif
+    }
+    func testWatchAccessibilityAndStaleStatusAtLargestText() throws {
+        let app = startApp(dark:true,largeText:true)
+        openRoute("Bitcoin accounts",app:app);app.buttons["Watch-only / Travel"].firstMatch.tap()
+        let scroll = app.collectionViews.firstMatch
+        let fields = ["Receive descriptor","Change descriptor","Discovery lookahead (1–100)","HTTPS Esplora endpoint (optional)"]
+        for label in fields {
+            let field=app.textFields[label]
+            for _ in 0..<18 { if field.exists && field.isHittable { break };scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.45)).press(forDuration:0.05,thenDragTo:scroll.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.10))) }
+            XCTAssertTrue(field.exists && field.isHittable,"Missing accessible field: \(label)")
+        }
+        capture(app,name:"watch-largest-text-dark")
+        try app.performAccessibilityAudit(for:[.textClipped,.hitRegion,.contrast])
     }
     func testProjectInvoicePersistsCancellationAndWatchOnlyNeedsNoRoot() {
         let app = startApp()
@@ -308,8 +356,8 @@ final class WalletManagerUITests: XCTestCase {
         let watch = app.buttons["Watch-only / Travel"].firstMatch
         XCTAssertTrue(watch.waitForExistence(timeout:5)); watch.tap()
         XCTAssertTrue(app.textFields["Receive descriptor"].waitForExistence(timeout:5))
-        XCTAssertTrue(app.staticTexts["Highest issued receive index"].exists)
-        XCTAssertTrue(app.staticTexts["Highest issued change index"].exists)
+        XCTAssertTrue(app.textFields["Highest issued receive index"].exists)
+        XCTAssertTrue(app.textFields["Highest issued change index"].exists)
         capture(app,name:"watch-only-without-root")
     }
     func testFreelasAccountsAddressesRecoveryAndRestart() {

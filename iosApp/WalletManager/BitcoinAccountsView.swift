@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import UIKit
 import WalletCore
 
 struct MetadataDocument: FileDocument {
@@ -407,6 +408,9 @@ private struct WatchOnlyForm: View {
     @State private var change = ""
     @State private var receiveThrough = "0"
     @State private var changeThrough = "0"
+    @State private var lookahead = "20"
+    @State private var backupExported = false
+    @State private var backupConfirmed = false
     @State private var budget = ""
     @State private var endpoint = ""
     @State private var reason = ""
@@ -428,26 +432,27 @@ private struct WatchOnlyForm: View {
         #endif
         return WatchAccountFileStore(directory: directory, testnet: testnet)
     }
-    private var signature: String { [receive,change,receiveThrough,changeThrough,budget,endpoint].joined(separator: "\n") }
+    private var signature: String { [receive,change,receiveThrough,changeThrough,budget,endpoint,lookahead].joined(separator: "\n") }
     var body: some View {
         Form {
             Section("Connect a watch-only account") {
                 Text("Sharing descriptors exposes account addresses and history. No spending keys are needed. Queries send addresses to the chosen server. Keep one app responsible for issuing invoices.")
-                TextField("Receive descriptor", text: $receive).textInputAutocapitalization(.never).autocorrectionDisabled()
-                TextField("Change descriptor", text: $change).textInputAutocapitalization(.never).autocorrectionDisabled()
-                VStack(alignment: .leading) { Text("Highest issued receive index").font(.caption).foregroundStyle(.secondary); TextField("Receive index", text: $receiveThrough).keyboardType(.numberPad) }
-                VStack(alignment: .leading) { Text("Highest issued change index").font(.caption).foregroundStyle(.secondary); TextField("Change index", text: $changeThrough).keyboardType(.numberPad) }
-                Text("Declare the highest indices used in every app. Discovery includes a 20-address lookahead; it cannot prove no activity beyond the declared range.").font(.footnote)
-                TextField("Travel budget in satoshis (optional)", text: $budget).keyboardType(.numberPad)
-                TextField("HTTPS Esplora endpoint (optional)", text: $endpoint).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                field("Receive descriptor", text: $receive).textInputAutocapitalization(.never).autocorrectionDisabled()
+                field("Change descriptor", text: $change).textInputAutocapitalization(.never).autocorrectionDisabled()
+                field("Highest issued receive index", text: $receiveThrough).keyboardType(.numberPad)
+                field("Highest issued change index", text: $changeThrough).keyboardType(.numberPad)
+                field("Discovery lookahead (1–100)", text: $lookahead).keyboardType(.numberPad)
+                Text("Declare the highest indices used in every app. Discovery uses the configured lookahead; it cannot prove no activity beyond the declared range.").font(.footnote)
+                field("Travel budget in satoshis (optional)", text: $budget).keyboardType(.numberPad)
+                field("HTTPS Esplora endpoint (optional)", text: $endpoint).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 Button("Save watch-only account") { run { try save(); status = "Public account saved. Balance unknown until synchronized." } }
                 Button("Synchronize declared range") {
-                    snapshot = nil; busy = true; status = "Synchronizing receive and change addresses…"
+                    snapshot = nil; reviewed = false; busy = true; status = "Synchronizing receive and change addresses…"
                     syncTask = Task {
                         do {
                             let doc = try metadata(); try save()
                             let pair = try WatchDescriptor.pair(doc.receive, doc.change, testnet: testnet)
-                            let result = try await ChainReader.scan(pair: pair, endpoint: doc.endpoint, through: doc.through)
+                            let result = try await ChainReader.scan(pair: pair, endpoint: doc.endpoint, through: doc.through, lookahead: doc.lookahead)
                             snapshot = result
                             status = "\(result.confirmed) confirmed sats · \(result.unconfirmed) unconfirmed sats · height \(result.height) · \(result.checkedAt.formatted())" + (archived && result.rows.contains { $0.used } ? " · Archived account has activity. Review it." : "")
                         } catch { status = error.localizedDescription }
@@ -457,7 +462,12 @@ private struct WatchOnlyForm: View {
             }.disabled(!ready || busy)
             if !status.isEmpty { Section { Text(status).accessibilityIdentifier("watchStatus") } }
             if let snapshot {
-                Section("Observed receipts") {
+                Section("Funding and observed receipts") {
+                    Text("Planned funding: \(budget.isEmpty ? "Not specified" : budget) sats")
+                    Text("Observed receive-side receipts: \(snapshot.rows.filter { $0.branch == 0 }.reduce(Int64(0)) { $0 + $1.received }) sats at height \(snapshot.height). May include self-transfers; not net external funding.").font(.footnote)
+                    if let observation = try? JSONSerialization.data(withJSONObject: ["format":"walletmanager-funding-observation", "version":1, "network":testnet ? "testnet":"mainnet", "receive":receive, "plannedSats":budget.isEmpty ? NSNull():budget as Any, "observedReceiveSats":snapshot.rows.filter { $0.branch == 0 }.reduce(Int64(0)) { $0 + $1.received }, "source":snapshot.endpoint, "height":snapshot.height, "tip":snapshot.tip, "checkedAt":Int64(snapshot.checkedAt.timeIntervalSince1970 * 1000), "notice":"Server-reported historical receipts; may include self-transfers. Not net external funding, current balance or proof of closure."], options:[.sortedKeys]) {
+                        ShareLink("Export funding observation", item:String(decoding:observation,as:UTF8.self))
+                    }
                     ForEach(snapshot.rows.filter { $0.used }, id: \.address) { row in
                         Text("\(row.branch == 0 ? "Receive" : "Change") #\(row.index) · Received \(row.received) confirmed sats · \(row.pendingReceived) pending sats").font(.footnote)
                     }
@@ -467,9 +477,11 @@ private struct WatchOnlyForm: View {
             Section("Travel closure") {
                 Text("The budget is the amount you choose to fund, not a key-enforced limit. Transfer remaining funds in your spending wallet. Archiving is reversible and does not revoke keys or prevent future deposits.")
                 Toggle("I reviewed all outstanding invoices and expect no further payments", isOn: $reviewed)
-                TextField("Reason for archiving without verification", text: $reason)
+                if backupExported { Toggle("I saved the exported watch metadata and separate recovery card", isOn: $backupConfirmed) }
+                Text("Export watch metadata below and save the original recovery card separately before checked archival.").font(.footnote)
+                field("Reason for archiving without verification", text: $reason)
                 Button("Archive after checking") { run {
-                    guard reviewed, snapshot?.canClose(openInvoices: 0) == true else { throw DerivationError.invalid("Synchronize again: zero balance, no pending transactions and invoice review are required.") }
+                    guard reviewed, backupExported, backupConfirmed, snapshot?.canClose(openInvoices: 0) == true else { throw DerivationError.invalid("Synchronize again: zero balance, no pending transactions, invoice review and saved metadata/recovery card are required.") }
                     try save(archive: true, reason: "Checked declared range; no pending invoices reported.")
                     status = "Archived after checking declared range. Future deposits remain possible."
                 } }
@@ -477,27 +489,36 @@ private struct WatchOnlyForm: View {
                     guard !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw DerivationError.invalid("Enter why verification is incomplete.") }
                     try save(archive: true, reason: String(reason.prefix(200))); status = "Archived without verification. Balance and pending receipts are not cleared."
                 } }
-                Button("Reopen account") { run { try save(archive: false, reason: ""); snapshot = nil; status = "Reopened. Synchronize again." } }
+                Button("Reopen account") { run { try save(archive: false, reason: ""); snapshot = nil; reviewed = false; backupExported = false; backupConfirmed = false; status = "Reopened. Synchronize again." } }
             }.disabled(!ready || busy)
             Section("Public metadata") {
                 Button("Export watch metadata") { run { try save(); document = MetadataDocument(data: expected!); exporting = true } }
                 Button("Import watch metadata") { importing = true }
             }.disabled(!ready || busy)
         }
+        .scrollDismissesKeyboard(.interactively)
         .task { run { expected = try repository.load(); if let expected { apply(try WatchAccountMetadata.decode(expected, testnet: testnet)) }; ready = true } }
+        .onChange(of: status) { _, value in if UIAccessibility.isVoiceOverRunning { UIAccessibility.post(notification: .announcement, argument: value) } }
         .onDisappear { syncTask?.cancel() }
-        .onChange(of: signature) { _, _ in snapshot = nil; reviewed = false; status = "Changed settings. Balance unknown. Save and synchronize again." }
-        .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: "walletmanager-watch") { if case .failure = $0 { status = "Could not export metadata." } }
+        .onChange(of: signature) { _, _ in snapshot = nil; reviewed = false; backupExported = false; backupConfirmed = false; status = "Changed settings. Balance unknown. Save and synchronize again." }
+        .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: "walletmanager-watch-\(Int(Date().timeIntervalSince1970))") { switch $0 { case .success: backupExported = true; case .failure: status = "Could not export metadata." } }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in run {
             let url = try result.get(); let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
             guard (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 10000 else { throw DerivationError.invalid("Metadata too large.") }
             let doc = try WatchAccountMetadata.decode(Data(contentsOf: url), testnet: testnet)
-            apply(doc); snapshot = nil; status = "Import preview. Review descriptors, network and range, then save. Balance remains unknown."
+            apply(doc); snapshot = nil; reviewed = false; backupExported = false; backupConfirmed = false; status = "Import preview. Review descriptors, network and range, then save. Balance remains unknown."
         } }
+    }
+    private func field(_ title: String, text: Binding<String>) -> some View {
+        VStack(alignment:.leading,spacing:4) {
+            Text(title).font(.caption).foregroundStyle(.primary).accessibilityHidden(true)
+            TextField("",text:text).accessibilityLabel(title).frame(minHeight:44)
+        }
     }
     private func metadata() throws -> WatchAccountMetadata {
         func index(_ text: String) throws -> Int { guard text.range(of: #"^(0|[1-9][0-9]*)$"#, options: .regularExpression) != nil, let n = Int(text), (0...1979).contains(n) else { throw DerivationError.invalid("Use scan indices from 0 to 1979.") }; return n }
-        let doc = try WatchAccountMetadata(testnet: testnet, receive: receive.trimmingCharacters(in: .whitespacesAndNewlines), change: change.trimmingCharacters(in: .whitespacesAndNewlines), through: [index(receiveThrough),index(changeThrough)], budget: budget.isEmpty ? nil : budget, endpoint: endpoint, archived: archived, archiveReason: archived ? (reason.isEmpty ? "Imported archive" : String(reason.prefix(200))) : "")
+        guard let count = Int(lookahead), (1...100).contains(count), String(count) == lookahead else { throw DerivationError.invalid("Use a lookahead from 1 to 100.") }
+        let doc = try WatchAccountMetadata(testnet: testnet, receive: receive.trimmingCharacters(in: .whitespacesAndNewlines), change: change.trimmingCharacters(in: .whitespacesAndNewlines), through: [index(receiveThrough),index(changeThrough)], budget: budget.isEmpty ? nil : budget, endpoint: endpoint, archived: archived, archiveReason: archived ? (reason.isEmpty ? "Imported archive" : String(reason.prefix(200))) : "", lookahead: count)
         try doc.validate(testnet: testnet); return doc
     }
     private func save(archive: Bool? = nil, reason: String? = nil) throws {
@@ -507,7 +528,7 @@ private struct WatchOnlyForm: View {
         expected = try repository.save(expected: expected, metadata: doc); archived = doc.archived; self.reason = doc.archiveReason
     }
     private func apply(_ doc: WatchAccountMetadata) {
-        receive = doc.receive; change = doc.change; receiveThrough = String(doc.through[0]); changeThrough = String(doc.through[1]); budget = doc.budget ?? ""; endpoint = doc.endpoint; archived = doc.archived; reason = doc.archiveReason
+        receive = doc.receive; change = doc.change; receiveThrough = String(doc.through[0]); changeThrough = String(doc.through[1]); lookahead = String(doc.lookahead); budget = doc.budget ?? ""; endpoint = doc.endpoint; archived = doc.archived; reason = doc.archiveReason
     }
     private func run(_ action: () throws -> Void) { do { try action() } catch { status = error.localizedDescription } }
 }
