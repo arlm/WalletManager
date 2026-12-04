@@ -134,7 +134,11 @@ export function accountScreen({ main, wallet, testnet, showQR, refresh, bindNetw
     try {
       if (file.size > 8_000_000) throw new Error('Metadata file is too large.');
       const incoming = parseMetadata(await file.text(), wallet, testnet);
-      await update(current => ({ accounts: mergeAccounts(current, incoming), result: null }));
+      const preview = mergeAccounts(store.load(), incoming);
+      editor.replaceChildren(); element('h3', 'Review account metadata', editor);
+      element('p', `${incoming.length} incoming accounts · ${incoming.reduce((n,a)=>n+(a.workflow?.invoices.length||0),0)} invoices · ${preview.length} accounts after merge. Existing indices will not decrease. Nothing is saved until confirmation.`, editor);
+      button('Confirm metadata import', editor, () => update(current => ({ accounts: mergeAccounts(current, incoming), result: null })));
+      button('Cancel metadata import', editor, () => editor.replaceChildren());
     } catch (e) { report(e); }
   };
   return () => cleanups.forEach(cleanup => cleanup());

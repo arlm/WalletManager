@@ -62,9 +62,20 @@ test('project payment reconciliation preserves administrative cancellation',asyn
   });
   await open(page);
   await page.getByLabel('Restore account metadata',{exact:true}).setInputFiles({name:'projects.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture.metadata))});
+  await page.getByRole('button',{name:'Confirm metadata import',exact:true}).click();
   await page.getByRole('button',{name:'Cancel invoice',exact:true}).click();
   await page.getByText('Check invoice payments',{exact:true}).click();
   await page.getByLabel('Project HTTPS Esplora endpoint',{exact:true}).fill('https://project-fixture.example/api');
   await page.getByRole('button',{name:'Synchronize invoice payments',exact:true}).click();
   await expect(page.getByText('Invoice #0 · Invoice 1 · cancelled · Payment partial',{exact:true})).toBeVisible();
+});
+
+test('account import preview is cancellable and only confirmation mutates storage',async({page})=>{
+ await open(page);const input=page.getByLabel('Restore account metadata',{exact:true});
+ const file={name:'public-projects.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture.metadata))};
+ await input.setInputFiles(file);await expect(page.getByRole('heading',{name:'Review account metadata',exact:true})).toBeVisible();
+ await expect(page.getByText('Invoice #0 · Invoice 1 · 123456789 sats · open · Payment unknown',{exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Cancel metadata import',exact:true}).click();
+ await input.setInputFiles([]);await input.setInputFiles(file);await page.getByRole('button',{name:'Confirm metadata import',exact:true}).click();
+ await expect(page.getByText('Invoice #0 · Invoice 1 · 123456789 sats · open · Payment unknown',{exact:true})).toBeVisible();
 });

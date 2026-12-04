@@ -109,6 +109,8 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
     var shownAddress by remember { mutableStateOf<String?>(null) }
     var showQr by remember { mutableStateOf(false) }
     var storageError by remember { mutableStateOf(false) }
+    var pendingImport by remember { mutableStateOf<String?>(null) }
+    var importSummary by remember { mutableStateOf("") }
     var metadataMessage by remember { mutableStateOf("") }
     val exportFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) metadataMessage = runCatching {
@@ -120,10 +122,18 @@ private fun AccountList(wallet: Bip32, network: BitcoinNetwork, usesPassphrase: 
         if (uri != null) metadataMessage = runCatching {
             val bytes = requireNotNull(context.contentResolver.openInputStream(uri)).use { input -> val out = java.io.ByteArrayOutputStream(); val buffer = ByteArray(8192); var size = input.read(buffer); while (size >= 0) { require(out.size() + size <= 8_000_000); out.write(buffer, 0, size); size = input.read(buffer) }; out.toByteArray() }
             require(bytes.size <= 8_000_000)
-            accounts = store.importMetadata(bytes.decodeToString())
-            "Metadata restored. Receive indices never decrease."
+            val text = bytes.decodeToString()
+            val incoming = br.com.alexandremarcondes.walletmanager.data.AccountMetadata.decode(text, wallet.walletId, if (network == BitcoinNetwork.TESTNET) "testnet" else "mainnet")
+            br.com.alexandremarcondes.walletmanager.data.AccountMetadata.merge(accounts, incoming)
+            pendingImport = text
+            importSummary = "${incoming.size} incoming accounts · ${incoming.sumOf { it.workflow?.invoices?.size ?: 0 }} invoices. Existing indices will not decrease. Nothing is saved until confirmation."
+            "Import preview ready."
         }.getOrElse { "Could not restore metadata. Check wallet, network, format and labels." }
     }
+
+    if (pendingImport != null) AlertDialog(onDismissRequest = { pendingImport = null }, title = { Text("Review account metadata") }, text = { Text(importSummary) },
+        confirmButton = { TextButton(onClick = { metadataMessage = runCatching { accounts = store.importMetadata(requireNotNull(pendingImport)); pendingImport = null; "Metadata restored. Receive indices never decrease." }.getOrElse { "Could not restore metadata. Reopen this screen." } }) { Text("Confirm metadata import") } },
+        dismissButton = { TextButton(onClick = { pendingImport = null }) { Text("Cancel metadata import") } })
 
     fun save(items: List<WalletAccount>): Boolean {
         val ok = runCatching { store.save(accounts, items) }.getOrDefault(false)

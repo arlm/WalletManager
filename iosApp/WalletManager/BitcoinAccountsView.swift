@@ -60,6 +60,9 @@ private struct AccountListView: View {
     @State private var card: WalletAccount?
     @State private var exporting = false
     @State private var importing = false
+    @State private var showAccountImportPreview = false
+    @State private var pendingAccountImport: Data?
+    @State private var accountImportSummary = ""
     @State private var document = MetadataDocument(data: Data())
     private var repository: AccountFileStore {
         var directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("wallet_accounts_v1")
@@ -163,12 +166,20 @@ private struct AccountListView: View {
         .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: "walletmanager-metadata") { result in
             if case .failure = result { error = "Could not export metadata." }
         }
+        .alert("Review account metadata", isPresented: $showAccountImportPreview) {
+            Button("Confirm metadata import") { run { if let data = pendingAccountImport { accounts = try repository.importing(data) }; pendingAccountImport = nil } }
+            Button("Cancel metadata import", role: .cancel) { pendingAccountImport = nil }
+        } message: { Text(accountImportSummary) }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             run {
                 let url = try result.get(); let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
                 let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
                 guard size <= 8_000_000 else { throw DerivationError.invalid("Metadata file is too large.") }
-                accounts = try repository.importing(Data(contentsOf: url))
+                let data = try Data(contentsOf: url)
+                let incoming = try AccountMetadata.decode(data, walletId: engine.walletId, testnet: testnet)
+                _ = try AccountMetadata.merge(accounts, incoming)
+                accountImportSummary = "\(incoming.count) incoming accounts · \(incoming.reduce(0) { $0 + ($1.workflow?.invoices.count ?? 0) }) invoices. Existing indices will not decrease. Nothing is saved until confirmation."
+                pendingAccountImport = data; showAccountImportPreview = true
             }
         }
     }
