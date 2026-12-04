@@ -88,3 +88,25 @@ test('malformed chain heights reject the entire snapshot', async () => {
     await assert.rejects(scanAccount(pair,'https://example.com/api',[0,0],async url=>({ok:true,text:async()=>url.endsWith('block-height/0')?genesis[0]:url.endsWith('blocks/tip/hash')?'a'.repeat(64):height})),/height/);
   }
 });
+
+test('watch v1 migration preserves identity and configurable discovery in v2', async()=>{
+ const {parseWatch}=await import('../src/watch-metadata.js');
+ const {readFileSync}=await import('node:fs');
+ const f=JSON.parse(readFileSync(new URL('../../test-vectors/projects-watch.json',import.meta.url)));
+ const migrated=parseWatch(JSON.stringify(f.watch),false);assert.equal(migrated.version,2);assert.equal(migrated.lookahead,20);assert.deepEqual(migrated.through,[25,0]);
+ for(const lookahead of [1,40,100])assert.equal(parseWatch(JSON.stringify({...migrated,lookahead}),false).lookahead,lookahead);
+ for(const lookahead of [0,101,1.5,'40'])assert.throws(()=>parseWatch(JSON.stringify({...migrated,lookahead}),false));
+ assert.throws(()=>parseWatch(JSON.stringify({...migrated,version:3}),false));
+});
+test('shared chain scenarios cover mempool, reorg rescan, late deposits, cap and late cancellation',async()=>{
+ const {readFileSync}=await import('node:fs');const f=JSON.parse(readFileSync(new URL('../../test-vectors/chain-scenarios.json',import.meta.url)));
+ const {scanAccount,canClose,paymentStatus,genesis}=await import('../src/chain-reader.js');
+ const pair=parseDescriptorPair(...exportDescriptors(wallet,false,0),false), address=pair[0].address(0);
+ const zero={funded_txo_sum:0,spent_txo_sum:0,tx_count:0};
+ const reply=(c,url)=>url.endsWith('block-height/0')?genesis[0]:url.endsWith('blocks/tip/hash')?'a'.repeat(64):url.endsWith('blocks/tip/height')?'800000':JSON.stringify({address:url.split('/').at(-1),chain_stats:url.endsWith(address)?{funded_txo_sum:c.funded,spent_txo_sum:c.spent,tx_count:c.transactions}:zero,mempool_stats:url.endsWith(address)?{funded_txo_sum:c.pendingFunded,spent_txo_sum:c.pendingSpent,tx_count:c.pendingTransactions}:zero});
+ for(const c of f.cases){const result=await scanAccount(pair,'https://example.com/api',[0,0],async url=>({ok:true,text:async()=>reply(c,url)}),undefined,2);assert.equal(result.confirmed,c.confirmed,c.name);assert.equal(result.unconfirmed,c.unconfirmed,c.name);assert.equal(canClose(result,0),c.canClose,c.name);assert.equal(paymentStatus(result.rows.find(r=>r.address===address),f.expectedSats),c.payment,c.name);}
+ let tips=0;await assert.rejects(scanAccount(pair,'https://example.com/api',[0,0],async url=>({ok:true,text:async()=>url.endsWith('blocks/tip/hash')?(++tips===1?'a':'b').repeat(64):reply(f.cases[0],url)}),undefined,2),/tip changed/);
+ const controller=new AbortController();let lastTips=0;await assert.rejects(scanAccount(pair,'https://example.com/api',[0,0],async url=>({ok:true,text:async()=>{if(url.endsWith('blocks/tip/hash')&&++lastTips===2)controller.abort();return reply(f.cases[0],url);}}),controller.signal,2));
+ const fakePair=[{address:i=>'bc1qpublic'+i},{address:i=>'bc1qchange'+i}];
+ await assert.rejects(scanAccount(fakePair,'https://example.com/api',[0,0],async url=>({ok:true,text:async()=>url.includes('/address/')?JSON.stringify({address:url.split('/').at(-1),chain_stats:{funded_txo_sum:1,spent_txo_sum:0,tx_count:1},mempool_stats:zero}):reply(f.cases[0],url)}),undefined,2),/limit reached/);
+});

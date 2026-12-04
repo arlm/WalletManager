@@ -14,14 +14,16 @@ export function endpointURL(text) {
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) throw new Error('Use an HTTPS Esplora endpoint without credentials or query.');
   return url.href.replace(/\/$/, '');
 }
-export async function scanAccount(pair, endpoint, through, request = fetch, signal = undefined) {
+export async function scanAccount(pair, endpoint, through, request = fetch, signal = undefined, lookahead = 20) {
   endpoint = endpointURL(endpoint);
+  if (!Number.isInteger(lookahead) || lookahead < 1 || lookahead > 100) throw new Error("Use a lookahead from 1 to 100.");
   if (through.length !== 2 || through.some(n => !Number.isInteger(n) || n < 0 || n > 1979)) throw new Error('Scan range must be from 0 to 1979.');
   const get = async (path, json = false) => {
     signal?.throwIfAborted();
     let response;
     for (let attempt = 0; attempt < 3; attempt++) {
       response = await request(`${endpoint}/${path}`, { signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000), redirect: 'error', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      signal?.throwIfAborted();
       if (response.status !== 429 || attempt === 2) break;
       const retry = response.headers?.get?.('retry-after');
       const seconds = retry !== null && retry !== undefined && /^\d+$/.test(retry) ? Number(retry) : 30 * (attempt + 1);
@@ -34,7 +36,7 @@ export async function scanAccount(pair, endpoint, through, request = fetch, sign
       });
     }
     if (!response.ok) throw new Error(`Chain service HTTP ${response.status ?? 'error'}. Balance is unknown.`);
-    const raw = await response.text(); if (raw.length > 100000) throw new Error('Chain response too large.');
+    const raw = await response.text(); signal?.throwIfAborted(); if (raw.length > 100000) throw new Error('Chain response too large.');
     return json ? JSON.parse(raw) : raw.trim();
   };
   const testnet = pair[0].address(0).startsWith('tb1');
@@ -47,13 +49,15 @@ export async function scanAccount(pair, endpoint, through, request = fetch, sign
   const rows = [];
   for (let branch = 0; branch < 2; branch++) {
     let gap = 0, index = 0;
-    for (; index < 2000 && (index <= through[branch] || gap < 20); index++) {
+    for (; index < 2000 && (index <= through[branch] || gap < lookahead); index++) {
       const address = pair[branch].address(index), row = chainStats(await get(`address/${address}`, true), address);
       rows.push({...row, branch, index}); gap = row.used ? 0 : gap + 1;
     }
-    if (gap < 20 || index <= through[branch]) throw new Error('Discovery limit reached. Balance is incomplete; extend discovery in a compatible wallet.');
+    if (gap < lookahead || index <= through[branch]) throw new Error('Discovery limit reached. Balance is incomplete; extend discovery in a compatible wallet.');
   }
   if (await get('blocks/tip/hash') !== tip) throw new Error('Chain tip changed. Synchronize again.');
+  const received = rows.filter(r=>r.branch===0).reduce((n,r)=>n+r.received,0);
+  if (!Number.isSafeInteger(received)) throw new Error('Invalid aggregate receipts.');
   const confirmed = rows.reduce((n,r) => n+r.confirmed, 0), unconfirmed = rows.reduce((n,r) => n+r.unconfirmed, 0);
   if (![confirmed,unconfirmed].every(Number.isSafeInteger) || confirmed > MAX_SATS) throw new Error('Invalid aggregate balance.');
   return {endpoint, height, tip, checkedAt: Date.now(), confirmed, unconfirmed, pending: rows.some(r => r.pending), rows, complete: true};

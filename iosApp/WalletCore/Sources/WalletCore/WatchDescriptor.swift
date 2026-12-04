@@ -3,7 +3,7 @@ import CryptoKit
 import P256K
 
 /// Public BIP84 account descriptors only. No private-key parsing or spending API.
-public struct WatchDescriptor {
+public struct WatchDescriptor: Sendable {
     public let text: String, origin: String, xpub: String
     public let account: Int, branch: Int, testnet: Bool
     private let payload: Data

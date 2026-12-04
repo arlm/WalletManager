@@ -2,7 +2,8 @@ import Foundation
 
 public struct WatchAccountMetadata: Codable, Equatable, Sendable {
     public var format = "walletmanager-watch"
-    public var version = 1
+    public var version = 2
+    public var lookahead: Int = 20
     public var network: String
     public var receive: String, change: String
     public var through: [Int]
@@ -10,12 +11,13 @@ public struct WatchAccountMetadata: Codable, Equatable, Sendable {
     public var endpoint: String
     public var archived: Bool
     public var archiveReason: String
-    public init(testnet: Bool, receive: String, change: String, through: [Int], budget: String?, endpoint: String, archived: Bool = false, archiveReason: String = "") {
+    public init(testnet: Bool, receive: String, change: String, through: [Int], budget: String?, endpoint: String, archived: Bool = false, archiveReason: String = "", lookahead: Int = 20) {
+        self.lookahead = lookahead
         network = testnet ? "testnet" : "mainnet"; self.receive = receive; self.change = change; self.through = through
         self.budget = budget; self.endpoint = endpoint; self.archived = archived; self.archiveReason = archiveReason
     }
     public func validate(testnet: Bool) throws {
-        guard format == "walletmanager-watch", version == 1, network == (testnet ? "testnet" : "mainnet"),
+        guard format == "walletmanager-watch", version == 2, (1...100).contains(lookahead), network == (testnet ? "testnet" : "mainnet"),
               through.count == 2, through.allSatisfy({ (0...1979).contains($0) }), archiveReason.count <= 200,
               !archived || !archiveReason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw DerivationError.invalid("Invalid watch metadata.") }
         _ = try WatchDescriptor.pair(receive, change, testnet: testnet)
@@ -30,9 +32,12 @@ public struct WatchAccountMetadata: Codable, Equatable, Sendable {
         return try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])
     }
     public static func decode(_ data: Data, testnet: Bool) throws -> Self {
-        guard data.count <= 10000, let object = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              Set(object.keys) == Set(["format","version","network","receive","change","through","budget","endpoint","archived","archiveReason"]) else { throw DerivationError.invalid("Invalid watch metadata fields.") }
-        let doc = try JSONDecoder().decode(Self.self, from: data); try doc.validate(testnet: testnet); return doc
+        guard data.count <= 10000, var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw DerivationError.invalid("Invalid watch metadata fields.") }
+        let version = object["version"] as? Int
+        let fields = Set(["format","version","network","receive","change","through","budget","endpoint","archived","archiveReason"])
+        guard (version == 1 && Set(object.keys) == fields) || (version == 2 && Set(object.keys) == fields.union(["lookahead"])) else { throw DerivationError.invalid("Invalid watch metadata fields.") }
+        if version == 1 { object["version"] = 2; object["lookahead"] = 20 }
+        let doc = try JSONDecoder().decode(Self.self, from: JSONSerialization.data(withJSONObject: object)); try doc.validate(testnet: testnet); return doc
     }
 }
 /// Atomic, verified writes; snapshots are deliberately excluded.

@@ -33,24 +33,26 @@ object ChainReader {
         return AddressActivity(address, branch, index, confirmed, unconfirmed, funded, pendingFunded, pendingCount > 0, count + pendingCount > 0)
     }
     /** Call on an IO dispatcher, never on the UI thread. Aggregate stats do not need tx pagination. */
-    fun scan(pair: List<WatchDescriptor>, endpoint: String, through: List<Int>, get: (String) -> String = ::request): ChainSnapshot {
+    fun scan(pair: List<WatchDescriptor>, endpoint: String, through: List<Int>, lookahead: Int = 20, get: (String) -> String = ::request): ChainSnapshot {
         val base = endpoint(endpoint)
-        require(pair.size == 2 && through.size == 2 && through.all { it in 0..1979 })
-        fun fetch(path: String): String { check(!Thread.currentThread().isInterrupted); return get("$base/$path").also { require(it.length <= 100000) } }
+        require(lookahead in 1..100 && pair.size == 2 && through.size == 2 && through.all { it in 0..1979 })
+        fun fetch(path: String): String { check(!Thread.currentThread().isInterrupted); return get("$base/$path").also { check(!Thread.currentThread().isInterrupted); require(it.length <= 100000) } }
         require(fetch("block-height/0").trim() == genesis[if (pair[0].testnet) 1 else 0]) { "Server belongs to a different network." }
         val tip = fetch("blocks/tip/hash").trim(); require(tip.matches(Regex("[0-9a-f]{64}")))
         val height = requireNotNull(fetch("blocks/tip/height").trim().toIntOrNull()); require(height >= 0)
         val rows = mutableListOf<AddressActivity>()
         for (branch in 0..1) {
             var gap = 0; var index = 0
-            while (index < 2000 && (index <= through[branch] || gap < 20)) {
+            while (index < 2000 && (index <= through[branch] || gap < lookahead)) {
                 val address = pair[branch].address(index)
                 val row = stats(fetch("address/$address"), address, branch, index)
                 rows += row; gap = if (row.used) 0 else gap + 1; index++
             }
-            require(gap >= 20 && index > through[branch]) { "Discovery limit reached. Balance is incomplete." }
+            require(gap >= lookahead && index > through[branch]) { "Discovery limit reached. Balance is incomplete." }
         }
         require(fetch("blocks/tip/hash").trim() == tip) { "Chain tip changed. Synchronize again." }
+        var received = 0L
+        rows.filter { it.branch == 0 }.forEach { require(received <= 9007199254740991L - it.received) { "Invalid aggregate receipts." }; received += it.received }
         val confirmed = rows.sumOf { it.confirmed }; val unconfirmed = rows.sumOf { it.unconfirmed }
         require(confirmed <= MAX_SATOSHIS)
         return ChainSnapshot(base, tip, height, System.currentTimeMillis(), confirmed, unconfirmed, rows.any { it.pending }, rows)

@@ -36,9 +36,9 @@ public enum ChainReader {
         let chainCount = try number(chain,"tx_count"), memCount = try number(mem,"tx_count")
         return AddressActivity(address: address, branch: branch, index: index, confirmed: confirmed, unconfirmed: unconfirmed, received: funded, pendingReceived: pendingFunded, pending: memCount > 0, used: chainCount + memCount > 0)
     }
-    public static func scan(pair: [WatchDescriptor], endpoint text: String, through: [Int], get: (@Sendable (URL) async throws -> Data)? = nil) async throws -> ChainSnapshot {
+    public static func scan(pair: [WatchDescriptor], endpoint text: String, through: [Int], lookahead: Int = 20, get: (@Sendable (URL) async throws -> Data)? = nil) async throws -> ChainSnapshot {
         let base = try endpoint(text)
-        guard pair.count == 2, through.count == 2, through.allSatisfy({ (0...1979).contains($0) }) else { throw DerivationError.invalid("Use scan indices from 0 to 1979.") }
+        guard (1...100).contains(lookahead), pair.count == 2, through.count == 2, through.allSatisfy({ (0...1979).contains($0) }) else { throw DerivationError.invalid("Use scan indices from 0 to 1979.") }
         let request: @Sendable (URL) async throws -> Data = get ?? { url in
             var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 15)
             req.httpShouldHandleCookies = false
@@ -57,7 +57,7 @@ public enum ChainReader {
             }
             throw DerivationError.invalid("Chain service unavailable. Balance unknown.")
         }
-        func fetch(_ path: String) async throws -> Data { try Task.checkCancellation(); return try await request(base.appendingPathComponent(path)) }
+        func fetch(_ path: String) async throws -> Data { try Task.checkCancellation(); let data = try await request(base.appendingPathComponent(path)); try Task.checkCancellation(); return data }
         func string(_ path: String) async throws -> String { String(decoding: try await fetch(path), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
         guard try await string("block-height/0") == genesis[pair[0].testnet ? 1 : 0] else { throw DerivationError.invalid("Server belongs to a different network.") }
         let tip = try await string("blocks/tip/hash")
@@ -66,14 +66,19 @@ public enum ChainReader {
         var rows: [AddressActivity] = []
         for branch in 0...1 {
             var gap = 0, index = 0
-            while index < 2000 && (index <= through[branch] || gap < 20) {
+            while index < 2000 && (index <= through[branch] || gap < lookahead) {
                 let address = try pair[branch].address(index)
                 let row = try stats(await fetch("address/\(address)"), address: address, branch: branch, index: index)
                 rows.append(row); gap = row.used ? 0 : gap + 1; index += 1
             }
-            guard gap >= 20, index > through[branch] else { throw DerivationError.invalid("Discovery limit reached. Balance is incomplete.") }
+            guard gap >= lookahead, index > through[branch] else { throw DerivationError.invalid("Discovery limit reached. Balance is incomplete.") }
         }
         guard try await string("blocks/tip/hash") == tip else { throw DerivationError.invalid("Chain tip changed. Synchronize again.") }
+        var received: Int64 = 0
+        for row in rows where row.branch == 0 {
+            guard received <= 9_007_199_254_740_991 - row.received else { throw DerivationError.invalid("Invalid aggregate receipts.") }
+            received += row.received
+        }
         let confirmed = rows.reduce(Int64(0)) { $0 + $1.confirmed }, unconfirmed = rows.reduce(Int64(0)) { $0 + $1.unconfirmed }
         guard confirmed <= maximumSatoshis else { throw DerivationError.invalid("Invalid aggregate balance.") }
         return ChainSnapshot(endpoint: text, tip: tip, height: height, checkedAt: Date(), confirmed: confirmed, unconfirmed: unconfirmed, pending: rows.contains { $0.pending }, rows: rows)

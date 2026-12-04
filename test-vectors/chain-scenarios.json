@@ -1,0 +1,98 @@
+{
+  "format": "walletmanager-public-chain-scenarios",
+  "version": 1,
+  "expectedSats": 2000,
+  "cases": [
+    {
+      "name": "empty",
+      "funded": 0,
+      "spent": 0,
+      "pendingFunded": 0,
+      "pendingSpent": 0,
+      "transactions": 0,
+      "pendingTransactions": 0,
+      "confirmed": 0,
+      "unconfirmed": 0,
+      "payment": "not observed",
+      "canClose": true
+    },
+    {
+      "name": "partial",
+      "funded": 1000,
+      "spent": 0,
+      "pendingFunded": 0,
+      "pendingSpent": 0,
+      "transactions": 1,
+      "pendingTransactions": 0,
+      "confirmed": 1000,
+      "unconfirmed": 0,
+      "payment": "partial",
+      "canClose": false
+    },
+    {
+      "name": "excess",
+      "funded": 3000,
+      "spent": 0,
+      "pendingFunded": 0,
+      "pendingSpent": 0,
+      "transactions": 1,
+      "pendingTransactions": 0,
+      "confirmed": 3000,
+      "unconfirmed": 0,
+      "payment": "excess",
+      "canClose": false
+    },
+    {
+      "name": "pending",
+      "funded": 0,
+      "spent": 0,
+      "pendingFunded": 2000,
+      "pendingSpent": 0,
+      "transactions": 0,
+      "pendingTransactions": 1,
+      "confirmed": 0,
+      "unconfirmed": 2000,
+      "payment": "unconfirmed",
+      "canClose": false
+    },
+    {
+      "name": "spent",
+      "funded": 2000,
+      "spent": 2000,
+      "pendingFunded": 0,
+      "pendingSpent": 0,
+      "transactions": 2,
+      "pendingTransactions": 0,
+      "confirmed": 0,
+      "unconfirmed": 0,
+      "payment": "confirmed",
+      "canClose": true
+    },
+    {
+      "name": "reorg_removed",
+      "funded": 0,
+      "spent": 0,
+      "pendingFunded": 0,
+      "pendingSpent": 0,
+      "transactions": 0,
+      "pendingTransactions": 0,
+      "confirmed": 0,
+      "unconfirmed": 0,
+      "payment": "not observed",
+      "canClose": true
+    },
+    {
+      "name": "deposit_after_archive",
+      "funded": 2000,
+      "spent": 0,
+      "pendingFunded": 0,
+      "pendingSpent": 0,
+      "transactions": 1,
+      "pendingTransactions": 0,
+      "confirmed": 2000,
+      "unconfirmed": 0,
+      "payment": "confirmed",
+      "canClose": false
+    }
+  ]
+}
