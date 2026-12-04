@@ -1,0 +1,19 @@
+{
+  "device": "Physical S22 SM-S901B, Android 16",
+  "app": "BlueWallet 8.0.4",
+  "fixture": "docs/fixtures/bip85-optical-public.json",
+  "mode": "Rear camera scanning QR displayed on computer screen; user confirmed aiming",
+  "inputInitiallyEmpty": true,
+  "wordsTypedOrPasted": false,
+  "imageImportOrInjectedFrames": false,
+  "cameraEvents": [
+    "12-03 23:55:09 : DISCONNECT device 0 client for package io.bluewallet.bluewallet (PID 20518)",
+    "12-03 23:55:06 : CONNECT device 0 client for package io.bluewallet.bluewallet (PID 20518, priority 0)"
+  ],
+  "references": [
+    "bc1q2fpngdcn744uujydh7dsjp4k6qav0vx6gy4jt9",
+    "bc1qdll5wzf6fvq264f90nncf7hx7d2vj4tttx5cjl",
+    "bc1qfh685nceh08repjmcstf4pmymvzw578ruxkq0l"
+  ],
+  "allThreeMatchedConsumerUI": true
+}

@@ -1,101 +1,65 @@
 package br.com.alexandremarcondes.walletmanager.bitcoin
 
-import br.com.alexandremarcondes.walletmanager.wordlists.englishWordlist
-import br.com.alexandremarcondes.walletmanager.wordlists.portugueseWordlist
-import br.com.alexandremarcondes.walletmanager.wordlists.spanishWordlist
 import java.security.MessageDigest
-import java.util.Locale
-import kotlin.experimental.and
-import kotlin.experimental.or
+import java.text.Normalizer
 
-class Bip39(val wordlist: Array<String>, dictionary: Array<String>) {
-    val seed: ByteArray
-    val seedBits: CharArray
+/** Validate with the selected dictionary; seed derivation uses the exact normalized words. */
+class Bip39(wordlist: Array<String>, dictionary: Array<String>, passphrase: String = "") {
+    internal val seed: ByteArray
+    internal val entropy: ByteArray
+    internal val words = wordlist.copyOf()
+    internal val legacyEntropy: ByteArray?
+    val usesPassphrase = passphrase.isNotEmpty()
 
     init {
-        if (!validate(wordlist, dictionary)) throw Error("Invalid wordlist")
-
-        val bitLength = wordlist.size * 11
-        val checksumLength = bitLength / 33
-        val entropyLength = bitLength - checksumLength
-
-        val (entropy, bitArray) = extractEntropy(entropyLength, bitLength, wordlist, dictionary)
-        this.seed = entropy
-        this.seedBits = bitArray
+        val words = wordlist.map(::normalize)
+        entropy = checkedEntropy(words, dictionary)
+        legacyEntropy = if (entropy.size == 32) entropy.copyOf() else null
+        seed = WalletDerivation.bip39Seed(words, passphrase)
     }
 
     companion object {
-        fun validate(wordlist: Array<String>, dictionary: Array<String>): Boolean {
-            if (wordlist.isEmpty()) return false
-            if (wordlist.size < 12 || wordlist.size > 24) return false
-            if (wordlist.size % 3 != 0) return false
-
-            val bitLength = wordlist.size * 11
-            val checksumLength = bitLength / 33
-            val entropyLength = bitLength - checksumLength
-
+        fun validate(wordlist: Array<String>, dictionary: Array<String>): Boolean =
             try {
-                val (entropy, bitArray) = extractEntropy(entropyLength, bitLength, wordlist, dictionary)
-
-                val md = MessageDigest.getInstance("SHA-256")
-                val hash = md.digest(entropy)
-                val hashBitArray = CharArray(hash.size * 8)
-
-                for ((index, byte) in hash.withIndex()) {
-                    for (bitIndex in 0..<8) {
-                        hashBitArray[index * 8 + bitIndex] =
-                            if ((byte and ((1 shl (7 - bitIndex)).toByte())) != 0.toByte()) '1' else '0'
-                    }
-                }
-
-                for (index in 0..<checksumLength) {
-                    if (bitArray[entropyLength + index] != hashBitArray[index])
-                        return false
-                }
-
-            } catch (e: Error) {
-                return false
+                checkedEntropy(wordlist.map(::normalize), dictionary).fill(0)
+                true
+            } catch (_: IllegalArgumentException) {
+                false
             }
 
-            return true
-        }
+        private fun normalize(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFKD)
 
-        fun detectLanguage(wordlist: Array<String>): String {
-            if (wordlist.all { word -> englishWordlist.contains(word.lowercase(Locale.getDefault())) }) return "English"
-            if (wordlist.all { word -> portugueseWordlist.contains(word.lowercase(Locale.getDefault())) }) return "Português"
-            if (wordlist.all { word -> spanishWordlist.contains(word.lowercase(Locale.getDefault())) }) return "Español"
+        private fun checkedEntropy(words: List<String>, dictionary: Array<String>): ByteArray {
+            require(words.size in 12..24 && words.size % 3 == 0) { "Invalid mnemonic length" }
+            require(dictionary.size == 2048) { "Invalid BIP39 dictionary" }
+            val indices = dictionary.mapIndexed { index, word -> normalize(word) to index }.toMap()
+            val bitCount = words.size * 11
+            val checksumBits = bitCount / 33
+            val entropyBits = bitCount - checksumBits
+            val entropy = ByteArray(entropyBits / 8)
+            var checksum = 0
 
-            throw Error("Language not detected")
-        }
-
-        private fun extractEntropy(
-            entropyLength: Int,
-            bitLength: Int,
-            wordlist: Array<String>,
-            dictionary: Array<String>
-        ): Pair<ByteArray, CharArray> {
-            val entropy = MutableList<Byte>(entropyLength / 8) { 0 }
-            val bitArray = CharArray(bitLength)
-
-            for ((wordIndex, word) in wordlist.withIndex()) {
-                val index = dictionary.indexOf(word)
-                if (index < 0) throw Error("word not found: $word")
-
-                for (bitIndex in 0..<11) {
-                    bitArray[(wordIndex * 11) + bitIndex] =
-                        if ((index and (1 shl (10 - bitIndex))) != 0) '1' else '0'
-                }
-            }
-
-            for (byteIndex in 0..<entropy.size) {
-                for (bitIndex in 0..<8) {
-                    if (bitArray[(byteIndex * 8) + bitIndex] == '1') {
-                        entropy[byteIndex] = entropy[byteIndex] or (1 shl (7 - bitIndex)).toByte()
+            words.forEachIndexed { wordIndex, word ->
+                val wordNumber = requireNotNull(indices[word]) { "Word not in selected dictionary" }
+                repeat(11) { bit ->
+                    val offset = wordIndex * 11 + bit
+                    val value = (wordNumber ushr (10 - bit)) and 1
+                    if (offset < entropyBits) {
+                        val byte = offset / 8
+                        entropy[byte] = (entropy[byte].toInt() or (value shl (7 - offset % 8))).toByte()
+                    } else {
+                        checksum = (checksum shl 1) or value
                     }
                 }
             }
 
-            return Pair(entropy.toByteArray(), bitArray)
+            val hash = MessageDigest.getInstance("SHA-256").digest(entropy)
+            val actual = (hash[0].toInt() and 0xff) ushr (8 - checksumBits)
+            if (checksum != actual) {
+                entropy.fill(0)
+                throw IllegalArgumentException("Invalid mnemonic checksum")
+            }
+            return entropy
         }
     }
 }

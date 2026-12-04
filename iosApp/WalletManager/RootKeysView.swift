@@ -1,10 +1,13 @@
 import SwiftUI
+import WalletCore
 
 struct RootKeysView: View {
     let store: WalletStore
     let showQR: (QRPayload) -> Void
     let enterMnemonic: () -> Void
     @State private var testnet = false
+    @State private var showLegacyWarning = false
+    @State private var legacyRoot: String?
 
     var body: some View {
         Group {
@@ -19,7 +22,6 @@ struct RootKeysView: View {
                     }
                     if let root = store.root {
                         Section("HD Wallet Root Key") {
-                            keyRow("Private Key", value: root.extended(privateKey: true, testnet: testnet), privateKey: true)
                             keyRow("Public Key", value: root.extended(privateKey: false, testnet: testnet), privateKey: false)
                         }
                     } else {
@@ -27,13 +29,14 @@ struct RootKeysView: View {
                             Label("Root keys in Android compatibility mode need a 24-word mnemonic. Your imported mnemonic is valid.", systemImage: "info.circle")
                         }
                     }
-                    Section {
-                        Label("Android Compatibility", systemImage: "info.circle").font(.headline)
-                        Text("These root keys use mnemonic entropy directly. They are not standard BIP39 wallet recovery keys.")
-                            .foregroundStyle(.secondary)
+                    Section("Standard BIP39") {
+                        Text("Uses the original recovery words and optional passphrase. New accounts use Native SegWit (BIP84). Public keys expose wallet relationships.")
                     }
-                    Section("Accounts and Batch Generation") {
-                        Text("Account paths and batch generation are not available yet.").foregroundStyle(.secondary)
+                    if mnemonic.entropy.count == 32 {
+                        Section("Legacy WalletManager recovery") {
+                            Text("Previous versions used 24-word entropy directly and ignored passphrases. Only use this for existing legacy funds. This is a different wallet.")
+                            Button("Review legacy recovery") { showLegacyWarning = true }
+                        }
                     }
                 }.formStyle(.grouped)
             } else {
@@ -47,6 +50,18 @@ struct RootKeysView: View {
             }
         }
         .navigationTitle("HD Wallet")
+        .alert("Reveal legacy private root?", isPresented: $showLegacyWarning) {
+            Button("Reveal legacy key", role: .destructive) {
+                if let mnemonic = store.mnemonic { legacyRoot = (try? RootKeys(androidMnemonic: mnemonic))?.extended(privateKey: true, testnet: testnet) }
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: { Text("Anyone who sees this root can spend legacy funds. It ignores the BIP39 passphrase. Do not share it.") }
+        .sheet(isPresented: Binding(get: { legacyRoot != nil }, set: { if !$0 { legacyRoot = nil } })) {
+            NavigationStack { Form { Text(legacyRoot ?? "") }.navigationTitle("Legacy private root")
+                .toolbar { Button("Hide key") { legacyRoot = nil } } }
+        }
+        .onChange(of: testnet) { _, _ in legacyRoot = nil }
+
     }
     private func keyRow(_ title: String, value: String, privateKey: Bool) -> some View {
         DisclosureGroup {

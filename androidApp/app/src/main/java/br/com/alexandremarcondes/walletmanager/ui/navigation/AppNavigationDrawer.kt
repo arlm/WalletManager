@@ -1,14 +1,13 @@
 package br.com.alexandremarcondes.walletmanager.ui.navigation
 
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.DismissibleDrawerSheet
+import androidx.compose.material3.DismissibleNavigationDrawer
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -21,6 +20,7 @@ import br.com.alexandremarcondes.walletmanager.ui.screens.BIP32Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.BIP44Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.BIP49Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.BIP84Screen
+import br.com.alexandremarcondes.walletmanager.ui.screens.GuidedBip85Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.BIP85Screen
 import br.com.alexandremarcondes.walletmanager.ui.screens.MnemonicInputScreen
 import br.com.alexandremarcondes.walletmanager.ui.screens.ScanQRCodeScreen
@@ -38,24 +38,17 @@ fun AppNavigationDrawer(
     drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
-    BackHandler(enabled = drawerState.isOpen) {
-        coroutineScope.launch { drawerState.close() }
-    }
-    ModalNavigationDrawer(
+    DismissibleNavigationDrawer(
         modifier = modifier,
         drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet {
+            DismissibleDrawerSheet {
                 DrawerContent(menus, selectedRoute = backStackEntry?.destination?.route) { route ->
                     coroutineScope.launch {
                         drawerState.close()
                     }
 
-                    navController.navigate(route) {
-                        launchSingleTop = true
-                        restoreState = true
-                        popUpTo(MainRoute.MnemonicInput.name) { saveState = true }
-                    }
+                    navController.navigate(route) { launchSingleTop = true }
                 }
             }
         },
@@ -63,7 +56,9 @@ fun AppNavigationDrawer(
     ) {
         NavHost(navController = navController, startDestination = MainRoute.MnemonicInput.name) {
             composable(MainRoute.MnemonicInput.name) {
-                MnemonicInputScreen(drawerState = drawerState)
+                MnemonicInputScreen(drawerState = drawerState, onOpenAccounts = {
+                    navController.navigate(MainRoute.BIP84.name) { launchSingleTop = true }
+                })
             }
             composable(MainRoute.ScanQRCode.name) {
                 ScanQRCodeScreen(drawerState = drawerState)
@@ -81,8 +76,14 @@ fun AppNavigationDrawer(
                 BIP49Screen(drawerState = drawerState)
             }
             composable(MainRoute.BIP84.name) {
-                BIP84Screen(drawerState = drawerState)
+                BIP84Screen(drawerState = drawerState, onOpenWallet = {
+                    navController.navigate(MainRoute.MnemonicInput.name) { launchSingleTop = true }
+                })
             }
+            composable(MainRoute.AdvancedBIP84.name) {
+                br.com.alexandremarcondes.walletmanager.ui.screens.DerivationScreen(drawerState, 84)
+            }
+            composable(MainRoute.GuidedBIP85.name) { GuidedBip85Screen(drawerState) }
             composable(MainRoute.BIP85.name) {
                 BIP85Screen(drawerState = drawerState)
             }

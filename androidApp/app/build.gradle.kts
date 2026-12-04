@@ -46,6 +46,9 @@ android {
         compose = true
     }
 
+    sourceSets.getByName("test").resources.directories.add("../../test-vectors")
+    sourceSets.getByName("androidTest").assets.srcDir("../../test-vectors")
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -58,6 +61,9 @@ composeCompiler {
 }
 
 dependencies {
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
     implementation(kotlin("reflect"))
 
     implementation(libs.bundles.android.core)

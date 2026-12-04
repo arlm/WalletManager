@@ -39,7 +39,7 @@ test('BIP32 official vector 1 master extended keys', () => {
   assert.equal(HDKey.fromExtendedKey(keys.privateKey).publicExtendedKey, keys.publicKey);
 });
 test('Android 24-word entropy derivation and network versions', () => {
-  const wallet = importMnemonic(`${'abandon '.repeat(23)}art`, 'English');
+  const wallet = importMnemonic(`${'abandon '.repeat(23)}art`, 'English', { mode: 'android' });
   const main = rootKeys(wallet), test = rootKeys(wallet, true);
   assert.equal(main.privateKey, HDKey.fromMasterSeed(new Uint8Array(32)).privateExtendedKey);
   assert.match(main.publicKey, /^xpub/); assert.match(test.privateKey, /^tprv/); assert.match(test.publicKey, /^tpub/);
@@ -113,4 +113,19 @@ test('rejects invalid derivation paths, indices, counts and overflow', () => {
   for (const options of [{count: 0}, {count: 101}, {count: '1.2'}, {change: 2}, {account: -1}, {start: 2147483647, count: 2}, {purpose: 85}]) assert.throws(() => accountBatch(wallet, options));
   assert.throws(() => hdBatch(wallet, {account: 2147483647, count: 2}));
   assert.throws(() => childMnemonic(wallet, {count: 13}));
+});
+
+test('all platforms share public account and BIP85 fixtures', () => {
+  const vectors = JSON.parse(readFileSync(new URL('../../test-vectors/derivation.json', import.meta.url)));
+  const wallet = importMnemonic(vectors.mnemonic, 'English', {mode:'bip39'});
+  assert.equal(Buffer.from(wallet.seed).toString('hex'), vectors.seedHex);
+  for (const v of vectors.accounts) {
+    const batch = accountBatch(wallet, {...v,count:1});
+    assert.equal(batch.accountPath,v.accountPath); assert.equal(batch.publicKey,v.publicKey); assert.equal(batch.privateKey,v.privateKey);
+    assert.equal(batch.addresses[0].address,v.address);
+    const key = deriveKey(wallet,v.path,v.testnet);
+    for (const field of ['publicHex','wif','script','nestedScript','scriptSig']) assert.equal(key[field],v[field]);
+  }
+  for (const v of vectors.children) assert.deepEqual(childMnemonic(wallet,v), {path:v.path,mnemonic:v.mnemonic});
+  for (const count of [13,25]) assert.throws(() => childMnemonic(wallet,{count}));
 });

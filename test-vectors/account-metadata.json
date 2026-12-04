@@ -1,0 +1,33 @@
+{
+  "note": "PUBLIC BIP84 zero-entropy vector only. Expected metadata namespace cross-checked across implementations.",
+  "walletId": "93401f55c5bc17629140344a2098ebdeb204dfdf1576e87605fbc7b655c86f08",
+  "fingerprint": "73c5da0a",
+  "addresses": [
+    "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+    "bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g"
+  ],
+  "metadata": {
+    "format": "walletmanager-accounts",
+    "version": 1,
+    "walletId": "93401f55c5bc17629140344a2098ebdeb204dfdf1576e87605fbc7b655c86f08",
+    "network": "mainnet",
+    "accounts": [
+      {
+        "index": 0,
+        "name": "Freelas",
+        "nextAddressIndex": 2,
+        "recent": [
+          {
+            "index": 0,
+            "label": "Invoice 1"
+          },
+          {
+            "index": 1,
+            "label": "Invoice 2"
+          }
+        ]
+      }
+    ]
+  },
+  "card": "WalletManager recovery card v1\nAccount: Freelas\nNetwork: Mainnet\nType: Native SegWit (BIP84 / P2WPKH)\nRoot fingerprint: 73c5da0a\nAccount path: m/84'/0'/0'\nReference address path: m/84'/0'/0'/0/0\nReference address: bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu\nNext receive index: 2\nBIP39 passphrase required: no\nMetadata only. Keep the recovery words and any passphrase separately. Do not share publicly."
+}

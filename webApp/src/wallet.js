@@ -18,14 +18,14 @@ const versions = {
   49: [{ private: 0x049d7878, public: 0x049d7cb2 }, { private: 0x044a4e28, public: 0x044a5262 }],
   84: [{ private: 0x04b2430c, public: 0x04b24746 }, { private: 0x045f18bc, public: 0x045f1cf6 }]
 };
-export function importMnemonic(value, language, { mode = 'android', passphrase = '' } = {}) {
+export function importMnemonic(value, language, { mode = 'bip39', passphrase = '' } = {}) {
   const mnemonic = normalize(value);
   const dictionary = dictionaries[language];
   if (!dictionary || !validateMnemonic(mnemonic, dictionary)) throw new Error('Use 12, 15, 18, 21 or 24 words from the selected language with a valid checksum.');
   if (!['android', 'bip39'].includes(mode)) throw new Error('Choose a supported seed derivation.');
   if (mode === 'android' && passphrase) throw new Error('A passphrase requires standard BIP39 derivation.');
   return {
-    words: mnemonic.split(' '), language, mode,
+    words: mnemonic.split(' '), language, mode, usesPassphrase: mode === 'bip39' && passphrase.length > 0,
     entropy: mnemonicToEntropy(mnemonic, dictionary),
     seed: mode === 'bip39' ? mnemonicToSeedSync(mnemonic, passphrase) : null
   };
@@ -73,7 +73,9 @@ export function deriveKey(wallet, path, testnet = false) {
       publicHex: bytesToHex(node.publicKey), wif: WIF(network).encode(node.privateKey),
       legacy: p2pkh(node.publicKey, network).address,
       native: native.address, nested: p2sh(native, network).address,
-      script: bytesToHex(native.script)
+      script: bytesToHex(native.script),
+      nestedScript: bytesToHex(p2sh(native, network).script),
+      scriptSig: bytesToHex(new Uint8Array([native.script.length, ...native.script]))
     };
   });
 }

@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module';
+import { PNG } from 'pngjs';
+const { RGBLuminanceSource, HybridBinarizer, BinaryBitmap, QRCodeReader } = createRequire(import.meta.url)('@zxing/library');
 import { test, expect } from '@playwright/test';
 import QRCode from 'qrcode';
 const mnemonic = `${'abandon '.repeat(11)}about`;
@@ -12,7 +15,7 @@ async function importWallet(page, standard = false) {
   await page.goto('/');
   await page.getByLabel('Or paste a complete mnemonic').fill(mnemonic);
   await page.getByRole('button', {name:'Use these words'}).click();
-  if (standard) await page.getByLabel('Seed derivation', {exact:true}).selectOption('bip39');
+  if (standard) { await page.getByText('Advanced derivation and legacy recovery', {exact:true}).click(); await page.getByLabel('Seed derivation', {exact:true}).selectOption('bip39'); }
   await page.getByRole('button', {name:'Import mnemonic', exact:true}).click();
   await expect(page.getByLabel('Mnemonic language', {exact:true})).toBeDisabled();
 }
@@ -21,15 +24,15 @@ test('Material 3 import, network switch, root QR, navigation and clear', async (
   await expect(page.locator('md-filled-button#import')).toBeVisible();
   await navigate(page, 'HD Wallet');
   await page.getByText('HD Wallet Root Key', {exact:true}).click();
-  await expect(page.locator('#keys code').first()).toContainText('xprv');
-  await page.getByRole('button', {name:'Show private key QR', exact:true}).click();
+  await expect(page.locator('#keys > .key code').first()).toContainText('xpub');
+  await page.getByRole('button', {name:'Show public key QR', exact:true}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('dialog canvas')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.getByRole('switch', {name:'Use testnet'}).click();
   await page.getByText('HD Wallet Root Key', {exact:true}).click();
-  await expect(page.locator('#keys code').first()).toContainText('tprv');
+  await expect(page.locator('#keys > .key code').first()).toContainText('tpub');
   await page.getByLabel('Accounts to Generate', {exact:true}).fill('2');
   await page.getByRole('button', {name:'Generate accounts'}).click();
   await expect(page.locator('#results > details')).toHaveCount(2);
@@ -59,7 +62,7 @@ test('repeated words, removal, invalid checksum and reload clearing', async ({pa
   await expect(page.getByText('0 / 24 words')).toBeVisible();
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0,0]);
 });
-test('standard BIP44/BIP49/BIP84 accounts, change, batches and BIP141', async ({page}) => {
+test('standard BIP44/BIP49/BIP84 accounts, change, batches and BIP141', async ({page}, testInfo) => {
   await importWallet(page, true);
   for (const [route, address, prefix] of [
     ['Accounts', '1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA', 'xpub'],
@@ -69,7 +72,7 @@ test('standard BIP44/BIP49/BIP84 accounts, change, batches and BIP141', async ({
     await navigate(page, route);
     await page.getByLabel('Address count', {exact:true}).fill('2');
     await page.getByRole('button', {name:'Generate addresses'}).click();
-    await expect(page.locator('#results code').first()).toContainText(prefix);
+    await expect(page.locator('#results > .key').filter({has: page.getByRole('heading', {name:'Account public key', exact:true})}).locator('code')).toContainText(prefix);
     await expect(page.getByText(address, {exact:true})).toBeVisible();
     await expect(page.locator('#results > .derived-card')).toHaveCount(2);
   }
@@ -81,14 +84,17 @@ test('standard BIP44/BIP49/BIP84 accounts, change, batches and BIP141', async ({
   await navigate(page, 'SegWit Keys');
   await page.getByRole('button', {name:'Derive SegWit key'}).click();
   await expect(page.getByText('bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu', {exact:true})).toBeVisible();
+  await expect(page.getByText('Nested scriptPubKey', {exact:true})).toBeVisible();
+  await expect(page.getByText('Nested scriptSig', {exact:true})).toBeVisible();
+  await page.screenshot({path:`screenshots/${testInfo.project.name}-bip141.png`, fullPage:true});
   await page.getByLabel('Derivation path', {exact:true}).fill('m/2147483648');
   await page.getByRole('button', {name:'Derive SegWit key'}).click();
   await expect(page.getByRole('alert')).toContainText('Path index');
   await expect(page.locator('#results code')).toHaveCount(0);
 });
-test('BIP85 child mnemonic, Standard/Compact SeedQR display and clear', async ({page}) => {
+test('BIP85 child mnemonic, Standard/Compact SeedQR display and clear', async ({page}, testInfo) => {
   await importWallet(page, true);
-  await navigate(page, 'Child Key');
+  await navigate(page, 'Derived wallet (BIP85)');
   await page.getByRole('button', {name:'Generate child mnemonic'}).click();
   await expect(page.locator('#results code').first()).toContainText("m/83696968'/39'/0'/12'/0'");
   await expect(page.locator('#results code').nth(1)).toHaveText(/^(\S+\s){11}\S+$/);
@@ -96,6 +102,8 @@ test('BIP85 child mnemonic, Standard/Compact SeedQR display and clear', async ({
   await page.getByLabel('Child index', {exact:true}).fill('1');
   await page.getByRole('button', {name:'Generate child mnemonic'}).click();
   await expect(page.locator('#results code').nth(1)).not.toHaveText(first);
+  await expect(page.locator('#child-length option')).toHaveCount(5);
+  await page.screenshot({path:`screenshots/${testInfo.project.name}-bip85.png`, fullPage:true});
   await navigate(page, 'SeedQR Creation');
   for (const format of ['standard', 'compact']) {
     await page.getByLabel('SeedQR format').selectOption(format);
@@ -168,4 +176,35 @@ test('camera QR decoding stops its stream after success and navigation', async (
   await navigate(page, 'Enter Mnemonic');
   await page.evaluate(() => window.completeCamera());
   await expect.poll(() => page.evaluate(() => window.cameraTracks.every(track => track.readyState === 'ended'))).toBe(true);
+});
+
+test('every derivation output offers an exact-value QR', async ({page}) => {
+  test.setTimeout(120000);
+  await importWallet(page, true);
+  for (const [route, action] of [
+    ['Accounts', 'Generate addresses'], ['P2WPKH Accounts', 'Generate addresses'],
+    ['P2WPKH-nested-in-P2SH Accounts', 'Generate addresses'],
+    ['SegWit Keys', 'Derive SegWit key'], ['Derived wallet (BIP85)', 'Generate child mnemonic']
+  ]) {
+    await navigate(page, route);
+    if (await page.getByLabel('Address count', {exact:true}).count()) await page.getByLabel('Address count', {exact:true}).fill('1');
+    await page.getByRole('button', {name:action, exact:true}).click();
+    const results = page.locator('#results');
+    for (const details of await results.locator('details').all()) await details.evaluate(node => node.open = true);
+    const rows = results.locator('.key');
+    for (const row of await rows.all()) {
+      await expect(row.getByRole('button')).toHaveCount(1);
+      await row.getByRole('button').click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await expect(page.locator('dialog canvas')).toBeVisible();
+      const dataURL = await page.locator('dialog canvas').evaluate(canvas => canvas.toDataURL());
+      const png = PNG.sync.read(Buffer.from(dataURL.split(',')[1], 'base64'));
+      const luminance = new Uint8ClampedArray(png.width * png.height);
+      for (let i = 0; i < luminance.length; i++) luminance[i] = (png.data[i * 4] + 2 * png.data[i * 4 + 1] + png.data[i * 4 + 2]) / 4;
+      const bitmap = new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(luminance, png.width, png.height)));
+      const decoded = new QRCodeReader().decode(bitmap).getText();
+      expect(decoded).toBe(await row.locator('code').textContent());
+      await page.getByRole('button', {name:'Close', exact:true}).click();
+    }
+  }
 });

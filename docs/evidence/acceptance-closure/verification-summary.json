@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/bip85-guided-recovery",
+  "webCore": {
+    "passed": 31,
+    "failed": 0
+  },
+  "swiftCore": {
+    "passed": 32,
+    "failed": 0
+  },
+  "webUI": {
+    "passed": 46,
+    "failed": 0,
+    "seconds": 54.0,
+    "widths": [
+      "1280x900",
+      "390x844"
+    ],
+    "textZoom": "200 percent additional watch flow"
+  },
+  "android": {
+    "JVM": 24,
+    "lint": "passed",
+    "physicalS22SelectedRegressionTests": 12,
+    "latestAffectedCoreAndUI": "passed",
+    "fontScale2UI": "passed; restored to 1.0",
+    "contrastRoles": "onSurface/surface, onSurfaceVariant/surfaceContainerLow, onPrimary/primary >=4.5",
+    "semantics": "polite live region and reviewed/saved state descriptions",
+    "physicalImportPreviewCancelConfirm": "passed; actual system OpenDocument picker; no durable change before confirmation"
+  },
+  "manualTalkBack": "passed; operator confirmation in chat, 2026-12-04",
+  "manualVoiceOver": "passed; operator reports no problems, 2026-12-04",
+  "iPhone": {
+    "model": "iPhone 13 mini",
+    "os": "27.2.1",
+    "liveProviders": "Blockstream and mempool.space passed, 171.394 seconds",
+    "guidedRehearsal": "passed, 158.102 seconds",
+    "travelActualFileExportArchiveReopen": "passed, 245.624 seconds",
+    "invoiceCancelRootless": "passed, 37.251 seconds",
+    "largestTextDarkAudit": "passed, 39.138 seconds; contrast, clipped text, hit regions; no exclusions",
+    "priorMixedRun": "2 passed, 1 contrast failure; contrast fixed and scoped rerun passed",
+    "physicalImportPreviewCancelConfirm": "passed; one XCTest, zero failures; actual Files export/picker, cancel/restart in empty destination, confirm/restart and monotonic older-file import"
+  }
+}

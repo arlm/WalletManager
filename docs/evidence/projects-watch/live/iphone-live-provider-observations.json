@@ -1,0 +1,15 @@
+{
+  "fixture" : "test-vectors\/live-public-watch.json",
+  "mockedHTTP" : false,
+  "observations" : [
+    {
+      "endpoint" : "https:\/\/blockstream.info\/api",
+      "observedStatus" : "0 confirmed sats · 0 unconfirmed sats · height 978740 · 4.12.2026, 11:50"
+    },
+    {
+      "endpoint" : "https:\/\/mempool.space\/api",
+      "observedStatus" : "0 confirmed sats · 0 unconfirmed sats · height 978740 · 4.12.2026, 11:51"
+    }
+  ],
+  "rootOpened" : false
+}

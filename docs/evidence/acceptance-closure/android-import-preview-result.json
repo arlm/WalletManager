@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "device": "physical Galaxy S22, Android 16",
+  "test": "AccountImportPreviewFlowTest.actualDocumentPreviewCancelDoesNotWriteAndConfirmImports",
+  "result": "passed",
+  "commandExitCode": 0,
+  "runnerLog": [
+    "12-04 19:47:04.105 29442 29522 I TestRunner: run started: 1 tests",
+    "12-04 19:47:04.106 29442 29522 I TestRunner: started: actualDocumentPreviewCancelDoesNotWriteAndConfirmImports(br.com.alexandremarcondes.walletmanager.AccountImportPreviewFlowTest)",
+    "12-04 19:47:09.060 29442 29522 I TestRunner: finished: actualDocumentPreviewCancelDoesNotWriteAndConfirmImports(br.com.alexandremarcondes.walletmanager.AccountImportPreviewFlowTest)",
+    "12-04 19:47:09.073 29442 29522 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored"
+  ],
+  "scope": [
+    "Actual OpenDocument system picker, unique public JSON in Downloads",
+    "Preview before any durable data change",
+    "Cancel dismisses preview and preserves original exported metadata/empty store",
+    "Reopen picker and confirm imports account with nextAddressIndex 7"
+  ],
+  "cleanup": "Only unique public fixture file, MediaStore document and wallet-specific metadata removed; other wallet files untouched"
+}

@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites tests="2" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-03T22:01:45" hostname="localhost">
+  <testsuite name="br.com.alexandremarcondes.walletmanager.MnemonicScanTest" tests="2" failures="0" errors="0" skipped="0" time="5.322" timestamp="2026-12-03T22:01:45" hostname="localhost">
+    <properties>
+      <property name="device" value="SM-S901B (physical Galaxy S22; serial redacted)" />
+    </properties>
+    <testcase name="physicalCompactCameraScan" classname="br.com.alexandremarcondes.walletmanager.MnemonicScanTest" time="3.556" />
+    <testcase name="cameraStartsAndStopsOnDevice" classname="br.com.alexandremarcondes.walletmanager.MnemonicScanTest" time="1.766" />
+  </testsuite>
+</testsuites>

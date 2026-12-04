@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="3" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-04T10:05:54" hostname="localhost">
+  <testsuite name="br.com.alexandremarcondes.walletmanager.ProjectWorkflowTest" tests="2" failures="0" errors="0" skipped="0" time="0.612" timestamp="2026-12-04T10:05:54" hostname="localhost">
+    <properties>
+      <property name="device" value="R3CT50JZWVD" />
+    </properties>
+    <testcase name="sharedInvoicesDescriptorsAndDurableMetadata" classname="br.com.alexandremarcondes.walletmanager.ProjectWorkflowTest" time="0.335" />
+    <testcase name="discoveryCrossesUnusedGapAndNeverApprovesMissingOrPendingData" classname="br.com.alexandremarcondes.walletmanager.ProjectWorkflowTest" time="0.277" />
+  </testsuite>
+  <testsuite name="br.com.alexandremarcondes.walletmanager.ProjectInvoiceFlowTest" tests="1" failures="0" errors="0" skipped="0" time="4.528" timestamp="2026-12-04T10:05:54" hostname="localhost">
+    <properties>
+      <property name="device" value="R3CT50JZWVD" />
+    </properties>
+    <testcase name="invoiceReservationAndCancellationKeepTheAddress" classname="br.com.alexandremarcondes.walletmanager.ProjectInvoiceFlowTest" time="4.528" />
+  </testsuite>
+</testsuites>

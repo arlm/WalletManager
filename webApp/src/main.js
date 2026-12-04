@@ -1,3 +1,6 @@
+import { watchScreen } from './watch-screen.js';
+import { derivedScreen } from './derived-screen.js';
+import { accountScreen } from './account-screen.js';
 import QRCode from 'qrcode';
 import { dictionaries, normalize, importMnemonic, destroyWallet, rootKeys, deriveKey, hdBatch, accountBatch, childMnemonic, seedQR, decodeSeedQR } from './wallet.js';
 import { scanImage, startCamera } from './scanner.js';
@@ -18,10 +21,13 @@ import icon from '../icons/icon-192.png';
 
 const routes = [
   ['Input', 'mnemonic', 'Enter Mnemonic'], ['Input', 'scan', 'Scan QR-Code'],
-  ['Regular Wallet', 'seedqr', 'SeedQR Creation'], ['Regular Wallet', 'child', 'Child Key'],
-  ['Regular Wallet', 'hd', 'HD Wallet'], ['Regular Wallet', 'accounts', 'Accounts'],
-  ['Segregated Witness', 'segwit', 'SegWit Keys'], ['Segregated Witness', 'native', 'P2WPKH Accounts'],
-  ['Segregated Witness', 'nested', 'P2WPKH-nested-in-P2SH Accounts']
+  ['Accounts', 'wallet-accounts', 'Bitcoin accounts'],
+  ['Accounts', 'derived', 'Derived wallets'],
+  ['Accounts', 'watch', 'Watch-only / Travel'],
+  ['Advanced', 'seedqr', 'SeedQR Creation'], ['Advanced', 'child', 'Derived wallet (BIP85)'],
+  ['Advanced', 'hd', 'HD Wallet'], ['Advanced', 'accounts', 'Accounts'],
+  ['Advanced', 'segwit', 'SegWit Keys'], ['Advanced', 'native', 'P2WPKH Accounts'],
+  ['Advanced', 'nested', 'P2WPKH-nested-in-P2SH Accounts']
 ];
 let wallet = null;
 let language = 'English';
@@ -29,13 +35,17 @@ let words = [];
 let testnet = false;
 let stopCamera = () => {};
 let renderVersion = 0;
+let disposeScreen = () => {};
 const app = document.querySelector('#app');
 const icons = {
   mnemonic: 'M4 5h16v14H4z M8 9h8 M8 13h5',
   scan: 'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5 M7 12h10',
   seedqr: 'M3 3h6v6H3z M15 3h6v6h-6z M3 15h6v6H3z M15 15h2v2h-2z M19 19h2v2h-2z M19 13h2v4 M13 19h4v2',
+  watch: 'M3 6h18v14H3z M15 11h6v5h-6z',
+  derived: 'M14 4a5 5 0 1 1-3 9L4 20H1v-3l7-7a5 5 0 0 1 6-6z',
   child: 'M14 4a5 5 0 1 1-3 9L4 20H1v-3l7-7a5 5 0 0 1 6-6z M16 7h.01',
   hd: 'M10 3h4v4h-4z M3 17h4v4H3z M10 17h4v4h-4z M17 17h4v4h-4z M12 7v5 M5 17v-5h14v5 M12 12v5',
+  'wallet-accounts': 'M3 6h18v14H3z M15 11h6v5h-6z',
   accounts: 'M3 6h18v14H3z M3 6l14-3v3 M15 11h6v5h-6z',
   segwit: 'M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z M8 12l3 3 5-6',
   native: 'M3 6h18v14H3z M7 10h10 M7 14h6',
@@ -77,9 +87,18 @@ matchMedia('(min-width: 1000px)').addEventListener('change', closeDrawer);
 const main = document.querySelector('#main');
 document.querySelector('.skip-link').onclick = event => { event.preventDefault(); main.focus(); };
 const dialog = document.querySelector('dialog');
-const closeQR = () => { dialog.close(); const canvas = dialog.querySelector('canvas'); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); };
+main.addEventListener('input', clearDerivationResults);
+main.addEventListener('change', clearDerivationResults);
+function clearDerivationResults(event) {
+  if (!event.target.closest('#derive-form, #child-form')) return;
+  closeQR();
+  document.querySelector('#results')?.replaceChildren();
+}
+let qrVersion = 0;
+const closeQR = () => { qrVersion++; dialog.close(); const canvas = dialog.querySelector('canvas'); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); };
 document.querySelector('#close-qr').onclick = closeQR;
 dialog.addEventListener('cancel', closeQR);
+document.addEventListener('visibilitychange', () => { if (document.hidden) closeQR(); });
 function clearWallet() {
   destroyWallet(wallet); wallet = null; words = []; testnet = false; closeQR();
   document.querySelector('#status').textContent = 'No mnemonic imported';
@@ -103,9 +122,9 @@ function renderWords() {
   document.querySelector('#reset').disabled = !!wallet || !words.length;
 }
 function mnemonicScreen() {
-  main.innerHTML = `<p class="eyebrow">BIP39 · INPUT</p><h1>Enter Mnemonic</h1><p class="intro">Validate your recovery words and open your wallet tools.</p><section><label for="language">Mnemonic language</label><select id="language"></select><form id="word-form" autocomplete="off"><label for="word">Add a word</label><div class="input-row"><input id="word" list="suggestions" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Start typing a mnemonic word"><md-filled-button type="submit">Add</md-filled-button></div><datalist id="suggestions"></datalist></form><label for="phrase">Or paste a complete mnemonic</label><textarea id="phrase" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Words separated by spaces"></textarea><md-outlined-button id="use-phrase">Use these words</md-outlined-button><p id="count" class="eyebrow"></p><div id="words" class="words"></div><p id="validation" role="status"></p><p id="error" role="alert"></p><div class="seed-settings"><label for="mode">Seed derivation</label><select id="mode"><option value="android">Android compatible · entropy</option><option value="bip39">Standard BIP39 · PBKDF2</option></select><p class="supporting">Choose the same derivation as the wallet you want to recover. These modes produce different keys.</p><md-outlined-text-field id="passphrase" label="BIP39 passphrase (optional)" type="password" autocomplete="off" hidden></md-outlined-text-field></div><div class="actions"><md-outlined-button id="reset">Reset</md-outlined-button><md-filled-button id="import">Import mnemonic</md-filled-button></div></section><p class="footnote">No wallet data is saved. Reloading or closing this tab clears your session.</p>`;
+  main.innerHTML = `<p class="eyebrow">BIP39 · INPUT</p><h1>Enter Mnemonic</h1><p class="intro">Validate your recovery words and open your wallet tools.</p><p class="notice">Previous WalletManager versions used a different derivation. Recover those keys explicitly in Advanced; the same words can produce a different wallet.</p><section><label for="language">Mnemonic language</label><select id="language"></select><form id="word-form" autocomplete="off"><label for="word">Add a word</label><div class="input-row"><input id="word" list="suggestions" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Start typing a mnemonic word"><md-filled-button type="submit">Add</md-filled-button></div><datalist id="suggestions"></datalist></form><label for="phrase">Or paste a complete mnemonic</label><textarea id="phrase" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Words separated by spaces"></textarea><md-outlined-button id="use-phrase">Use these words</md-outlined-button><p id="count" class="eyebrow"></p><div id="words" class="words"></div><p id="validation" role="status"></p><p id="error" role="alert"></p><div class="seed-settings"><details><summary>Advanced derivation and legacy recovery</summary><label for="mode">Seed derivation</label><select id="mode"><option value="bip39">Standard BIP39 · PBKDF2</option><option value="android">Legacy entropy recovery (advanced)</option></select><p class="supporting">Choose the same derivation as the wallet you want to recover. These modes produce different keys. Earlier web and advanced native tools supported entropy recovery at every valid phrase length.</p></details><md-outlined-text-field id="passphrase" label="BIP39 passphrase (optional)" type="password" autocomplete="off"></md-outlined-text-field></div><div class="actions"><md-outlined-button id="reset">Reset</md-outlined-button><md-filled-button id="import">Import mnemonic</md-filled-button></div></section><p class="footnote">Recovery words and keys stay in memory. Account labels and receive indices persist locally; export them before clearing browser data.</p>`;
   const mode = document.querySelector('#mode');
-  mode.value = wallet?.mode || 'android';
+  mode.value = wallet?.mode || 'bip39';
   mode.onchange = () => { document.querySelector('#passphrase').hidden = mode.value !== 'bip39'; document.querySelector('#passphrase').value = ''; };
   const select = document.querySelector('#language');
   Object.keys(dictionaries).forEach(name => { const option = new Option(name, name); select.add(option); });
@@ -133,17 +152,28 @@ function mnemonicScreen() {
     catch (error) { report(error.message); }
   };
   if (wallet) main.querySelectorAll('input, textarea, #word-form md-filled-button, #use-phrase, #mode, #passphrase').forEach(el => { el.disabled = true; });
+  if (wallet) { const open = document.createElement('md-filled-button'); open.href = '#wallet-accounts'; open.textContent = 'Open accounts'; main.append(open); }
   renderWords();
 }
 function render() {
-  stopCamera(); stopCamera = () => {}; renderVersion++;
+  disposeScreen(); disposeScreen = () => {}; stopCamera(); stopCamera = () => {}; renderVersion++;
   const route = location.hash.slice(1) || 'mnemonic';
   document.title = `${routes.find(entry => entry[1] === route)?.[2] || 'Wallet tools'} · WalletManager`;
   nav.querySelectorAll('a').forEach(a => { if (a.hash === `#${route}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (route === 'mnemonic') mnemonicScreen();
+  else if (route === 'wallet-accounts') {
+    heading('BITCOIN ACCOUNTS', 'Bitcoin accounts', 'Create accounts and public receiving addresses with a recovery card.');
+    if (requireWallet()) { const version = renderVersion; disposeScreen = accountScreen({ main, wallet, testnet, showQR, refresh: render, bindNetwork, networkControl, isCurrent: () => version === renderVersion }); }
+  }
+  else if (route === 'watch') {
+    heading('PUBLIC ACCOUNT', 'Watch-only / Travel', 'Follow addresses and close a travel wallet without spending keys.');
+    main.innerHTML += networkControl(); bindNetwork(render);
+    const version = renderVersion; disposeScreen = watchScreen(main, testnet, () => version === renderVersion);
+  }
   else if (route === 'hd') hdScreen();
   else if (route === 'scan') scanScreen();
   else if (route === 'seedqr') seedQRScreen();
+  else if (route === 'derived') guidedChildScreen();
   else if (route === 'child') childScreen();
   else if (['accounts', 'native', 'nested'].includes(route)) accountsScreen(route);
   else if (route === 'segwit') segwitScreen();
@@ -158,6 +188,7 @@ function requireWallet() {
   return false;
 }
 function networkControl() {
+  if (!wallet) return `<div class="network-row"><span>Bitcoin network</span><label class="switch-label">Mainnet<md-switch id="network" aria-label="Use testnet" ${testnet ? 'selected' : ''}></md-switch>Testnet3</label></div><p>Public account · ${testnet ? 'Testnet3' : 'Mainnet'}. No mnemonic needed.</p>`;
   return `<div class="network-row"><span>Bitcoin network</span><label class="switch-label">Mainnet<md-switch id="network" aria-label="Use testnet" ${testnet ? 'selected' : ''}></md-switch>Testnet</label></div><p class="notice">${wallet.mode === 'bip39' ? 'Standard BIP39 seed' : 'Android compatible entropy'} · ${testnet ? 'Testnet' : 'Mainnet'}. ${wallet.mode === 'bip39' ? 'BIP39 passphrase is applied when importing.' : 'Produces different keys from standard BIP39 wallets.'}</p>`;
 }
 function bindNetwork(refresh) {
@@ -185,18 +216,24 @@ function outputValue(container, label, value, { qr = true } = {}) {
 }
 async function showQR(value, title = 'Key QR-Code') {
   const version = renderVersion;
+  const request = ++qrVersion;
+  const temporary = document.createElement('canvas');
   try {
-    await QRCode.toCanvas(dialog.querySelector('canvas'), value instanceof Uint8Array ? [{ data: value, mode: 'byte' }] : value, { width: 300, margin: 4, errorCorrectionLevel: 'M' });
-    if (version !== renderVersion) { closeQR(); return; }
+    await QRCode.toCanvas(temporary, value instanceof Uint8Array ? [{ data: value, mode: 'byte' }] : value, { scale: 8, margin: 4, errorCorrectionLevel: 'M' });
+    if (version !== renderVersion || request !== qrVersion || document.hidden) return;
+    const canvas = dialog.querySelector('canvas');
+    canvas.width = temporary.width; canvas.height = temporary.height;
+    canvas.getContext('2d').drawImage(temporary, 0, 0);
     document.querySelector('#qr-title').textContent = title;
     dialog.showModal();
   } catch { if (version === renderVersion && document.querySelector('#error')) reportError('Could not render the QR code. Try again.'); }
-  finally { if (value instanceof Uint8Array) value.fill(0); }
+  finally { temporary.width = 0; temporary.height = 0; if (value instanceof Uint8Array) value.fill(0); }
 }
 function renderDerived(container, derived, { expanded = false } = {}) {
   const card = document.createElement('details'); card.className = 'derived-card'; card.open = expanded;
   const summary = document.createElement('summary'); summary.textContent = derived.path;
   card.append(summary); container.append(card);
+  outputValue(card, 'Derivation path', derived.path);
   if (derived.address) outputValue(card, 'Address', derived.address);
   if (derived.legacy) outputValue(card, 'Legacy address', derived.legacy);
   if (derived.native) outputValue(card, 'Native SegWit address', derived.native);
@@ -213,7 +250,8 @@ function hdScreen() {
   main.innerHTML += `<section>${networkControl()}<details><summary>HD Wallet Root Key</summary><div id="keys"></div></details></section><section><h2>Accounts & batch generation</h2><p>Derive non-hardened accounts at m/account/change/address.</p><form id="derive-form"><div class="field-grid">${numberField('account', 'Wallet / Account')}${numberField('address', 'Address')}${numberField('count-input', 'Accounts to Generate', 1, 100)}<div>${changeControl}</div></div><p id="path" class="path"></p><p id="error" role="alert"></p><div class="actions"><md-filled-button type="submit">Generate accounts</md-filled-button></div></form><div id="results" aria-live="polite"></div></section>`;
   bindNetwork(hdScreen);
   const keys = rootKeys(wallet, testnet);
-  outputValue(document.querySelector('#keys'), 'Private key', keys.privateKey);
+  const secretRoot = document.createElement('details'); secretRoot.innerHTML = '<summary>Reveal private root (advanced)</summary>'; document.querySelector('#keys').append(secretRoot);
+  outputValue(secretRoot, 'Private key', keys.privateKey, { qr: false });
   outputValue(document.querySelector('#keys'), 'Public key', keys.publicKey);
   const updatePath = () => { document.querySelector('#path').textContent = `Path: m/${document.querySelector('#account').value}/${document.querySelector('#change').value}/${document.querySelector('#address').value}`; };
   document.querySelector('#derive-form').oninput = updatePath;
@@ -239,6 +277,7 @@ function accountsScreen(route) {
     try {
       const batch = accountBatch(wallet, { purpose, testnet, account: document.querySelector('#account').value, start: document.querySelector('#start').value, change: document.querySelector('#change').value, count: document.querySelector('#count-input').value });
       const title = document.createElement('h2'); title.textContent = `Account ${batch.accountPath}`; results.append(title);
+      outputValue(results, 'Account path', batch.accountPath);
       outputValue(results, 'Account public key', batch.publicKey);
       const secret = document.createElement('details'); secret.innerHTML = '<summary>Reveal account private key</summary>'; results.append(secret);
       outputValue(secret, 'Account private key', batch.privateKey);
@@ -257,7 +296,9 @@ function segwitScreen() {
     try {
       const derived = deriveKey(wallet, document.querySelector('#custom-path').value.trim(), testnet);
       renderDerived(results, derived, { expanded: true });
-      outputValue(results, 'Witness output script', derived.script, { qr: false });
+      outputValue(results, 'Witness output script / redeemScript', derived.script);
+      outputValue(results, 'Nested scriptPubKey', derived.nestedScript);
+      outputValue(results, 'Nested scriptSig', derived.scriptSig);
     } catch (error) { reportError(error); }
   };
 }
@@ -271,15 +312,21 @@ function seedQRScreen() {
     catch (error) { reportError(error); }
   };
 }
+function guidedChildScreen() {
+  heading('BIP85 · GUIDED RECOVERY', 'Derived wallets', 'Create, recreate and check a separate child recovery phrase.');
+  if (!requireWallet()) return;
+  const version=renderVersion;
+  disposeScreen = derivedScreen({main,wallet,showQR,isCurrent:()=>version===renderVersion});
+}
 function childScreen() {
-  heading('BIP85 · DETERMINISTIC ENTROPY', 'Child Key', 'Generate a separate recovery mnemonic from your wallet root.');
+  heading('BIP85 · DETERMINISTIC ENTROPY', 'Derived wallet (BIP85)', 'Generate a separate recovery mnemonic from your wallet root.');
   if (!requireWallet()) return;
   main.innerHTML += `<section><p class="notice">Uses your imported wallet’s ${wallet.mode === 'bip39' ? 'standard BIP39 seed' : 'Android compatible entropy'}. Keep the child language, word count and index to reproduce the same mnemonic.</p><form id="child-form"><label for="child-language">Child mnemonic language</label><select id="child-language">${Object.keys(dictionaries).map(name => `<option>${name}</option>`).join('')}</select><div class="field-grid"><div><label for="child-length">Child word count</label><select id="child-length">${[12, 15, 18, 21, 24].map(count => `<option>${count}</option>`).join('')}</select></div>${numberField('child-index', 'Child index')}</div><p id="error" role="alert"></p><div class="actions"><md-filled-button type="submit">Generate child mnemonic</md-filled-button></div></form><div id="results" aria-live="polite"></div></section>`;
   document.querySelector('#child-form').onsubmit = event => {
     event.preventDefault(); const results = document.querySelector('#results'); results.replaceChildren(); reportError('');
     try {
       const child = childMnemonic(wallet, { language: document.querySelector('#child-language').value, count: Number(document.querySelector('#child-length').value), index: document.querySelector('#child-index').value });
-      outputValue(results, 'Child derivation path', child.path, { qr: false });
+      outputValue(results, 'Child derivation path', child.path);
       outputValue(results, 'Child mnemonic', child.mnemonic);
     } catch (error) { reportError(error); }
   };
