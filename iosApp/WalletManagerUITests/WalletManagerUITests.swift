@@ -38,6 +38,51 @@ final class WalletManagerUITests: XCTestCase {
         XCTAssertTrue(item.exists && item.isHittable,"Cannot open native route: \(name)")
         item.tap()
     }
+    func testPhysicalAccountMetadataPreviewCancelAndConfirm() throws {
+        let app = startApp()
+        let scroll = app.collectionViews.firstMatch
+        func reveal(_ element: XCUIElement) {
+            for _ in 0..<18 { if element.exists && element.isHittable { return }; scroll.swipeUp() }
+            for _ in 0..<18 { if element.exists && element.isHittable { return }; scroll.swipeDown() }
+            XCTAssertTrue(element.exists && element.isHittable)
+        }
+        func click(_ title: String) { let button=app.buttons[title].firstMatch; reveal(button); button.tap() }
+        func selectExport() {
+            click("Restore account metadata")
+            let files=app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "walletmanager-metadata")).firstMatch
+            if !files.waitForExistence(timeout:8) {
+                let recent=app.buttons["Recents"].firstMatch
+                if recent.exists { recent.tap() }
+            }
+            XCTAssertTrue(files.waitForExistence(timeout:15),app.debugDescription)
+            files.tap()
+            XCTAssertTrue(app.alerts["Review account metadata"].waitForExistence(timeout:10))
+        }
+        app.buttons["Enter Mnemonic"].firstMatch.tap()
+        enterWords(Array(repeating:"abandon",count:11).joined(separator:" ")+" about",app:app)
+        app.buttons["importMnemonic"].tap();app.buttons["Open Accounts"].tap()
+        click("New account");app.textFields["Account name"].tap();app.textFields["Account name"].typeText("Public import fixture")
+        app.buttons["Create account"].tap()
+        click("Export account metadata")
+        let export=app.buttons["Export"].firstMatch,save=app.buttons["Save"].firstMatch
+        if export.waitForExistence(timeout:5) { export.tap() } else { XCTAssertTrue(save.waitForExistence(timeout:10));save.tap() }
+        // Advance the durable cursor after exporting an older file.
+        click("New invoice");app.textFields["Invoice label"].tap();app.textFields["Invoice label"].typeText("Retained after cancel")
+        app.buttons["Create invoice"].tap();app.buttons["receiveAddressDone"].tap()
+        selectExport();capture(app,name:"iphone-account-import-preview")
+        XCTAssertTrue(app.alerts.staticTexts.matching(NSPredicate(format:"label CONTAINS %@","1 incoming accounts")).firstMatch.exists)
+        app.buttons["Cancel metadata import"].tap()
+        XCTAssertFalse(app.alerts["Review account metadata"].exists)
+        app.terminate();app.launch();app.buttons["Enter Mnemonic"].firstMatch.tap()
+        enterWords(Array(repeating:"abandon",count:11).joined(separator:" ")+" about",app:app)
+        app.buttons["importMnemonic"].tap();app.buttons["Open Accounts"].tap()
+        let retained=app.staticTexts.matching(NSPredicate(format:"label CONTAINS %@","Retained after cancel")).firstMatch
+        reveal(retained);XCTAssertTrue(retained.exists)
+        capture(app,name:"iphone-account-import-cancel-persisted")
+        selectExport();app.buttons["Confirm metadata import"].tap()
+        reveal(retained);XCTAssertTrue(retained.exists)
+        capture(app,name:"iphone-account-import-confirm-monotonic")
+    }
     // Guided physical optical rehearsal. The operator opens Import wallet → Scan with an empty
     // field and aims the rear camera at bip85-optical-public.png before running this verification.
     // No launch/reset, text input, Photos/file import, custom scanner input or frame injection.
