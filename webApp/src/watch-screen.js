@@ -27,7 +27,7 @@ export function watchScreen(main, testnet, isCurrent) {
   try {const raw=localStorage.getItem(key);if(raw){const c=parseWatch(raw,testnet);parseDescriptorPair(c.receive,c.change,testnet);receive.value=c.receive;change.value=c.change;receiveThrough.value=String(c.through[0]);changeThrough.value=String(c.through[1]);budget.value=c.budget??'';endpoint.value=c.endpoint;archived=c.archived; archiveReason=c.archiveReason; saved=raw;status.textContent=archived?'Archived. Archiving does not revoke keys or prevent deposits.':'';}}
   catch(e){report(e);section.querySelectorAll('md-outlined-text-field').forEach(e=>e.disabled=true);return () => {};}
   for (const f of [receive,change]) f.addEventListener('input',()=>{archived=false;});
-  for(const f of [receive,change,receiveThrough,changeThrough,budget,endpoint])f.addEventListener('input',()=>{snapshot=null;status.textContent='Changed settings. Save and synchronize again.';activity.replaceChildren();});
+  for(const f of [receive,change,receiveThrough,changeThrough,budget,endpoint])f.addEventListener('input',()=>{snapshot=null;invoices.checked=false;status.textContent='Changed settings. Save and synchronize again.';activity.replaceChildren();});
   function save(reason=archiveReason) {
     const {through}=config();if(budget.value!=='')satoshis(budget.value);
     const raw=JSON.stringify({format:'walletmanager-watch',version:1,network:testnet?'testnet':'mainnet',receive:receive.value.trim(),change:change.value.trim(),through,budget:budget.value||null,endpoint:endpoint.value,archived,archiveReason:reason});

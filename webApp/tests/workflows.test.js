@@ -80,3 +80,11 @@ test('live provider rate limiting retries safely and persistent 429 never produc
   assert.equal(snapshot.confirmed,0); assert.equal(limited,46);
   await assert.rejects(scanAccount(pair,'https://example.com/api',[0,0],async()=>throttle),/429/);
 });
+
+test('malformed chain heights reject the entire snapshot', async () => {
+  const { scanAccount, genesis } = await import('../src/chain-reader.js');
+  const pair = parseDescriptorPair(...exportDescriptors(wallet,false,0),false);
+  for (const height of ['', ' ', '1e3', '-1', '1.5', '01']) {
+    await assert.rejects(scanAccount(pair,'https://example.com/api',[0,0],async url=>({ok:true,text:async()=>url.endsWith('block-height/0')?genesis[0]:url.endsWith('blocks/tip/hash')?'a'.repeat(64):height})),/height/);
+  }
+});

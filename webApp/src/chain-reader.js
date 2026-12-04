@@ -40,7 +40,9 @@ export async function scanAccount(pair, endpoint, through, request = fetch, sign
   const testnet = pair[0].address(0).startsWith('tb1');
   if (await get('block-height/0') !== genesis[Number(testnet)]) throw new Error('Server belongs to a different network.');
   const tip = await get('blocks/tip/hash');
-  const height = Number(await get('blocks/tip/height')); whole(height);
+  const heightText = await get('blocks/tip/height');
+  if (!/^(0|[1-9][0-9]*)$/.test(heightText)) throw new Error('Invalid chain height.');
+  const height = Number(heightText); whole(height);
   if (!/^[0-9a-f]{64}$/.test(tip)) throw new Error('Invalid chain tip.');
   const rows = [];
   for (let branch = 0; branch < 2; branch++) {

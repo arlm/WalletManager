@@ -42,7 +42,7 @@ internal fun WatchOnlyPanel(testnet: Boolean) {
     var syncJob by remember { mutableStateOf<Job?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    fun invalidate() { snapshot = null; reviewed = false }
+    fun invalidate() { snapshot = null; reviewed = false; status = "Changed settings. Balance unknown. Save and synchronize again." }
     fun raw(archive: Boolean = archived, why: String = reason): String = WatchAccountStore.encode(testnet, receive, change,
         listOf(requireNotNull(receiveThrough.toIntOrNull()), requireNotNull(changeThrough.toIntOrNull())), budget, endpoint, archive, why)
     fun save(archive: Boolean = archived, why: String = reason) { val text = raw(archive, why); store.save(expected,text); expected = text; archived = archive; reason = why }

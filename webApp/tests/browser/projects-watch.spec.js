@@ -39,6 +39,12 @@ test('watch-only works without root, closure requires a fresh complete zero scan
   await page.getByRole('button',{name:'Archive after checking',exact:true}).click();await expect(page.getByRole('status').last()).toContainText('Synchronize again');
   await page.getByRole('button',{name:'Synchronize declared range',exact:true}).click();await expect(page.getByRole('status').last()).toContainText('0 confirmed sats');
   await page.getByLabel('I reviewed all outstanding invoices and expect no further payments.',{exact:true}).check();
+  await page.getByLabel('Highest issued receive index',{exact:true}).fill('1');
+  await expect(page.getByLabel('I reviewed all outstanding invoices and expect no further payments.',{exact:true})).not.toBeChecked();
+  await expect(page.getByRole('status').last()).toContainText('Changed settings');
+  await page.getByRole('button',{name:'Synchronize declared range',exact:true}).click();
+  await expect(page.getByRole('status').last()).toContainText('0 confirmed sats');
+  await page.getByLabel('I reviewed all outstanding invoices and expect no further payments.',{exact:true}).check();
   await page.getByRole('button',{name:'Archive after checking',exact:true}).click();await expect(page.getByRole('status').last()).toContainText('Archived after checking declared range');
   await page.reload();await expect(page.getByRole('status').last()).toContainText('Archived.');
   await page.getByRole('button',{name:'Archive after checking',exact:true}).click();await expect(page.getByRole('status').last()).toContainText('Synchronize again');

@@ -469,7 +469,7 @@ private struct WatchOnlyForm: View {
         }
         .task { run { expected = try repository.load(); if let expected { apply(try WatchAccountMetadata.decode(expected, testnet: testnet)) }; ready = true } }
         .onDisappear { syncTask?.cancel() }
-        .onChange(of: signature) { _, _ in snapshot = nil; reviewed = false }
+        .onChange(of: signature) { _, _ in snapshot = nil; reviewed = false; status = "Changed settings. Balance unknown. Save and synchronize again." }
         .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: "walletmanager-watch") { if case .failure = $0 { status = "Could not export metadata." } }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in run {
             let url = try result.get(); let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
