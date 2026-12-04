@@ -1,0 +1,37 @@
+{
+  "name": "PUBLIC VALIDATION - NEVER FUND",
+  "parentFixture": "BIP39 zero-entropy 12-word vector",
+  "bip85Index": 31122026,
+  "network": "mainnet",
+  "descriptors": [
+    "wpkh([bebcd9eb/84'/0'/0']xpub6DQmn5qiDuN3cYvVLp1JMVJaSS9PVGY6B2SBUKKeNutc4gxng24hksmqTNnMgg5S6NLe4u3Gk8mwDgbrFtdcnh2wtEf6tjTxzf2Quk2dS5s/0/*)#dcqpaskw",
+    "wpkh([bebcd9eb/84'/0'/0']xpub6DQmn5qiDuN3cYvVLp1JMVJaSS9PVGY6B2SBUKKeNutc4gxng24hksmqTNnMgg5S6NLe4u3Gk8mwDgbrFtdcnh2wtEf6tjTxzf2Quk2dS5s/1/*)#uv9qq9xk"
+  ],
+  "addresses": [
+    [
+      "bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu",
+      "bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh",
+      "bc1qq0sheds4j97lkkclud5pv37n0js6m4dmkvmdt5"
+    ],
+    [
+      "bc1q77sa76y9yxqnzqkmp4l7vvwdppt3xvwm3jzpym",
+      "bc1q535r07sf9ykmupzdw7da7cksangq8ezkp7qc2l",
+      "bc1qllw6xk9gf00z8xxmtusha6c2rdsczstzyked9q"
+    ]
+  ],
+  "referenceIndices": [
+    0,
+    1,
+    25
+  ],
+  "blueWalletReceiveIndices": [
+    0,
+    1,
+    2
+  ],
+  "blueWalletReceiveAddresses": [
+    "bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu",
+    "bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh",
+    "bc1q75rjym8yxzvsgulumzdndk5ztsfvx8evt5pjsm"
+  ]
+}
