@@ -1,7 +1,7 @@
 # Recuperação, recebimentos por projeto e carteira de viagem
 
 Status: execução em Android, iOS e web, 2026-12-04.
-Resultados, adaptações e verificações externas pendentes estão documentados em
+Resultados, adaptações e estado das verificações externas estão documentados em
 [PROJECTS_WATCH_VERIFICATION.md](PROJECTS_WATCH_VERIFICATION.md). O contrato
 entregue está em [PROJECTS_WATCH_METADATA.md](PROJECTS_WATCH_METADATA.md).
 

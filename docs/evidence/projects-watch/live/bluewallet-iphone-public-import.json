@@ -1,0 +1,27 @@
+{
+  "allThreeMatched": true,
+  "branches": [
+    0
+  ],
+  "consumer": "BlueWallet 8.0.4",
+  "expected": [
+    "bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu",
+    "bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh",
+    "bc1q75rjym8yxzvsgulumzdndk5ztsfvx8evt5pjsm"
+  ],
+  "fixture": "test-vectors/live-public-watch.json",
+  "indices": [
+    0,
+    1,
+    2
+  ],
+  "observedPublicRows": [
+    "bc1qaat4g53fxfl00tmjmlgljd47v63h69gtn3cptu",
+    "bc1q95sxflsm0xswjatmrq9la4yu8cplkyejvh5ulh",
+    "bc1q75rjym8yxzvsgulumzdndk5ztsfvx8evt5pjsm"
+  ],
+  "operatorOpenedEmptyImportScreen": true,
+  "opticalScan": false,
+  "physicalDevice": "iPhone 13 mini",
+  "publicBip85Index": 31122026
+}

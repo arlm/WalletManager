@@ -1,0 +1,71 @@
+{
+  "devices": [
+    {
+      "architecture": "arm64",
+      "modelName": "iPhone 13 mini",
+      "osBuildNumber": "24B156",
+      "osVersion": "27.2.1",
+      "platform": "iOS"
+    }
+  ],
+  "testNodes": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "name": "XCTAssertEqual failed: (\"Optional(\"0\")\") is not equal to (\"Optional(\"1\")\")",
+                      "nodeType": "Failure Message",
+                      "sourceLocation": {
+                        "filePath": "iosApp/WalletManagerUITests/WalletManagerUITests.swift",
+                        "lineNumber": 268
+                      }
+                    }
+                  ],
+                  "duration": "36s",
+                  "durationInSeconds": 36.37740194797516,
+                  "name": "testPhysicalTravelClosureLiveProvider()",
+                  "nodeIdentifier": "WalletManagerUITests/testPhysicalTravelClosureLiveProvider()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests/testPhysicalTravelClosureLiveProvider",
+                  "nodeType": "Test Case",
+                  "result": "Failed"
+                },
+                {
+                  "duration": "2min 14s",
+                  "durationInSeconds": 134.05579602718353,
+                  "name": "testPhysicalWatchOnlyLiveProviders()",
+                  "nodeIdentifier": "WalletManagerUITests/testPhysicalWatchOnlyLiveProviders()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests/testPhysicalWatchOnlyLiveProviders",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ],
+              "name": "WalletManagerUITests",
+              "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests",
+              "nodeType": "Test Suite",
+              "result": "Failed"
+            }
+          ],
+          "name": "WalletManagerUITests",
+          "nodeIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests",
+          "nodeType": "UI test bundle",
+          "result": "Failed"
+        }
+      ],
+      "name": "WalletManager",
+      "nodeType": "Test Plan",
+      "result": "Failed"
+    }
+  ],
+  "testPlanConfigurations": [
+    {
+      "configurationId": "1",
+      "configurationName": "Test Scheme Action"
+    }
+  ],
+  "privacyNote": "Personal device identifiers/names omitted; workspace source locations made relative."
+}

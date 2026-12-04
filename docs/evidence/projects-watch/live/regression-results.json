@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-04",
+  "branch": "codex/bip85-guided-recovery",
+  "checks": [
+    {
+      "command": "npm test",
+      "scope": "web core",
+      "passed": 28,
+      "failed": 0
+    },
+    {
+      "command": "npm run build",
+      "scope": "web production",
+      "result": "passed"
+    },
+    {
+      "command": "WEBAPP_TEST_PREVIEW=1 CI=1 PLAYWRIGHT_CHANNEL=chrome npm run test:ui -- --workers=2",
+      "scope": "production preview, desktop and mobile",
+      "passed": 40,
+      "failed": 0,
+      "durationSeconds": 49.5
+    },
+    {
+      "command": "swift test --package-path iosApp/WalletCore",
+      "scope": "macOS-hosted Swift WalletCore, not iPhone UI",
+      "passed": 29,
+      "failed": 0
+    },
+    {
+      "command": ":app:testDebugUnitTest :app:assembleDebug :app:lintDebug",
+      "scope": "Android JVM/build/lint, not new physical Android live-provider test",
+      "passedUnitTests": 24,
+      "result": "passed"
+    }
+  ]
+}

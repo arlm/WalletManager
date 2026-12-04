@@ -25,7 +25,7 @@ remains covered by the pre-existing regression suites.
 
 ## Web checks
 
-- `npm test`: 27 tests passed, including invoice migration, conflict handling,
+- `npm test`: 28 tests passed, including invoice migration, conflict handling,
   exact satoshis, public descriptors on both networks and discovery past a gap of 25.
 - `npm run build`: passed.
 - `WEBAPP_TEST_PREVIEW=1 CI=1 PLAYWRIGHT_CHANNEL=chrome npm run test:ui -- --workers=2`:
@@ -77,9 +77,10 @@ remains covered by the pre-existing regression suites.
   [machine-readable result](evidence/projects-watch/ios-simulator-summary.json).
   Xcode records an “Invalid frame dimension” runtime warning; scoped assertions passed.
   A full native accessibility audit was not run.
-- No physical iPhone test or new BlueWallet/other consumer-wallet qualification was
-  run for this milestone. Historical BIP85 evidence remains in BIP85_GUIDED_VERIFICATION.md;
-  it is not evidence of these new workflows or complete fund recovery.
+- Follow-up physical iPhone, actual consumer application and live-provider results
+  are recorded separately in [PROJECTS_WATCH_LIVE_VERIFICATION.md](PROJECTS_WATCH_LIVE_VERIFICATION.md).
+  Historical optical checks remain in BIP85_GUIDED_VERIFICATION.md; those do not
+  establish new project workflows or complete fund recovery.
 
 ## Practical limits and remaining plan coverage
 
@@ -92,14 +93,17 @@ remains covered by the pre-existing regression suites.
   invoice UI. Due-date scheduling and automatic expiry are not implemented. Open-invoice review at travel closure is an explicit user attestation across
   issuing apps, not automatic discovery of invoices in every external app.
 - Public descriptor support is intentionally BIP84 wpkh, xpub/tpub and separate 0/1
-  branches. No new external BIP329 or descriptor consumer/version was qualified.
-- Network checks use deterministic Esplora fixtures and mocked browser HTTP. No live
-  provider, regtest node, funded wallet, transfer of remaining funds or full spending
-  rehearsal was exercised. A server-reported snapshot is not independent chain validation.
+  branches. Sparrow 2.5.7 was qualified for public descriptor derivation and BIP329
+  labels, including the need to apply an increased discovery gap before reimport.
+- Deterministic Esplora fixtures and mocked browser HTTP cover adversarial states.
+  Follow-up queries against actual Blockstream and mempool.space passed; see the
+  linked live report for exact scopes. No regtest node, funded wallet, transfer of
+  remaining funds or full spending rehearsal was exercised. A server-reported
+  snapshot is not independent chain validation.
 - A declared range and 20-address lookahead cannot rule out activity beyond the
   declaration or future deposits. Exhausting the scan cap fails instead of approving
   closure. No background payment alerts, key revocation or cryptographic budget limit.
 
-The product flows are implemented on all three platforms. External consumer
-qualification, live-provider checks and physical iPhone verification above remain
-unverified acceptance checks; automated fixture results do not replace them.
+The product flows are implemented on all three platforms. Follow-up acceptance
+checks and their remaining limits are in the linked physical/live report; fixture
+checks, actual consumer results and live observations remain distinct.

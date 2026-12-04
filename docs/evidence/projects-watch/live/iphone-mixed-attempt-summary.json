@@ -1,0 +1,58 @@
+{
+  "devicesAndConfigurations": [
+    {
+      "device": {
+        "architecture": "arm64",
+        "modelName": "iPhone 13 mini",
+        "osBuildNumber": "24B156",
+        "osVersion": "27.2.1",
+        "platform": "iOS"
+      },
+      "expectedFailures": 0,
+      "failedTests": 2,
+      "passedTests": 1,
+      "skippedTests": 0,
+      "testPlanConfiguration": {
+        "configurationId": "1",
+        "configurationName": "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription": "WalletManager \u00b7 Built with macOS 27.2.1",
+  "expectedFailures": 0,
+  "failedTests": 2,
+  "finishTime": 1796380851.98,
+  "passedTests": 1,
+  "result": "Failed",
+  "runtimeWarnings": [
+    {
+      "issueType": "Runtime Warning",
+      "message": "Invalid frame dimension (negative or non-finite)."
+    }
+  ],
+  "skippedTests": 0,
+  "startTime": 1796380657.071,
+  "statistics": [],
+  "testFailures": [
+    {
+      "failureText": "XCTAssertTrue failed - Public BIP84 reference missing",
+      "targetName": "WalletManagerUITests",
+      "testIdentifier": 1,
+      "testIdentifierString": "WalletManagerUITests/testBlueWalletPublicChildRehearsal()",
+      "testIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests/testBlueWalletPublicChildRehearsal",
+      "testName": "testBlueWalletPublicChildRehearsal()"
+    },
+    {
+      "failureText": "XCTAssertTrue failed - Server belongs to a different network.",
+      "targetName": "WalletManagerUITests",
+      "testIdentifier": 3,
+      "testIdentifierString": "WalletManagerUITests/testPhysicalWatchOnlyLiveProviders()",
+      "testIdentifierURL": "test://com.apple.xcode/WalletManager/WalletManagerUITests/WalletManagerUITests/testPhysicalWatchOnlyLiveProviders",
+      "testName": "testPhysicalWatchOnlyLiveProviders()"
+    }
+  ],
+  "title": "Test - WalletManager",
+  "topInsights": [],
+  "totalTestCount": 3,
+  "privacyNote": "Device identifier and personal device name omitted; assertions and mixed-suite failures retained."
+}
