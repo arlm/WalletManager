@@ -68,6 +68,8 @@ private fun GuidedChildren(parent: br.com.alexandremarcondes.walletmanager.bitco
     Text("BlueWallet qualified profile: mainnet without child passphrase. Testnet or child passphrases use a generic BIP39 profile requiring separate compatibility verification.")
     Text("BlueWallet · English · 12 words · Native SegWit account 0. No balance lookup or spending. Restore metadata before creating more children; indices used elsewhere cannot be discovered offline.")
     if(doc == null) { Text("Metadata could not be read. Creation blocked to prevent index reuse.",color=MaterialTheme.colorScheme.error); return }
+    TextButton(onClick={name="Travel"}) { Text("Travel wallet") }
+    Text("Create and rehearse this derived wallet in the offline parent environment. Import only the child into the travel phone; never transfer the parent there. If the parent was already on that phone, clearing the session cannot prove that no copies remain. In the child wallet, export public account descriptors to Watch-only / Travel. Fund only the intended budget; it is not a key-enforced limit. On return, review balance and pending invoices before archiving.")
     OutlinedTextField(name,{name=it.limitLabelInput()},label={Text("Wallet name")},singleLine=true)
     TextButton(onClick={testnet=!testnet}) { Text(if(testnet) "Testnet (tap for mainnet)" else "Mainnet (tap for testnet)") }
     OutlinedTextField(passphrase,{passphrase=it},label={Text("Child passphrase (optional, independent)")},visualTransformation=PasswordVisualTransformation(),singleLine=true)
