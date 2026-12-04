@@ -10,7 +10,8 @@ storage namespace.
 
 Export **account metadata** as JSON with exactly these top-level fields:
 `format: "walletmanager-accounts"`, `version: 1`, `walletId`,
-`network: "mainnet" | "testnet"`, and `accounts`.
+`network: "mainnet" | "testnet"`, and `accounts`. Accounts with project invoices
+export version 2 with an additional workflow field; see [v2 and public monitoring](PROJECTS_WATCH_METADATA.md).
 
 Each account has `index`, `name`, `nextAddressIndex`, and `recent` (the field name
 is retained for compatibility; it now contains all retained labels, not just ten).
@@ -54,7 +55,8 @@ recovery words and passphrase. Export labels separately using account metadata.
 or signing device. A matching address verifies that reference derivation, not the
 ability to spend, complete discovery or a complete backup. Some wallets stop at an
 unused account or after 20 unused addresses: record the path and cursor so recovery
-can be configured explicitly. The app does not query balances or activity.
+can be configured explicitly. Account creation and derivation remain offline;
+optional public activity queries are described in PROJECTS_WATCH_METADATA.md.
 
 ## Legacy recovery and advanced tools
 
@@ -63,8 +65,15 @@ New accounts always use the standard session derivation. The previous native
 warning before disclosure; passphrases were ignored by that old format. Web keeps
 an explicitly selected legacy entropy mode in Advanced import options. Existing
 BIP44/49/84 batches, SegWit inspection, SeedQR and BIP85 derivation tools remain in
-Advanced. The guided BIP85 product workflow, descriptor watching, BIP329 exports
-and travel-wallet closure are deferred.
+Advanced. Guided BIP85 recovery and the later project/watch-only/travel flows
+extend this baseline; see the linked milestone contracts below.
 
 Public fixtures: `test-vectors/account-standards.json`, `account-metadata.json`,
 `derivation.json` and `qr-mnemonics.json`. Never put a real wallet in tests.
+
+## Later milestones
+
+Guided BIP85 recovery was delivered separately (BIP85_GUIDED_PLAN.md). Project
+invoices, BIP329 export, public descriptors and optional watch-only travel closure
+now extend this baseline; see PROJECTS_WATCH_METADATA.md. The original milestone
+limits above describe the offline account baseline, not the optional chain reader.

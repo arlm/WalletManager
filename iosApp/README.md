@@ -68,3 +68,14 @@ preview and aim at the QR on another physical screen before running the scoped t
 The test activates the existing BlueWallet session and compares three receive addresses;
 it does not launch/reset the consumer or inject text, images, camera frames or scan results.
 See the verification report for the manual/automated boundary and physical-device evidence.
+
+## Projects, watch-only and travel
+
+Bitcoin accounts now issue project invoices with optional integer satoshi amounts,
+public payment QRs and cancellation that never releases the address index. Export
+labels using BIP329 text and preserve invoice state using account metadata v2.
+The **Watch-only / Travel** link is accessible without opening a mnemonic. It imports
+public receive/change descriptors, previews public metadata, optionally queries a
+configured HTTPS Esplora server and guides reversible travel archiving. Queries and
+snapshots never require or persist a parent mnemonic. See the [common contract](../docs/PROJECTS_WATCH_METADATA.md)
+and [verification](../docs/PROJECTS_WATCH_VERIFICATION.md).

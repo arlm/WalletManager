@@ -1,7 +1,9 @@
 # Recuperação, recebimentos por projeto e carteira de viagem
 
-Status: proposta de implementação, 2026-12-04. Escopo: Android, iOS e web.
-Este documento planeja o trabalho; não atesta novas implementações ou testes.
+Status: execução em Android, iOS e web, 2026-12-04.
+Resultados, adaptações e verificações externas pendentes estão documentados em
+[PROJECTS_WATCH_VERIFICATION.md](PROJECTS_WATCH_VERIFICATION.md). O contrato
+entregue está em [PROJECTS_WATCH_METADATA.md](PROJECTS_WATCH_METADATA.md).
 
 ## Base obrigatória de desenvolvimento
 

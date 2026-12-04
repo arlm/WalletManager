@@ -9,8 +9,9 @@ across tabs. See [portable metadata](../docs/ACCOUNT_METADATA.md).
 
 Legacy entropy recovery is an explicit advanced import
 option and produces a different wallet. Existing derivation, batch, SeedQR and
-BIP85 utilities remain in Advanced. This offline app does not query balances,
-discover used accounts, sign or broadcast transactions.
+BIP85 utilities remain in Advanced. Derivation stays offline. Optional Watch-only / Travel queries a user-selected
+HTTPS Esplora server for a declared public account range. It does not sign or
+broadcast transactions or automatically discover all accounts.
 
 ## Commands
 
@@ -43,3 +44,12 @@ storage. A card documents the context and does not replace recovery backups.
 
 See [the milestone contract](../docs/BIP85_GUIDED_PLAN.md) and
 [verification evidence](../docs/BIP85_GUIDED_VERIFICATION.md).
+
+## Projects and public monitoring
+
+The project invoice, watch-only and travel flows match Android and iOS. Project
+invoices migrate account exports to v2 without replacing v1 imports. Watch-only
+metadata is a separate public format and works without a mnemonic session. The
+initial selection is one public account per network; export before replacing it.
+See [contracts and discovery limits](../docs/PROJECTS_WATCH_METADATA.md) and
+[verification](../docs/PROJECTS_WATCH_VERIFICATION.md).
