@@ -64,3 +64,19 @@ test('Esplora discovery spans declared gap, checks network/tip and fails closed'
   await assert.rejects(scanAccount(pair,'https://example.com/api',[25,0],async()=>{throw new Error('offline');}));
   await assert.rejects(scanAccount(pair,'https://example.com/api',[25,0],async()=>({ok:true,text:async()=>'wrong network'})));
 });
+
+test('live provider rate limiting retries safely and persistent 429 never produces zero balance', async () => {
+  const {scanAccount, genesis}=await import('../src/chain-reader.js');
+  const pair=parseDescriptorPair(...exportDescriptors(wallet,false,0),false);
+  let limited=0;
+  const normal=async url=>({ok:true,status:200,text:async()=>{
+    if(url.endsWith('block-height/0'))return genesis[0];
+    if(url.endsWith('blocks/tip/hash'))return 'a'.repeat(64);
+    if(url.endsWith('blocks/tip/height'))return '800000';
+    return JSON.stringify({address:url.split('/').at(-1),chain_stats:{funded_txo_sum:0,spent_txo_sum:0,tx_count:0},mempool_stats:{funded_txo_sum:0,spent_txo_sum:0,tx_count:0}});
+  }});
+  const throttle={ok:false,status:429,headers:{get:()=> '0'}};
+  const snapshot=await scanAccount(pair,'https://example.com/api',[0,0],async url=>limited++<2?throttle:normal(url));
+  assert.equal(snapshot.confirmed,0); assert.equal(limited,46);
+  await assert.rejects(scanAccount(pair,'https://example.com/api',[0,0],async()=>throttle),/429/);
+});

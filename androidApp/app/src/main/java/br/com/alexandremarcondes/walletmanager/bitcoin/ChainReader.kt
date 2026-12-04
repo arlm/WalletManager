@@ -56,17 +56,27 @@ object ChainReader {
         return ChainSnapshot(base, tip, height, System.currentTimeMillis(), confirmed, unconfirmed, rows.any { it.pending }, rows)
     }
     private fun request(url: String): String {
-        val connection = URI(url).toURL().openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = 15000; connection.readTimeout = 15000
-            connection.instanceFollowRedirects = false; connection.useCaches = false
-            require(connection.responseCode == 200) { "Chain service unavailable. Balance unknown." }
-            return connection.inputStream.use { input ->
-                val bytes = java.io.ByteArrayOutputStream(); val buffer = ByteArray(4096)
-                var count = input.read(buffer)
-                while (count >= 0) { require(bytes.size() + count <= 100000); bytes.write(buffer,0,count); count = input.read(buffer) }
-                bytes.toString("UTF-8")
-            }
-        } finally { connection.disconnect() }
+        repeat(3) { attempt ->
+            val connection = URI(url).toURL().openConnection() as HttpURLConnection
+            try {
+                connection.connectTimeout = 15000; connection.readTimeout = 15000
+                connection.instanceFollowRedirects = false; connection.useCaches = false
+                val status = connection.responseCode
+                if (status == 429 && attempt < 2) {
+                    val seconds = (connection.getHeaderField("Retry-After")?.toLongOrNull() ?: (30L * (attempt + 1))).coerceIn(0,60)
+                    connection.disconnect()
+                    Thread.sleep(seconds * 1000)
+                    return@repeat
+                }
+                require(status == 200) { "Chain service HTTP $status. Balance unknown." }
+                return connection.inputStream.use { input ->
+                    val bytes = java.io.ByteArrayOutputStream(); val buffer = ByteArray(4096)
+                    var count = input.read(buffer)
+                    while (count >= 0) { require(bytes.size() + count <= 100000); bytes.write(buffer,0,count); count = input.read(buffer) }
+                    bytes.toString("UTF-8")
+                }
+            } finally { connection.disconnect() }
+        }
+        error("Chain service unavailable. Balance unknown.")
     }
 }

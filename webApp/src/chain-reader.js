@@ -19,8 +19,21 @@ export async function scanAccount(pair, endpoint, through, request = fetch, sign
   if (through.length !== 2 || through.some(n => !Number.isInteger(n) || n < 0 || n > 1979)) throw new Error('Scan range must be from 0 to 1979.');
   const get = async (path, json = false) => {
     signal?.throwIfAborted();
-    const response = await request(`${endpoint}/${path}`, { signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000), redirect: 'error', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
-    if (!response.ok) throw new Error('Chain service unavailable. Balance is unknown.');
+    let response;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      response = await request(`${endpoint}/${path}`, { signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000), redirect: 'error', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (response.status !== 429 || attempt === 2) break;
+      const retry = response.headers?.get?.('retry-after');
+      const seconds = retry !== null && retry !== undefined && /^\d+$/.test(retry) ? Number(retry) : 30 * (attempt + 1);
+      await response.body?.cancel?.();
+      await new Promise((resolve, reject) => {
+        const abort = () => { clearTimeout(timer); reject(signal.reason); };
+        const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, Math.min(60, seconds) * 1000);
+        signal?.addEventListener('abort', abort, { once: true });
+        if (signal?.aborted) abort();
+      });
+    }
+    if (!response.ok) throw new Error(`Chain service HTTP ${response.status ?? 'error'}. Balance is unknown.`);
     const raw = await response.text(); if (raw.length > 100000) throw new Error('Chain response too large.');
     return json ? JSON.parse(raw) : raw.trim();
   };

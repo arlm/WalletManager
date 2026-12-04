@@ -42,9 +42,20 @@ public enum ChainReader {
         let request: @Sendable (URL) async throws -> Data = get ?? { url in
             var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 15)
             req.httpShouldHandleCookies = false
-            let (data, response) = try await URLSession.shared.data(for: req)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200, http.url == url, data.count <= 100000 else { throw DerivationError.invalid("Chain service unavailable or redirected. Balance unknown.") }
-            return data
+            for attempt in 0..<3 {
+                let (data, response) = try await URLSession.shared.data(for: req)
+                guard let http = response as? HTTPURLResponse, http.url == url, data.count <= 100000 else { throw DerivationError.invalid("Chain response invalid or redirected. Balance unknown.") }
+                if http.statusCode == 429 && attempt < 2 {
+                    let header = http.value(forHTTPHeaderField: "Retry-After") ?? ""
+                    let retry = header.allSatisfy(\.isNumber) ? Double(header) : nil
+                    let seconds = min(60, max(0, retry ?? Double(30 * (attempt + 1))))
+                    try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                    continue
+                }
+                guard http.statusCode == 200 else { throw DerivationError.invalid("Chain service HTTP \(http.statusCode). Balance unknown.") }
+                return data
+            }
+            throw DerivationError.invalid("Chain service unavailable. Balance unknown.")
         }
         func fetch(_ path: String) async throws -> Data { try Task.checkCancellation(); return try await request(base.appendingPathComponent(path)) }
         func string(_ path: String) async throws -> String { String(decoding: try await fetch(path), as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
